@@ -1,6 +1,6 @@
 # AFFARIO — Stato canonico del progetto
 
-Ultimo aggiornamento: 25 novembre 2026.
+Ultimo aggiornamento: 30 novembre 2026.
 
 ## 1. Scopo e autorità
 
@@ -1729,6 +1729,28 @@ stato eseguito.
   conferma title con un solo suffisso AFFARIO, H1 unico, meta description,
   canonical e due link alla homepage. L'articolo contiene 914 parole visibili.
   Verificate tutte le 13 voci della sitemap.
+
+### 12.26 FOOTER — PROFILI SOCIAL UFFICIALI
+
+- Il footer globale espone la dicitura **“Seguici sui social”** e i collegamenti
+  ufficiali AFFARIO a Facebook, TikTok e YouTube. Instagram non è presente.
+- Le icone sono asset SVG locali in `public/social`, senza dipendenze, SDK,
+  tracker o risorse social esterne.
+- I collegamenti si aprono in una nuova scheda con
+  `rel="noopener noreferrer"`, hanno etichette accessibili, area interattiva da
+  44 px e focus visibile per la navigazione da tastiera.
+- Il blocco è centrato e mobile-first; nel footer pubblico desktop occupa la
+  colonna centrale tra branding/disclosure e navigazione. La variante locale
+  del footer usa lo stesso componente.
+- Tutti i contenuti precedenti del footer sono preservati, inclusa la formula
+  Amazon **“In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti
+  idonei.”**
+- Ricerca, Keepa, algoritmo, Score, Risparmio Potenziale, alert, database e API
+  restano invariati.
+- Validazione locale: **359/359 test superati**, lint, typecheck, build,
+  verifica XML dei tre SVG, controllo mirato di URL/attributi/accessibilità e
+  `git diff --check` superati. Gli script sono stati eseguiti direttamente con
+  `node` per il blocco NVM `NVM4306` sui comandi `npm`.
 
 ## 13. Necessario prima della pubblicazione FULL
 
