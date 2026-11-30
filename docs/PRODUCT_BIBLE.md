@@ -36,8 +36,14 @@ Realizzare una piattaforma funzionante che:
 - mostra le varianti disponibili;
 - analizza il prezzo;
 - suggerisce il momento migliore per acquistare;
-- consente l'acquisto tramite Amazon;
-- permette di attivare un alert.
+- consente l'acquisto tramite Amazon.
+
+L'attivazione degli alert fa parte delle capacità previste per la V1. Il
+backend per la creazione, la conferma, la gestione e il monitoraggio è
+implementato. La decisione operativa corrente è **FULL con ALERT OFF**.
+Creazione pubblica, monitoraggio automatico e Cron sono disattivati.
+L'attivazione pubblica è rinviata a una futura decisione esplicitamente
+autorizzata e richiede l'autorizzazione specifica di Amazon.
 
 Le ottimizzazioni UX saranno implementate dopo la V1.
 
@@ -150,19 +156,10 @@ Ogni nuova funzionalità deve aumentare il valore del prodotto.
 
 # Architettura
 
-Hero
-
-↓
-
-ProductList
-
-↓
-
-AnalysisCard
-
-↓
-
-Motore Affario
+La homepage rende `DemoHome`, con `Hero` per il campo di ricerca collegato
+all'API reale. `ProductList` presenta le famiglie e `ProductVariantSelector`
+guida la scelta fino all'ASIN esatto. Con **Analizza il prezzo**, l'API
+interroga il motore AFFARIO e `ProductPriceAnalysis` mostra il risultato.
 
 ---
 
@@ -172,9 +169,9 @@ V1
 
 - Ricerca
 - Varianti prodotto
-- Analysis Card
+- Scheda di analisi (`ProductPriceAnalysis`)
 - Motore Affario
-- Alert
+- Alert (backend implementato, attivazione pubblica rinviata)
 - Amazon
 
 V2

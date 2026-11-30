@@ -101,23 +101,23 @@ Principali aree:
 - data/ → dati locali provvisori
 - lib/ → logica applicativa/calcoli
 - types/ → tipi TypeScript
-- services/ → servizi e future integrazioni
+- services/ → servizi server-side, catalogo e integrazioni
 - public/ → asset statici
 - docs/ → documentazione del progetto
 
-Componenti principali attuali:
+Componenti principali del frontend pubblico:
 
-- components/Hero.tsx
-- components/ProductList.tsx
-- components/AnalysisCard.tsx
+- `app/page.tsx` rende `components/DemoHome.tsx`, che coordina ricerca e analisi.
+- `components/Hero.tsx` presenta AFFARIO e il campo di ricerca.
+- `components/ProductList.tsx` mostra le famiglie di prodotto.
+- `components/ProductVariantSelector.tsx` guida la scelta della variante e
+  individua l'ASIN esatto.
+- `components/ProductPriceAnalysis.tsx` presenta l'analisi reale.
 
-File dati:
-
-- data/products.ts
-
-Tipo prodotto:
-
-- types/product.ts
+`components/AnalysisCard.tsx` e `data/products.ts` restano nel repository come
+riferimenti della demo storica. I tipi del flusso pubblico di ricerca e
+analisi sono in `types/productSearch.ts` e `types/productAnalysis.ts`.
+L'adapter Keepa usa anche il tipo `Product` definito in `types/product.ts`.
 
 Calcolo risparmio:
 
@@ -160,29 +160,17 @@ Non sacrificare l'usabilità mobile per miglioramenti desktop.
 
 ## 9. Ricerca prodotti — stato attuale
 
-La demo frontend in components/DemoHome.tsx continua a utilizzare il catalogo demo:
+`DemoHome` usa la ricerca reale `GET /api/search/products?q=...`. Per le
+query testuali il backend combina il catalogo AFFARIO su Supabase e la
+ricerca tramite Keepa. Un ASIN esatto già nel catalogo può evitare la
+ricerca esterna.
 
-data/products.ts
+Flusso pubblico **ricerca reale → famiglia → variante → ASIN esatto →
+analisi**. La lookup `GET /api/products/[asin]` parte con l'azione
+esplicita **Analizza il prezzo** dopo aver individuato la variante.
 
-La ricerca della demo filtra per:
-
-- titolo;
-- marca;
-- categoria.
-
-Il catalogo demo è PROVVISORIO.
-
-Non considerare data/products.ts un database di produzione.
-
-Il backend reale dispone della ricerca locale AFFARIO sul catalogo Supabase:
-
-GET /api/search/products?q=...
-
-La lookup prodotto reale per ASIN è:
-
-GET /api/products/[asin]
-
-La futura sorgente dei prodotti potrà essere un database o un servizio/API esterno.
+La demo storica filtrava `data/products.ts` per titolo, marca e categoria.
+Quel catalogo resta provvisorio. Non considerarlo un database di produzione.
 
 Non implementare integrazioni esterne se non richiesto.
 
@@ -193,19 +181,26 @@ docs/AFFARIO_PROJECT_STATE.md
 
 ## 10. Analisi prodotto
 
-AnalysisCard mostra attualmente:
+In modalità FULL, `ProductPriceAnalysis` mostra, secondo la disponibilità
+dei dati:
 
-- prezzo attuale;
-- minimo degli ultimi 90 giorni;
-- Risparmio Potenziale;
+- ultimo prezzo rilevato della Buy Box;
+- minimo e media Buy Box degli ultimi 90 giorni;
 - Affario Score;
 - verdetto;
 - Consiglio Affario;
-- prezzo obiettivo Affario.
+- Risparmio Potenziale e Prezzo Obiettivo AFFARIO quando applicabili.
 
-L'Affario Score presente nei dati attuali è ancora provvisorio.
+L'analisi reale usa lo Score deterministico V1. Lo Score dei dati demo resta
+provvisorio e la formula definitiva resta da validare sui dati reali.
 
 Non inventare o sostituire autonomamente l'algoritmo definitivo dell'Affario Score.
+
+La decisione operativa è **FULL con ALERT OFF**. Production usa l'override
+`NEXT_PUBLIC_AFFARIO_PUBLIC_MODE=full`. Senza override valido il fallback
+di Production è REVIEW. FULL governa i dati mostrati nell'analisi.
+L'abilitazione degli alert è separata. Creazione pubblica, monitoraggio e
+Cron restano disattivati fino a una futura decisione esplicitamente autorizzata.
 
 
 ## 11. Risparmio Potenziale

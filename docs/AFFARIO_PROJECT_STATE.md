@@ -21,17 +21,41 @@ Prima di iniziare qualsiasi nuova funzione:
 - lavorare su una sola funzione delimitata;
 - non reinterpretare come mancanti funzioni già implementate.
 
-## 2. Snapshot Git verificato
+## 2. Checkpoint di continuità — 30 novembre 2026
 
-- Branch: `master`.
-- Il commit attualmente in Production su Git/Vercel è
+Baseline approvata per il passaggio da «continua AFFARIO 2» a
+«continua AFFARIO 3».
+
+**Git verificato nel checkpoint read-only**
+
+- Branch `master`, working tree pulito all'inizio del consolidamento.
+- HEAD locale, riferimento locale `origin/master` e HEAD GitHub verificato
+  con `git ls-remote origin refs/heads/master` coincidono su
+  `3b7837c7ec7ac8075bfcfd12aa3389e0d30431ad`
+  (`feat: add official social media links to footer`). Divergenza 0/0.
+- Il blocco pilot (`b874808`), le metriche (`11c016a`) e il disaccoppiamento
+  FULL/ALERT (`f502b81`) sono già committati e presenti su `master` remoto.
+
+**Configurazione remota verificata nel passaggio di consegne**
+
+- Vercel Production **READY** sullo stesso commit `3b7837c`.
+- Decisione canonica **FULL con ALERT OFF**.
+  `NEXT_PUBLIC_AFFARIO_PUBLIC_MODE=full` in Production,
+  `AFFARIO_PRICE_ALERTS_ENABLED` assente e `ALERT_MONITORING_ENABLED` vuoto.
+- Supabase **ACTIVE_HEALTHY**, 0 alert totali e 0 attivi. Il Cron
+  `affario-price-alert-monitoring-hourly` è `active=false`.
+- Ultima validazione locale documentata: **359/359 test PASS**, lint,
+  typecheck, build e `git diff --check` superati (§12.26).
+
+Lo stato del deployment e la configurazione sono evidenze del passaggio di
+consegne. La verifica funzionale pubblica del flusso FULL sul deployment
+corrente resta da eseguire prima della lettura delle metriche del pilot
+(§§13 e 17).
+
+Riferimenti storici:
+
+- Commit Production prima del blocco pilot:
   `8347d62716f5d92686f261a33b9a5f8ba8f91ba9`.
-- Il blocco pre-pilot descritto in questo aggiornamento esiste soltanto nel
-  working tree locale: non è ancora committato né pubblicato.
-- Per questo blocco non sono stati eseguiti commit, push o deploy.
-
-Riferimenti storici precedenti:
-
 - Commit di partenza della Funzione 047A.1:
   `a871d4cccb85a2e8e94f2a4f33d16e5065ca0ab5`.
 - Commit di implementazione della Funzione 047A.2:
@@ -54,9 +78,8 @@ Riferimenti storici precedenti:
   validata localmente e con migration remota applicata. Il job Cron resta
   inattivo e l'attivazione reale è rinviata al go-live.
 
-I riferimenti precedenti sono storici: prima di agire verificare sempre Git,
-che ha precedenza. Lo stato canonico pre-pilot corrente è quello locale non
-pubblicato descritto sopra.
+Prima di agire verificare sempre Git, che ha precedenza sugli snapshot
+documentali.
 
 ## 3. Missione e confini della V1
 
@@ -108,16 +131,17 @@ Stack attuale:
 - Vercel;
 - futura Amazon Creators API.
 
-Runtime pre-pilot validato:
+Runtime del checkpoint:
 
-- ambiente locale: Node.js `22.23.5` e npm `10.9.9`;
-- Vercel allineato a Node.js `22.x`;
-- Next.js aggiornato localmente da `16.3.4` a `16.4.6`;
-- `eslint-config-next` aggiornato localmente da `16.3.4` a `16.4.6`;
-- `npm audit`: zero vulnerabilità.
-
-Gli aggiornamenti runtime e dipendenze di questo blocco sono ancora locali,
-non committati e non pubblicati.
+- Node.js locale `22.23.5`, verificato da CLI. L'allineamento Vercel a Node.js
+  `22.x` è registrato nella validazione pre-pilot.
+- npm `10.9.9` è la versione documentata. Il blocco NVM `NVM4306` impedisce
+  di confermare la versione tramite `npm --version` (§16).
+- Pacchetti installati verificati: Next.js `16.4.6`, React `19.2.4` ed
+  `eslint-config-next` `16.4.6`.
+- Il commit pilot `b874808` registra l'aggiornamento di Next.js ed
+  `eslint-config-next` da `16.3.4` a `16.4.6` nei manifest versionati.
+- La validazione pre-pilot registrava zero vulnerabilità in `npm audit`.
 
 Principio provider-agnostic:
 
@@ -140,19 +164,19 @@ Il frontend e il core non devono dipendere da Product Object, array, token o par
 - La produzione senza override usa **REVIEW** di default; lo sviluppo senza
   override usa **FULL**. `NEXT_PUBLIC_AFFARIO_PUBLIC_MODE=review|full` consente
   l'override esplicito.
-- La destinazione pubblica approvata è **FULL**, da impostare esplicitamente in
-  Production soltanto dopo validazione e pubblicazione di questo blocco. Il
-  fallback prudenziale Production → REVIEW resta invariato.
+- Production è configurata esplicitamente in **FULL con ALERT OFF** (§2).
+  La modalità governa i dati dell'analisi e l'abilitazione degli alert è
+  separata. La verifica funzionale sul deployment pubblico resta aperta.
 - Dalla Funzione 038, `DemoHome` è collegata alla ricerca reale e segue il flusso approvato **query → famiglie consumer → variante → ASIN**.
 - La UI presenta un titolo prodotto semplificato, ordina semanticamente le capacità e mostra gli attributi variante con etichette coerenti: `Color` come **Colore**, `Size` come **Capacità** soltanto per valori storage e altrimenti come **Taglia**, `Style` come **Configurazione**.
 - La **FUNZIONE 047B.2A è CLOSED — IMPLEMENTED + AUTOMATED QA PASS + MANUAL QA PASS**: il selector mostra soltanto dimensioni con almeno due valori distinti nei candidati correnti, filtra esclusivamente sulle scelte espresse dall'utente e dichiara individuata una variante soltanto quando rimane un exact ASIN. Il conteggio consumer usa **varianti rilevate**, senza implicare completezza Amazon o disponibilità commerciale.
 - La **FUNZIONE 047B.2B è CLOSED — IMPLEMENTED + AUTOMATED QA PASS + MANUAL QA PASS**: i titoli delle search card sono abbreviati esclusivamente a livello presentazionale e non incorporano suffissi che coincidono con valori variante variabili; gli attributi tecnici osservati `MemoryStorageCapacity` e `RamMemoryInstalledSize` usano le label consumer **Memoria** e **RAM**, con deduplicazione conservativa del riepilogo.
 - La **FUNZIONE 047B.2C1 è CLOSED / PRODUCTION PASS**: 047B-009 e 047B-011 sono
   risolti; le query testuali generiche combinano catalogo locale e discovery
-  provider. Nel blocco locale pre-pilot, anche una strong local model identity
-  testuale continua verso la discovery esterna; soltanto un exact ASIN già
-  presente localmente può evitarla. Merge, deduplicazione e ranking restano
-  deterministici e il risultato pubblico contiene al massimo 10 famiglie.
+  provider. Anche una strong local model identity testuale continua verso
+  la discovery esterna; soltanto un exact ASIN già presente localmente può
+  evitarla. Merge, deduplicazione e ranking restano deterministici e il
+  risultato pubblico contiene al massimo 10 famiglie.
 - La **FUNZIONE 047B.2C2 è CLOSED / PRODUCTION PASS**: le Search Keepa ripetute per la
   stessa query normalizzata sono protette da una cache distribuita persistente
   con TTL di 24 ore e stampede protection tramite le lease Postgres esistenti.
@@ -236,9 +260,10 @@ Il frontend e il core non devono dipendere da Product Object, array, token o par
   `ALERT_MONITORING_CRON_SECRET`; `ALERT_MONITORING_ENABLED` abilita il motore
   soltanto con il valore esatto `true` ed è locale su `false`. La migration
   applicata ha creato il job `affario-price-alert-monitoring-hourly` inattivo,
-  senza URL o credenziali incorporati. I secret Vault di produzione non sono
-  configurati; configurazione Vercel e attivazione restano attività esplicite
-  del go-live.
+  senza URL o credenziali incorporati. Nello snapshot della Funzione 045 i
+  secret Vault di produzione non erano configurati. L'eventuale configurazione
+  dello scheduler e la sua attivazione richiedono una decisione futura
+  esplicitamente autorizzata.
 - Il batch iniziale resta configurabile con default massimo 5 exact ASIN per
   run. Le richieste Keepa `interactive` hanno priorità sul contesto interno
   `background_alert`: solo il background è soggetto alla riserva configurabile
@@ -279,8 +304,12 @@ Il frontend e il core non devono dipendere da Product Object, array, token o par
   è applicata; una migration correttiva limita `service_role` ai soli permessi
   `SELECT`, `INSERT` e `UPDATE` previsti.
 - L'invio reale della notifica intermedia resta fuori scope.
-- `PublicHome` resta invariata nel repository. Il flusso UI reale è pubblico in
-  modalità prudenziale **REVIEW**; AFFARIO non è ancora **FULL LIVE**.
+- `DemoHome` coordina il flusso pubblico. `ProductList` mostra le famiglie,
+  `ProductVariantSelector` individua l'ASIN esatto e
+  `ProductPriceAnalysis` presenta l'analisi reale dopo **Analizza il prezzo**.
+- Il footer globale con Facebook, TikTok e YouTube è completato e pubblicato
+  nel commit del checkpoint. La dichiarazione di affiliazione Amazon è
+  preservata (§12.26).
 - L'Affario Score nei dati demo è provvisorio: non sostituire o inventare l'algoritmo definitivo.
 
 ### 6.2 Ricerca e ingresso prodotto reali
@@ -330,8 +359,9 @@ Il frontend e il core non devono dipendere da Product Object, array, token o par
   10 famiglie. Il source pubblico resta `AFFARIO_CATALOG`, `KEEPA` o `HYBRID`.
 - La query cache persistente salva soltanto l'hash SHA-256 della query
   normalizzata e i candidati provider normalizzati. Non salva la query raw né
-  il risultato finale local+provider; un cache hit non chiama Keepa e non
-  introduce Product lookup.
+  il risultato finale local+provider. Un cache hit evita la Keepa Search.
+  Il pre-check Buy Box è una fase separata e può avvenire anche su cache hit
+  se restano ASIN `UNKNOWN` (§12.23).
 - Il ranking esterno assegna forte priorità al match reale del brand, senza blacklist o brand hardcodati.
 - `GET /api/products/[asin]` è il primo ingresso applicativo reale per un ASIN valido.
 - La lookup pubblica restituisce un DTO AFFARIO sicuro, non raw Keepa.
@@ -348,7 +378,7 @@ Il frontend e il core non devono dipendere da Product Object, array, token o par
 
 ### 6.4 Alert
 
-Decisione canonica pre-pilot:
+Decisione canonica **FULL con ALERT OFF**:
 
 - **ALERT PUBBLICO: OFF** sia in REVIEW sia in FULL;
 - nessun form email, CTA alert, invito a lasciare l'email o target collegato
@@ -356,9 +386,10 @@ Decisione canonica pre-pilot:
 - monitoraggio automatico **OFF**;
 - il Supabase Cron `affario-price-alert-monitoring-hourly` esiste ma resta
   `active=false`;
-- `ALERT_MONITORING_ENABLED` non è attivato;
+- in Production `AFFARIO_PRICE_ALERTS_ENABLED` è assente e
+  `ALERT_MONITORING_ENABLED` è vuoto;
 - i 7 alert storici di prova sono stati eliminati dal database; alert rimasti:
-  **0**.
+  **0** totali, **0** attivi al checkpoint.
 
 Il backend alert è conservato nel progetto per un eventuale uso futuro.
 
@@ -377,7 +408,8 @@ Esistono già:
 - stato target;
 - orchestratore delle azioni alert.
 
-Sono implementati ma intenzionalmente inattivi fino al go-live autorizzato:
+Sono implementati e restano inattivi fino a una futura decisione di
+attivazione esplicitamente autorizzata:
 
 - motore di monitoraggio automatico e relativo endpoint interno;
 - scheduler Supabase Cron, installato con `active=false`;
@@ -418,7 +450,7 @@ Non è ancora implementato l'invio reale delle notifiche intermedie.
 
 ### 7.4 Alert e Amazon
 
-- La decisione pre-pilot prevalente è **ALERT PUBBLICO OFF**: backend e codice
+- La decisione operativa è **ALERT PUBBLICO OFF**: backend e codice
   restano disponibili, ma creazione, gestione e raccolta email non vengono
   proposte nella normale esperienza pubblica REVIEW o FULL.
 - L'alert è legato alla variante/ASIN esatto, non al seller.
@@ -626,11 +658,12 @@ l'endpoint POST interno
 protetto, mentre il motore conserva le frequenze dinamiche 2h/6h/12h/24h e un
 limite prudente di 5 exact ASIN per run. Le frequenze originarie 044 sono
 superate: l'unica configurazione operativa è 24h/12h/6h/2h. La migration Cron è
-applicata e il job `affario-price-alert-monitoring-hourly` resta `active=false`;
-URL e secret verranno letti da Vault soltanto dopo la configurazione di
-produzione. `ALERT_MONITORING_ENABLED=false`, il kill switch resta fail-closed e
-l'attivazione è rinviata al go-live esplicitamente autorizzato. L'invio reale
-degli alert intermedi non è implementato. Le migration runtime applicate
+applicata e il job `affario-price-alert-monitoring-hourly` resta `active=false`.
+URL e secret verranno letti da Vault soltanto dopo un'eventuale configurazione
+autorizzata dello scheduler. Al checkpoint `ALERT_MONITORING_ENABLED` è vuoto
+in Production e il kill switch resta fail-closed. L'attivazione è rinviata a
+una futura decisione esplicitamente autorizzata. L'invio reale degli alert
+intermedi non è implementato. Le migration runtime applicate
 preparano lo stato Keepa aggregato: priorità `interactive` sul background,
 riserva V1 configurabile con default 120 token,
 lease atomico cross-instance, bootstrap singolo recuperabile dopo lease stale,
@@ -726,9 +759,10 @@ dell'intelligence/storico del motore interno.
 | `ALERT_MONITORING_MAX_ASINS_PER_RUN` | Limite prudente degli exact ASIN elaborati in un run. |
 | `KEEPA_BACKGROUND_TOKEN_RESERVE` | Riserva Keepa conservata per il traffico interattivo. |
 
-`PRIVACY_CONTACT_EMAIL` è configurata in Production e il deployment Vercel
-dell'ultimo `master` è tornato verde (`Ready`). Nessun indirizzo personale è registrato
-nel repository.
+Una verifica precedente registra `PRIVACY_CONTACT_EMAIL` come configurata in
+Production e il relativo deployment come `Ready`. La conferma che la casella
+sia effettivamente monitorata resta aperta (§13). Nessun indirizzo personale è
+registrato nel repository. Per la baseline Production corrente si veda il §2.
 
 ### 12.2 FUNZIONE 046B1 COMPLETATA
 
@@ -1229,7 +1263,8 @@ Il safety check certifica:
   ASIN e assegna precedenza al risultato locale sui duplicati.
 - Il risultato pubblico contiene al massimo 10 famiglie.
 - Il source pubblico resta `AFFARIO_CATALOG`, `KEEPA` o `HYBRID`.
-- La Search non introduce Product lookup aggiuntivi.
+- Nella Funzione 047B.2C1 la Search non introduceva Product lookup aggiuntivi.
+  Il pre-check Buy Box introdotto successivamente è documentato al §12.23.
 
 #### Manual QA
 
@@ -1327,7 +1362,7 @@ Il safety check certifica:
 - `npm audit` PASS — zero vulnerabilità.
 - `git diff --check` PASS.
 
-### 12.13 Production smoke 047B.2C
+### 12.13 Production smoke 047B.2C (storico)
 
 - Stato complessivo: **047B.2C1 + 047B.2C2 PRODUCTION VERIFIED / PASS**.
 - Commit deployato:
@@ -1407,10 +1442,11 @@ Il safety check certifica:
 ### 12.16 FUNZIONE 049A — PUBLIC REVIEW MODE (STORICO)
 
 - Stato: **CLOSED / PASS**.
-- Questa sezione conserva lo snapshot della decisione precedente. La decisione
-  pubblica corrente è descritta nello stato canonico del 24 novembre 2026:
-  **FULL con alert completamente OFF**.
-- AFFARIO è **PUBLIC REVIEW LIVE** e non è ancora **FULL LIVE**.
+- Questa sezione conserva la fase PUBLIC REVIEW. Il checkpoint del
+  30 novembre 2026 registra la configurazione successiva **FULL con ALERT OFF**
+  (§2).
+- In quello snapshot AFFARIO era **PUBLIC REVIEW LIVE** e non ancora
+  **FULL LIVE**.
 - In REVIEW restano attivi ricerca reale, selezione variante, analisi completa
   server-side, Affario Score, recommendation, Prezzo giusto AFFARIO/target
   derivato, Risparmio Potenziale derivato quando applicabile e CTA Amazon con
@@ -1465,7 +1501,7 @@ Il safety check certifica:
 - Monitoring e Cron restano OFF. Nessuna modifica DB, migration o RLS e nessuna
   chiamata Brevo fanno parte della Funzione 049A.
 
-#### Gate FULL LIVE e attività differite
+#### Gate FULL LIVE e attività differite all'epoca
 
 - La risposta tecnica definitiva Amazon resta pendente. Il passaggio a **FULL
   LIVE** e l'esposizione delle funzioni sensibili restano subordinati alla
@@ -1548,7 +1584,10 @@ Il safety check certifica:
 - Search, Product API, scoring, CTA Amazon, affiliate tag, alert, database,
   Keepa e Brevo restano invariati. Monitoring e Cron restano OFF.
 
-### 12.21 STATO CANONICO PRE-PUBBLICAZIONE — 24 NOVEMBRE 2026
+### 12.21 SNAPSHOT STORICO PRE-PUBBLICAZIONE — 24 NOVEMBRE 2026
+
+Questa sezione conserva lo stato e i piani del blocco prima della pubblicazione.
+Lo stato operativo successivo è registrato nel checkpoint del 30 novembre (§2).
 
 #### Destinazione pubblica FULL
 
@@ -1618,10 +1657,10 @@ Il safety check certifica:
 - `npm run build`: **PASS**;
 - `git diff --check`: **PASS**.
 
-Questo blocco resta locale e non pubblicato: nessun commit, push o deploy è
-stato eseguito.
+Al momento della validazione descritta il blocco era locale e non pubblicato.
+La sua successiva integrazione su `master` è registrata al §2.
 
-### 12.22 Availability-aware Search — fase 1
+### 12.22 Availability-aware Search — fase 1 (storico)
 
 - La disponibilità Buy Box è un segnale secondario applicato soltanto dopo il
   ranking di rilevanza esistente. L'ordine stabile è **AVAILABLE → UNKNOWN →
@@ -1643,8 +1682,9 @@ stato eseguito.
   verificare** e **Prezzo corrente non disponibile**, senza prezzi numerici.
   La verifica completa del prezzo continua ad avvenire soltanto con
   **Analizza il prezzo**.
-- Un'eventuale fase 2 potrà valutare un lightweight pre-check Keepa riservato ai
-  risultati UNKNOWN, soltanto dopo la misurazione reale del pilot.
+- La fase 1 rinviava a una fase successiva la valutazione di un lightweight
+  pre-check Keepa riservato ai risultati UNKNOWN, dopo la misurazione reale
+  del pilot. L'implementazione della fase 2 è descritta al §12.23.
 
 ### 12.23 Availability-aware Search — fase 2 live Buy Box
 
@@ -1732,6 +1772,11 @@ stato eseguito.
 
 ### 12.26 FOOTER — PROFILI SOCIAL UFFICIALI
 
+- Stato **CHIUSO**. Il commit `3b7837c` è su GitHub `master` e Vercel
+  Production risulta **READY** sullo stesso commit nel checkpoint (§2).
+- La verifica visiva locale è stata completata a 1440 px e 390 px. Sono stati
+  controllati centratura, spaziatura, assenza di sovrapposizioni, dichiarazione
+  Amazon e corrispondenza degli URL social.
 - Il footer globale espone la dicitura **“Seguici sui social”** e i collegamenti
   ufficiali AFFARIO a Facebook, TikTok e YouTube. Instagram non è presente.
 - Le icone sono asset SVG locali in `public/social`, senza dipendenze, SDK,
@@ -1752,44 +1797,50 @@ stato eseguito.
   `git diff --check` superati. Gli script sono stati eseguiti direttamente con
   `node` per il blocco NVM `NVM4306` sui comandi `npm`.
 
-## 13. Necessario prima della pubblicazione FULL
+## 13. Verifica pubblica FULL e attività operative residue
 
-La destinazione approvata è **FULL con alert completamente OFF**. Prima
-dell'impostazione esplicita di `NEXT_PUBLIC_AFFARIO_PUBLIC_MODE=full` in
-Production sono necessari:
+Il disaccoppiamento FULL/ALERT è committato e pubblicato. L'override
+`NEXT_PUBLIC_AFFARIO_PUBLIC_MODE=full` è già configurato in Production (§2).
+Il fallback prudenziale Production → REVIEW resta in vigore in assenza di
+un override valido.
 
-1. validare e pubblicare il disaccoppiamento tra FULL e alert;
-2. impostare FULL in Production soltanto con un'operazione Vercel successiva ed
-   esplicitamente autorizzata, mantenendo il fallback Production → REVIEW;
-3. preservare il flusso pubblico già collegato alle API reali di ricerca e
+La prossima verifica, da eseguire con esplicita autorizzazione, è il controllo
+funzionale del deployment pubblico su mobile e desktop. Copre il flusso
+ricerca → famiglia → variante → ASIN esatto → analisi FULL, la CTA Amazon
+con il relativo URL nel perimetro autorizzato e l'assenza di funzioni alert
+nella UI.
+La lettura delle metriche del pilot segue la verifica (§17).
+
+Vincoli operativi e attività ancora aperte:
+
+1. preservare il flusso pubblico già collegato alle API reali di ricerca e
    lookup, mantenendo famiglia → variante → exact ASIN;
-4. preservare il motore AFFARIO sui dati reali senza inventare l'algoritmo
+2. preservare il motore AFFARIO sui dati reali senza inventare l'algoritmo
    definitivo dello Score;
-5. mantenere `AFFARIO_PRICE_ALERTS_ENABLED` assente/OFF, alert consumer,
+3. mantenere `AFFARIO_PRICE_ALERTS_ENABLED` assente/OFF, alert consumer,
    monitoraggio e scheduler disattivati; una futura
    riattivazione richiederà una decisione separata e un'autorizzazione Amazon
    specifica, da valutare soltanto dopo traffico reale, vendite qualificate ed
    eventuale accesso alla Creators API;
-6. mantenere l'architettura Keepa corrente fino alla futura migrazione ai dati
+4. mantenere l'architettura Keepa corrente fino alla futura migrazione ai dati
    ufficiali Amazon resa possibile dalla Creators API;
-7. garantire che ogni controllo sia aggregato per ASIN e rispetti cache/capacità Keepa;
-8. completare hardening, verifica segreti, gestione errori e test
+5. garantire che ogni controllo sia aggregato per ASIN e rispetti cache/capacità Keepa;
+6. completare hardening, verifica segreti, gestione errori e test
    mobile/desktop; chiudere il gate dei default ACL di `supabase_admin` tramite
-   un percorso Supabase autorizzato prima del go-live;
-9. verificare CTA e URL Amazon ufficiali nel perimetro autorizzato;
-10. eseguire deploy e smoke test soltanto con autorizzazione esplicita.
-11. definire e automatizzare una policy di scadenza/pulizia dei
+   un percorso Supabase autorizzato. Il gate resta aperto nella checklist
+   del go-live operativo;
+7. eseguire deploy e smoke test soltanto con autorizzazione esplicita;
+8. definire e automatizzare una policy di scadenza/pulizia dei
    `pending_confirmation` mai confermati, senza assumere una durata non ancora
    approvata; il
    calcolo dovrà partire dalla creazione originaria registrata in `created_at`,
    non dai resend registrati in `confirmation_requested_at`; il
    raggiungimento del target non deve invece cancellare il record storico,
    necessario alla futura validazione dell'algoritmo AFFARIO.
-12. sostituire `PRIVACY_CONTACT_EMAIL` con una casella AFFARIO reale e
-    monitorata; la creazione e configurazione di `info@affario.it` e/o
-    `admin@affario.it` resta un'attività pre-go-live e le caselle non vengono
-    create in questa fase.
-13. eseguire integralmente la sequenza bootstrap → migration chain su un
+9. verificare che `PRIVACY_CONTACT_EMAIL` punti a una casella AFFARIO reale e
+   monitorata. L'eventuale creazione e configurazione di `info@affario.it` e/o
+   `admin@affario.it` resta un'attività aperta della checklist pre-go-live;
+10. eseguire integralmente la sequenza bootstrap → migration chain su un
     PostgreSQL/Supabase disposable e verificare lo schema risultante prima del
     go-live operativo; il bootstrap V1 non sostituisce il backup/restore
     completo di Production.
@@ -1818,6 +1869,10 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 16. Questioni aperte e ambiguità
 
+- **NVM4306** resta aperto nell'ambiente locale. NVM blocca l'esecuzione
+  di npm e la versione documentata `10.9.9` non è confermabile tramite CLI.
+  Per le verifiche precedenti sono stati usati gli entry point locali
+  eseguiti direttamente con Node (§§12.24–12.26).
 - Le Funzioni 001–007 non hanno una mappatura canonica certa: non inventarla.
 - La Funzione 013 non ha una mappatura canonica certa: non inventarla.
 - La formula definitiva dell'Affario Score deve ancora essere validata e definita sui dati reali; i valori demo restano provvisori.
@@ -1857,15 +1912,23 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 17. Prossimo passo
 
-- Validare e pubblicare il disaccoppiamento **FULL / ALERT OFF**; soltanto dopo,
-  con autorizzazione esplicita, impostare
-  `NEXT_PUBLIC_AFFARIO_PUBLIC_MODE=full` in Production.
+1. Eseguire, previa autorizzazione, la verifica funzionale pubblica
+   del deployment FULL con ALERT OFF, secondo il perimetro del §13.
+2. Dopo la verifica, leggere le metriche del pilot: visite, ricerche,
+   analisi, click verso Amazon ed eventuali acquisti attribuiti al tracking
+   ID `affario-21` (§12.21).
+
+Vincoli operativi:
+
 - Non creare né attivare `AFFARIO_PRICE_ALERTS_ENABLED`; mantenere alert,
   monitoring e Cron OFF.
-- Misurare visite, ricerche, click verso Amazon ed eventuali acquisti
-  attribuiti al tracking ID `affario-21`.
 - Fino alla disponibilità della Creators API, mantenere i dati Amazon
   sull'architettura Keepa esistente; migrare in futuro ai dati ufficiali Amazon.
+
+Riferimenti alle funzioni chiuse e alle relative validazioni storiche:
+
+- Il **footer social è chiuso** nel commit del checkpoint. Verifica locale
+  desktop/mobile completata (§12.26).
 - La **FUNZIONE 050C è CLOSED / PASS**: le 3 guide P1 hanno title/meta/H1,
   aperture, H2 e linking interno ottimizzati; il manual content QA è PASS,
   slug/canonical e PUBLIC REVIEW restano invariati.
@@ -1876,10 +1939,11 @@ Le decisioni seguenti restano nella storia ma sono superate:
   pubblici, canonical e metadata social coerenti, structured data minimo e
   protezioni noindex sulle route sensibili; la property Search Console
   `affario.it` è verificata e il sito è pronto per l'indicizzazione Google.
-- La **FUNZIONE 049A è CLOSED / PASS**: AFFARIO è **PUBLIC REVIEW LIVE** con
-  `DemoHome` pubblica, dati Amazon raw redatti, alert consumer disattivati e
-  Monitoring/Cron OFF. Il prossimo gate di prodotto è la risposta tecnica
-  definitiva Amazon prima del passaggio **FULL LIVE**.
+- La **FUNZIONE 049A è CLOSED / PASS**. Ha pubblicato la fase storica
+  **PUBLIC REVIEW LIVE** con `DemoHome` pubblica, dati Amazon raw redatti,
+  alert consumer e Monitoring/Cron disattivati. Il deployment del checkpoint
+  è configurato in FULL con ALERT OFF (§2). L'autorizzazione Amazon specifica
+  resta un gate per un'eventuale attivazione degli alert (§16).
 - La **FUNZIONE 047B-008 è CLOSED / PASS**: il focus da tastiera delle opzioni
   variante selezionate è chiaramente visibile e la QA manuale non rileva
   regressioni del selector.
@@ -1893,9 +1957,9 @@ Le decisioni seguenti restano nella storia ma sono superate:
 - La **FUNZIONE 047B.2C2 è CLOSED / PRODUCTION PASS** nel commit
   `71b6deecd35366a82f4900a5b738dd45b8975d90`: cache query persistente,
   migration/audit/ledger, runtime MISS→HIT e smoke Production sono validati.
-- Il blocco 047B.2C è presente in Production nel deployment Vercel
-  `SUCCESS / READY` del commit
-  `6e81680ae35a1aae1e76379ad1a59ee0c20d4f2a`; `PublicHome` resta editoriale.
+- Il blocco 047B.2C fu verificato sul deployment Vercel `SUCCESS / READY` del
+  commit `6e81680ae35a1aae1e76379ad1a59ee0c20d4f2a`. In quello snapshot
+  `PublicHome` era ancora la homepage editoriale (§12.13).
 - La **FUNZIONE 047B.2B è CLOSED — IMPLEMENTED + AUTOMATED QA PASS + MANUAL QA
   PASS** nel commit `5560afaeffbe72febf0443a94390f071fd2360e4`;
   047B-005 e 047B-006 sono chiusi senza modificare dati raw, ranking, API,
