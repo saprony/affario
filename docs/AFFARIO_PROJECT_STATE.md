@@ -1,6 +1,6 @@
 # AFFARIO — Stato canonico del progetto
 
-Ultimo aggiornamento: 30 novembre 2026.
+Ultimo aggiornamento: 27 dicembre 2026.
 
 ## 1. Scopo e autorità
 
@@ -21,7 +21,30 @@ Prima di iniziare qualsiasi nuova funzione:
 - lavorare su una sola funzione delimitata;
 - non reinterpretare come mancanti funzioni già implementate.
 
-## 2. Checkpoint di continuità — 30 novembre 2026
+## 2. Checkpoint di continuità — 27 dicembre 2026
+
+### 2.1 Punto di ripresa sul PCA
+
+- Baseline prima di queste modifiche documentali: `master` su
+  `81e9e811519542c14a8c38ca6bcabfe13ce3b41d`. Il push dal PCA ha
+  allineato HEAD, origin/master e GitHub (0/0, working tree pulito).
+  Vercel Production risultava **READY** sullo stesso commit per
+  `www.affario.it`. Quando si torna sul PCB, verificare lo stato locale
+  prima di riallineare il repository e le dipendenze.
+- Il commit segue `5a834a3` e aggiorna solo sei dipendenze transitive
+  di sviluppo in `package-lock.json`. Sul PCA sono stati registrati
+  359/359 test superati, typecheck, lint e build superati e zero
+  vulnerabilità nei due audit npm, completo e senza dipendenze di sviluppo.
+  Sono risultati del passaggio di consegne, non test rieseguiti per i documenti.
+- Decisione operativa invariata: **FULL con ALERT OFF**. Il deployment
+  READY non certifica il flusso pubblico. Lo smoke test del 30 novembre
+  era parziale. Restano da verificare in pagina famiglia, disponibilità,
+  variante, analisi, CTA Amazon e assenza di comandi alert (§13).
+- «Oggi AFFARIO consiglia» è in progettazione (§10.2, DD-005).
+  Nessuna vetrina, raccolta automatica o modifica allo Score è stata
+  introdotta con questo aggiornamento.
+
+### 2.2 Checkpoint storico — 30 novembre 2026
 
 Baseline approvata per il passaggio da «continua AFFARIO 2» a
 «continua AFFARIO 3».
@@ -131,7 +154,11 @@ Stack attuale:
 - Vercel;
 - futura Amazon Creators API.
 
-Runtime del checkpoint:
+Runtime sul PCA al 27 dicembre 2026: Node.js `22.18.0`, npm `10.9.3`.
+Il controllo del file locale delle variabili d'ambiente ha verificato
+presenza ed esclusione da Git, senza confrontare i valori tra i due PC.
+
+Runtime del checkpoint storico del 30 novembre (PCB):
 
 - Node.js locale `22.23.5`, verificato da CLI. L'allineamento Vercel a Node.js
   `22.x` è registrato nella validazione pre-pilot.
@@ -682,19 +709,19 @@ snapshot della fase di selezione è quindi O(1). Default 5, hard cap 10,
 frequenze, ordinamento, lease, idempotenza e priorità interactive restano
 invariati.
 
-### 10.2 Decisione roadmap — prefetch/catalogo caldo futuro
+### 10.2 Oggi AFFARIO consiglia — progettazione post-lancio
 
-Questa è una direzione futura e **non una funzione già implementata**.
+La roadmap iniziale di cinque categorie è stata estesa a sette con Casa &
+Elettrodomestici e Smart TV & Home Cinema. La [Product Bible](PRODUCT_BIBLE.md)
+registra nella DD-005 le soglie sulla media Buy Box e i criteri approvati.
+Il [piano vetrine](VETRINE_AFFARIO.md) distingue le proposte sperimentali
+dalle decisioni di prodotto.
 
-Usare la capacità Keepa inutilizzata nelle ore di basso traffico per pre-popolare in modo selettivo il catalogo AFFARIO, partendo dalle cinque categorie V1:
-
-- Smartphone;
-- Gaming & Informatica;
-- Audio & Wearable;
-- Beauty & Cura persona;
-- Pet & Cura animale.
-
-Dare priorità a brand, modelli e prodotti ad alta probabilità di ricerca. Non effettuare crawling indiscriminato e mantenere sempre una riserva di token per richieste degli utenti e alert.
+Il catalogo potrà essere alimentato selettivamente anche in assenza di
+ricerche degli utenti. Evitare scansioni indiscriminate. Il tetto Keepa
+del 20% è complessivo e subordinato al beneficio misurato. Conservare
+la riserva e la priorità delle richieste interattive. Il processo vetrine
+non deve riattivare il monitoraggio alert né alterare le metriche del pilot.
 
 ## 11. Compliance Keepa e Amazon
 
@@ -1849,7 +1876,7 @@ Vincoli operativi e attività ancora aperte:
 
 Questi elementi restano nel backlog e non diventano automaticamente requisiti pre-lancio:
 
-- “Oggi AFFARIO consiglia”;
+- “Oggi AFFARIO consiglia” — progettazione avviata, sviluppo aperto (§10.2);
 - elemento di fiducia;
 - storico semplificato/trend, senza grafici tecnici Keepa;
 - pagina risultati più ricca;
@@ -1911,6 +1938,13 @@ Le decisioni seguenti restano nella storia ma sono superate:
   **OPEN PRE-GO-LIVE** e separato dalla componente `postgres` già verificata.
 
 ## 17. Prossimo passo
+
+**Vetrine.** Dopo la validazione documentale, verificare la fattibilità
+del piano in §10.2. Prima di consumare token concordare la prova, il tetto
+e le condizioni di interruzione. Nessuna autorizzazione implicita a
+pubblicare prodotti o attivare processi automatici.
+
+**Verifica pubblica e pilot.** Rimangono aperte le attività seguenti.
 
 1. Eseguire, previa autorizzazione, la verifica funzionale pubblica
    del deployment FULL con ALERT OFF, secondo il perimetro del §13.

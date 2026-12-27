@@ -142,6 +142,53 @@ Colore verde intenso.
 
 ---
 
+## DD-005 - Ricerca e scoperta quotidiana per convenienza
+
+Decisione del 27 dicembre 2026. La ricerca di un prodotto resta centrale.
+La sezione «Oggi AFFARIO consiglia» affiancherà la ricerca per chi vuole
+scoprire opportunità senza avere già in mente un modello. La vetrina è
+approvata come direzione di prodotto e ancora da implementare.
+
+La selezione privilegia linee di fascia medio-alta e marchi riconoscibili
+anche nei negozi fisici. Le vendite orientano la scelta dei prodotti da
+esaminare. La convenienza effettiva determina quali proporre. Notorietà,
+commissioni e priorità di ricerca non modificano Score o verdetto.
+È preferibile mostrare meno prodotti che riempire una sezione con offerte
+deboli. «Oggi AFFARIO sconsiglia» è fuori dal perimetro attuale.
+
+### Soglie di ammissione alle vetrine
+
+La soglia è inclusiva e si applica alla **media Buy Box degli ultimi 90
+giorni della variante esatta**. Il prezzo attuale può scendere sotto la
+soglia. Il prezzo di listino e i prezzi dei negozi fisici non entrano
+nel calcolo. Senza una media valida la candidatura resta esclusa.
+
+| Categoria | Media minima a 90 giorni |
+|---|---:|
+| Smartphone | 300 € |
+| Gaming & Informatica | 50 € |
+| Audio & Wearable | 50 € |
+| Beauty & Cura persona | 50 € |
+| Pet & Cura animale | 50 € |
+| Casa & Elettrodomestici | 300 € |
+| Smart TV & Home Cinema | 300 € |
+
+Esempio illustrativo. Con una media di 399 € e un prezzo di 249 €, uno
+smartphone supera il filtro di fascia. Per pubblicarlo occorre comunque
+verificarne la convenienza. Con una media di 299,99 € resta fuori dalla
+vetrina ma continua a essere ricercabile.
+
+Questi filtri valgono solo per le vetrine. Rimangono invariati la ricerca
+libera, l'analisi su richiesta e le DD-001–004. La differenza fra media e
+prezzo attuale è distinta dal Risparmio Potenziale della DD-001.
+
+Il limite Keepa per tutte le vetrine insieme è il **20% della capacità
+giornaliera**, utilizzabile solo se migliora la selezione. Priorità alle
+richieste degli utenti. Per le ipotesi da validare e i marchi candidati
+vedere [Piano vetrine](VETRINE_AFFARIO.md).
+
+---
+
 # Regole di sviluppo
 
 Prima funziona.
@@ -171,6 +218,7 @@ V1
 - Varianti prodotto
 - Scheda di analisi (`ProductPriceAnalysis`)
 - Motore Affario
+- Oggi AFFARIO consiglia (post-lancio, progettazione DD-005)
 - Alert (backend implementato, attivazione pubblica rinviata)
 - Amazon
 
