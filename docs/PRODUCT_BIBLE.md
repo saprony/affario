@@ -144,17 +144,32 @@ Colore verde intenso.
 
 ## DD-005 - Ricerca e scoperta quotidiana per convenienza
 
-Decisione del 27 dicembre 2026. La ricerca di un prodotto resta centrale.
-La sezione «Oggi AFFARIO consiglia» affiancherà la ricerca per chi vuole
-scoprire opportunità senza avere già in mente un modello. La vetrina è
-approvata come direzione di prodotto e ancora da implementare.
+Decisione del 27 dicembre 2026. La strategia Vetrine V2 è approvata per
+il post-lancio e ancora da implementare. La ricerca libera resta centrale.
+Sotto la ricerca, **«I 5 migliori affari di oggi»** riunirà fino a 5 prodotti
+già selezionati nelle categorie, esclusivamente con un **nuovo minimo
+storico assoluto**. I record su periodi più brevi restano nelle categorie.
+
+### Regole di selezione approvate
+
+- Fino a 5 prodotti per ciascuna delle 7 categorie, per un massimo di
+  35 prodotti distinti complessivi, inclusi quelli della sezione principale.
+- Una sola variante per famiglia e al massimo 2 prodotti dello stesso
+  marchio per categoria.
+- In ciascuna categoria dare precedenza ai nuovi minimi assoluti, poi
+  ai nuovi minimi a 365, 180 e infine 90 giorni, in quest'ordine.
+- Per ogni livello, la Buy Box attuale della variante esatta deve essere
+  **strettamente inferiore** al precedente minimo del periodo considerato.
+  Escludere dal confronto l'intero periodo dell'offerta corrente.
+  Un prezzo che eguaglia il minimo precedente non stabilisce un record.
+- Nessun obbligo di completamento. Sia le categorie sia la sezione
+  principale possono avere meno di 5 prodotti o restare vuote.
 
 La selezione privilegia linee di fascia medio-alta e marchi riconoscibili
 anche nei negozi fisici. Le vendite orientano la scelta dei prodotti da
 esaminare. La convenienza effettiva determina quali proporre. Notorietà,
 commissioni e priorità di ricerca non modificano Score o verdetto.
-È preferibile mostrare meno prodotti che riempire una sezione con offerte
-deboli. «Oggi AFFARIO sconsiglia» è fuori dal perimetro attuale.
+«Oggi AFFARIO sconsiglia» è fuori dal perimetro attuale.
 
 ### Soglie di ammissione alle vetrine
 
@@ -175,8 +190,8 @@ nel calcolo. Senza una media valida la candidatura resta esclusa.
 
 Esempio illustrativo. Con una media di 399 € e un prezzo di 249 €, uno
 smartphone supera il filtro di fascia. Per pubblicarlo occorre comunque
-verificarne la convenienza. Con una media di 299,99 € resta fuori dalla
-vetrina ma continua a essere ricercabile.
+verificare il nuovo minimo e gli altri criteri. Con una media di 299,99 €
+resta fuori dalla vetrina ma continua a essere ricercabile.
 
 Questi filtri valgono solo per le vetrine. Rimangono invariati la ricerca
 libera, l'analisi su richiesta e le DD-001–004. La differenza fra media e
@@ -186,6 +201,39 @@ Il limite Keepa per tutte le vetrine insieme è il **20% della capacità
 giornaliera**, utilizzabile solo se migliora la selezione. Priorità alle
 richieste degli utenti. Per le ipotesi da validare e i marchi candidati
 vedere [Piano vetrine](VETRINE_AFFARIO.md).
+
+### V2.1 — Gestione editoriale semiautomatica
+
+L'amministratore selezionerà e ordinerà manualmente le offerte in un'area
+privata e autenticata. I quattro stati editoriali sono **candidato da
+valutare**, **pubblicato**, **riserva approvata** ed **escluso**.
+Il limite è di 10 candidati complessivi per categoria e 70 in totale,
+con al massimo 5 prodotti pubblicati e fino a 5 riserve approvate per
+categoria. L'amministratore sceglierà «I 5 migliori affari di oggi»
+esclusivamente fra i nuovi minimi assoluti già pubblicati nelle categorie.
+
+Un pulsante dedicato permetterà all'amministratore di verificare un'offerta.
+Le offerte divenute invalide saranno rimosse automaticamente. Solo una
+riserva approvata potrà subentrare, dopo una nuova verifica di prezzo,
+disponibilità, record e requisiti di ammissione. In assenza di una riserva
+idonea il posto resterà vuoto.
+
+La programmazione usa l'ora locale Europe/Rome, inclusi i cambi d'ora.
+Dalle 00:00 alle 06:00 le attività automatiche delle vetrine, comprese le
+sostituzioni, sono sospese. La ricerca di occasioni e la verifica delle
+riserve sono previste alle 06:00, 12:00 e 18:00. Per i pubblicati si prevede
+una verifica ogni 60 minuti dalle 06:00 alle 23:59, distribuita durante
+l'ora. Alle 06:00 la verifica dei pubblicati precede la ricerca di candidati.
+Le frequenze sono obiettivi operativi da validare.
+
+Ricerca libera e analisi su richiesta restano sempre disponibili. La homepage
+leggerà dati già preparati, senza chiamate Keepa per caricare le vetrine, e
+mostrerà l'ultima rilevazione del prezzo. La scadenza notturna dei dati e la
+visibilità delle offerte in attesa di ricontrollo richiedono validazione.
+La fascia notturna potrà servire in futuro al monitoraggio alert solo dopo
+una decisione separata di attivazione. Vale **FULL con ALERT OFF**, con
+monitoraggio disattivato, Cron alert inattivo, priorità alle richieste
+interattive e riserva Keepa preservata.
 
 ---
 
@@ -218,7 +266,7 @@ V1
 - Varianti prodotto
 - Scheda di analisi (`ProductPriceAnalysis`)
 - Motore Affario
-- Oggi AFFARIO consiglia (post-lancio, progettazione DD-005)
+- Vetrine V2 e «I 5 migliori affari di oggi» (post-lancio, DD-005)
 - Alert (backend implementato, attivazione pubblica rinviata)
 - Amazon
 

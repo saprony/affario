@@ -1,11 +1,42 @@
-# Oggi AFFARIO consiglia
+# Vetrine AFFARIO — Strategia V2 con integrazione V2.1
 
-27 dicembre 2026 · Studio per la V1 post-lancio · Nessuna attivazione
+27 dicembre 2026 · V1 post-lancio · Nessuna attivazione
 
-La [Product Bible, DD-005](PRODUCT_BIBLE.md) definisce le decisioni approvate.
+La [Product Bible, DD-005](PRODUCT_BIBLE.md) definisce le regole approvate.
 Lo [stato progetto, §§2 e 10](AFFARIO_PROJECT_STATE.md) registra la baseline
-tecnica. Il presente piano è una proposta di prova. Non costituisce una
-configurazione di produzione.
+tecnica. Le vetrine sono ancora da implementare. Resta in vigore la
+modalità **FULL con ALERT OFF**.
+
+## Selezione approvata
+
+La ricerca libera resta centrale. Subito sotto, la sezione
+**«I 5 migliori affari di oggi»** è riservata ai nuovi minimi storici
+assoluti. Mostra fino a 5 prodotti già selezionati nelle categorie.
+Se i record assoluti sono due,
+la sezione mostra solo quei due prodotti, anche se ci sono molti record
+a 365 giorni.
+
+1. Applicare le soglie inclusive della DD-005 alla media Buy Box degli
+   ultimi 90 giorni della variante esatta. Servono almeno 300 € per
+   Smartphone, Casa & Elettrodomestici e Smart TV & Home Cinema e almeno
+   50 € per le altre quattro categorie. Senza media valida il prodotto
+   è escluso. Il prezzo attuale può scendere sotto la soglia.
+2. Confrontare la Buy Box attuale dello stesso ASIN con il precedente
+   minimo, escludendo dal calcolo di quel minimo **l'intero periodo
+   dell'offerta corrente**. Il prezzo deve essere strettamente inferiore.
+   Un ritorno al vecchio minimo non costituisce un nuovo record.
+3. In ogni categoria scegliere prima i nuovi minimi assoluti. Se restano
+   posti, passare in ordine ai nuovi minimi a **365, 180 e 90 giorni**.
+   Considerare ciascun prodotto al livello più alto che soddisfa.
+4. Selezionare una sola variante per famiglia e al massimo 2 prodotti
+   dello stesso marchio per categoria. Il limite è di **5 prodotti per
+   ciascuna delle 7 categorie** e **35 prodotti distinti complessivi**.
+   La sezione principale riutilizza gli stessi ASIN.
+5. Qualsiasi sezione può restare parzialmente o interamente vuota.
+   La cascata vale solo per le categorie.
+
+Score AFFARIO, verdetto, highlight e Risparmio Potenziale restano invariati.
+Uno Score di 100 da solo non dimostra un nuovo record.
 
 ## Esperienza prevista
 
@@ -15,7 +46,7 @@ scheda identifica modello e variante, mostra quando è stato controllato
 il prezzo e spiega il consiglio. L'azione principale porta all'analisi
 dello stesso ASIN. Nessun clic affiliato automatico.
 
-## Marchi e linee candidati per la prima prova
+## Marchi e linee candidati da validare
 
 Le priorità A (ricerca frequente) e B (selettiva) sono ipotesi editoriali.
 Non rappresentano una classifica di vendite italiane e non conferiscono
@@ -49,56 +80,99 @@ Per i televisori distinguere diagonale e codice modello. Evitare doppioni
 fra audio e home cinema. Verificare eventuali costi di consegna o installazione
 prima di confrontare grandi elettrodomestici.
 
-## Come valutare un candidato
+## Prima prova Keepa — evidenza storica
 
-1. Cercare su Amazon.it con Keepa Deals in due gruppi. Applicare il filtro
-   del 10% al gruppo dei prodotti con prezzo inferiore alla media Buy Box
-   degli ultimi 90 giorni. Cercare i prodotti vicini al minimo Buy Box
-   degli ultimi 90 giorni senza applicare il filtro del 10%. Usare Product
-   Finder per colmare lacune e Best Sellers per orientare la frequenza.
-   Nessuno di questi elenchi è già una raccomandazione.
-2. Controllare categoria, marca effettiva, linea e modello. Deduplicare gli
-   ASIN prima delle richieste a pagamento. Verificare la disponibilità del
-   nuovo e la Buy Box comprensiva di spedizione per la variante esatta.
-3. Riutilizzare cache e motore di analisi. Applicare la soglia della DD-005
-   dopo aver acquisito la media valida. Non filtrare a monte sul prezzo
-   attuale. Se la variante cambia, serve la sua analisi.
-4. Sperimentare Score almeno 80, prezzo sotto la media e una sola variante
-   per famiglia. Valutare il vantaggio assoluto con la tabella seguente.
-   Nessuna modifica alle fasce, alla formula o al Risparmio Potenziale.
-5. Se l'offerta scade, manca il prezzo o l'analisi non è più valida,
-   sospenderne la visualizzazione. Evitare di mostrare una scheda scaduta
-   anche quando la riserva token impedisce un nuovo controllo.
+La prova ha consumato **449 token**. Su **1.575 ASIN distinti**, ne sono
+stati analizzati **124**. Di questi, **83** risultavano idonei secondo i
+criteri precedenti. Tutti i 20 prodotti nelle prime posizioni avevano
+**Score 100**. Lo Score non permetteva di distinguerli tra loro.
 
-| Media Buy Box 90 giorni | Vantaggio minimo ipotizzato rispetto alla media |
-|---|---:|
-| Da 50 € a meno di 100 € | 10 € |
-| Da 100 € a meno di 150 € | 15 € |
-| Da 150 € a meno di 300 € | 25 € |
-| Da 300 € a meno di 500 € | 40 € |
-| Da 500 € a meno di 800 € | 60 € |
-| Da 800 € a meno di 1.200 € | 80 € |
-| Da 1.200 € | 100 € |
+La prova non certifica l'idoneità secondo i nuovi criteri. Le precedenti
+ipotesi sullo Score minimo e sul vantaggio rispetto alla media non sono
+requisiti V2. Restano valide le soglie economiche della DD-005.
 
-## Prima prova proposta, senza pubblicazione
+## Ipotesi da validare
 
-Verificare prima piano, saldo, costo delle chiamate e identificativi delle
-sottocategorie. Il limite di **450 token** è proposto per una singola prova
-da autorizzare separatamente. Non è un budget aggiuntivo al 20%.
+- Frequenze operative e consumi dello scenario V2.1 riportato sotto.
+- Eventuale soglia minima di miglioramento del record oltre alla regola
+  già approvata del prezzo strettamente inferiore.
+- Profondità e copertura minima dello storico necessarie per documentare
+  ciascun record, compreso quello assoluto.
+- Controlli per individuare prezzi anomali.
+- Criteri di ordinamento a parità di record.
 
-- 7 categorie × 2 ricerche Deals × 5 token = 70 token.
-- Primo campione di 100 ASIN distinti × 3 token = 300 token. Totale 370.
-- Confrontare poi fino a 25 ulteriori ASIN, se il saldo lo consente. Totale
-  stimato 445 token. Con altri 30 si arriverebbe a 460, oltre il limite.
-- Conteggiare nel tetto anche tentativi, pagine e lookup accessori.
-  Ridurre il campione se il costo effettivo aumenta. Fermarsi prima di
-  superare il limite o la riserva, anche in caso di telemetria incerta.
-- Restituire per categoria candidati distinti, modelli esclusi e motivo,
-  idonei, token effettivi per idoneo e miglioramenti dei primi tre posti
-  grazie al secondo campione. Se non ci sono idonei, indicare il costo
-  totale e lasciare il rapporto non calcolabile.
+Per una futura prova, deduplicare gli ASIN prima delle richieste a
+pagamento. Verificare categoria, marca, modello, disponibilità del nuovo
+e Buy Box comprensiva di spedizione. Riutilizzare cache e analisi della
+variante esatta. Sospendere la scheda se l'offerta scade, manca il prezzo
+o l'analisi perde validità, anche quando la riserva impedisce un ricontrollo.
 
-## Simulazione di esercizio, da validare dopo la prova
+## Gestione editoriale V2.1 approvata
+
+L'area amministrativa privata e autenticata consentirà selezione e
+ordinamento manuali. Per le 7 categorie si gestiranno fino a 10 candidati
+per categoria, 70 complessivi. Gli stati sono **candidato da valutare**,
+**pubblicato**, **riserva approvata**, **escluso**. Per categoria potranno
+esserci fino a 5 pubblicati e fino a 5 riserve approvate. L'amministratore
+sceglierà fino a cinque migliori affari tra i soli nuovi minimi assoluti
+già pubblicati nelle categorie.
+
+Un pulsante amministrativo dedicato consentirà la verifica manuale di
+un'offerta. Le offerte non più valide saranno rimosse automaticamente.
+Potrà subentrare solo una riserva approvata, previa nuova verifica di
+prezzo, disponibilità, record e requisiti di ammissione, inclusi i limiti
+di famiglia e marchio. Senza una riserva idonea il posto resterà libero.
+
+## Programmazione V2.1
+
+Gli orari seguono Europe/Rome anche nei cambi di ora legale. Le frequenze
+sono obiettivi operativi da validare.
+
+| Ora locale | Attività prevista |
+|---|---|
+| Dalle 00:00 fino alle 06:00 escluse | Sospensione di tutte le attività automatiche delle vetrine, comprese le sostituzioni. |
+| 06:00, 12:00 e 18:00 | Ricerca di nuove occasioni e verifica delle riserve. Alle 06:00 verificare i pubblicati prima di cercare nuovi candidati. |
+| 06:00–23:59 | Verifica di ciascun pubblicato ogni 60 minuti, distribuendo i controlli durante l'ora. |
+
+Ricerca libera e analisi richieste dagli utenti restano sempre disponibili.
+La homepage caricherà dati già preparati senza chiamare Keepa per le vetrine.
+Ogni scheda mostrerà quando è stato rilevato il prezzo. Resta da validare
+come gestire la scadenza dei dati durante la notte e quali offerte mantenere
+visibili in attesa del ricontrollo.
+
+La fascia notturna potrà in futuro ospitare il monitoraggio degli alert.
+L'attivazione richiede una decisione separata. La modalità operativa è
+**FULL con ALERT OFF**, con monitoring OFF e Cron alert inattivo. Le richieste
+interattive hanno priorità e la riserva Keepa va preservata.
+
+## Simulazione operativa V2.1 da validare
+
+| Voce | Calcolo giornaliero | Token |
+|---|---:|---:|
+| Deals | 7 × 2 × 3 × 5 | 210 |
+| Analisi candidati | 650 × 3 | 1.950 |
+| Verifiche pubblicati | 35 × 18 × 3 | 1.890 |
+| Verifiche riserve | 35 × 3 × 3 | 315 |
+| Product Finder | 7 × 11 | 77 |
+| Best Sellers, media giornaliera | 7 × 50 / 7 | 50 |
+| **Totale medio stimato** | | **4.492** |
+
+Su 28.800 token di capacità teorica giornaliera, il tetto approvato del
+20% equivale a 5.760 token. Il consumo medio stimato usa circa il 15,60%
+della capacità e lascia 1.268 token di margine sul tetto.
+Con le sette richieste settimanali Best Sellers concentrate in un giorno,
+la voce sale da 50 a 350 token. Quel giorno il totale stimato è 4.792 e
+il margine è 968 token. Verifiche manuali, sostituzioni e operazioni
+accessorie devono rientrare nello stesso budget e rispettare la riserva.
+I costi effettivi dello storico completo e dei refresh restano da verificare.
+
+## Simulazione V2 precedente — riferimento storico
+
+La tabella e la ripartizione delle 800 analisi qui sotto documentano lo
+scenario precedente. Per la pianificazione corrente vale la simulazione V2.1.
+
+Il tetto approvato è il **20% della capacità giornaliera Keepa** per tutte
+le vetrine insieme. Le richieste degli utenti hanno la precedenza.
 
 Scenario con 20 token/minuto costanti. Capacità teorica 28.800 al giorno,
 tetto complessivo **5.760 token/giorno**. Con un piano diverso ricalcolare
@@ -109,16 +183,16 @@ Il tetto non è un obiettivo di spesa.
 |---|---:|---:|
 | Deals, quattro cicli al giorno | 7 × 2 × 4 × 5 | 280 |
 | Analisi candidati | 800 × 3 | 2.400 |
-| Ricontrolli, fino a tre schede per categoria ogni 45 minuti | 21 × 32 × 3 | 2.016 |
+| Ricontrolli ogni 60 minuti, fino a 35 ASIN distinti | 35 × 24 × 3 | 2.520 |
 | Product Finder, fino a 100 ASIN per richiesta | 7 × 11 | 77 |
 | Best Sellers, una richiesta per categoria a settimana | 7 × 50 / 7 | 50 |
-| **Media giornaliera** | | **4.823** |
+| **Media giornaliera stimata** | | **5.327** |
 
 Se si concentrano le sette richieste Best Sellers nello stesso giorno,
-il totale stimato sale a 5.123 token quel giorno. Distribuirle nel tempo.
+il totale stimato sale a 5.627 token quel giorno. Distribuirle nel tempo.
 I 3 token per analisi sono una stima senza aggiornamento forzato. Il
-controllo ogni 45 minuti non garantisce prezzi nuovi con cache di 60
-minuti. Verificare separatamente scadenza dello snapshot, ora del prezzo
+ricontrollo orario non garantisce che Keepa abbia rilevato un nuovo
+prezzo. Verificare separatamente scadenza dello snapshot, ora del prezzo
 osservato, costo di refresh e durata reale delle offerte.
 
 Ripartizione iniziale proposta delle 800 analisi: Smartphone 160, Gaming &

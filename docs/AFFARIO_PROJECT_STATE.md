@@ -25,7 +25,10 @@ Prima di iniziare qualsiasi nuova funzione:
 
 ### 2.1 Punto di ripresa sul PCA
 
-- Baseline prima di queste modifiche documentali: `master` su
+- Baseline locale verificata prima del consolidamento Vetrine V2 su
+  `master` a `4031e2d0e449c781f8c860f505e1fccd201f25c7`, working tree
+  pulito, un commit avanti rispetto al riferimento locale `origin/master`.
+- Checkpoint precedente sul PCA con `master` su
   `81e9e811519542c14a8c38ca6bcabfe13ce3b41d`. Il push dal PCA ha
   allineato HEAD, origin/master e GitHub (0/0, working tree pulito).
   Vercel Production risultava **READY** sullo stesso commit per
@@ -40,7 +43,7 @@ Prima di iniziare qualsiasi nuova funzione:
   READY non certifica il flusso pubblico. Lo smoke test del 30 novembre
   era parziale. Restano da verificare in pagina famiglia, disponibilità,
   variante, analisi, CTA Amazon e assenza di comandi alert (§13).
-- «Oggi AFFARIO consiglia» è in progettazione (§10.2, DD-005).
+- La strategia Vetrine V2 è approvata e ancora da implementare (§10.2, DD-005).
   Nessuna vetrina, raccolta automatica o modifica allo Score è stata
   introdotta con questo aggiornamento.
 
@@ -709,17 +712,59 @@ snapshot della fase di selezione è quindi O(1). Default 5, hard cap 10,
 frequenze, ordinamento, lease, idempotenza e priorità interactive restano
 invariati.
 
-### 10.2 Oggi AFFARIO consiglia — progettazione post-lancio
+### 10.2 Vetrine V2 — strategia approvata per il post-lancio
 
-La roadmap iniziale di cinque categorie è stata estesa a sette con Casa &
-Elettrodomestici e Smart TV & Home Cinema. La [Product Bible](PRODUCT_BIBLE.md)
-registra nella DD-005 le soglie sulla media Buy Box e i criteri approvati.
-Il [piano vetrine](VETRINE_AFFARIO.md) distingue le proposte sperimentali
-dalle decisioni di prodotto.
+La ricerca libera resta centrale. Sotto la ricerca, la sezione
+**«I 5 migliori affari di oggi»** raccoglie fino a 5 prodotti delle
+categorie solo se stabiliscono
+un nuovo minimo storico assoluto. Le 7 categorie ammettono al massimo
+5 prodotti ciascuna, per un totale di 35 prodotti distinti inclusa la
+sezione principale. Una sola variante per famiglia e al massimo 2 prodotti
+dello stesso marchio per categoria. Ogni sezione può restare incompleta o vuota.
+
+La selezione per categoria segue la cascata **minimo assoluto → 365 giorni
+→ 180 giorni → 90 giorni**. La Buy Box della variante esatta deve essere
+strettamente inferiore al precedente minimo della finestra, escludendo
+l'intero periodo dell'offerta corrente. Restano invariati le soglie sulla
+media Buy Box a 90 giorni della [DD-005](PRODUCT_BIBLE.md), lo Score AFFARIO,
+gli highlight dell'analisi e il Risparmio Potenziale.
+
+**Prima prova Keepa, criteri precedenti.** 449 token consumati, 1.575 ASIN
+distinti, 124 analizzati e 83 idonei. Tutti i primi 20 prodotti avevano
+Score 100. La prova non certifica l'idoneità secondo i criteri V2.
+
+**Integrazione V2.1 approvata, da implementare.** Area amministrativa privata
+e autenticata con selezione e ordinamento manuali. Massimo 10 candidati per
+categoria e 70 complessivi, fino a 5 pubblicati e 5 riserve approvate per
+categoria. Gli stati editoriali sono candidato da valutare, pubblicato,
+riserva approvata ed escluso. L'amministratore potrà verificare un'offerta
+con un pulsante e scegliere i migliori affari fra i record assoluti già
+pubblicati. Rimozione automatica delle offerte invalide. Per sostituirle
+serve una riserva approvata che superi una nuova verifica di prezzo,
+disponibilità, record e requisiti di ammissione. Il posto può restare vuoto.
+
+Gli obiettivi operativi seguono Europe/Rome, inclusi i cambi d'ora. Pausa
+automatica 00:00–06:00 anche per le sostituzioni. Ricerca e verifica riserve
+alle 06:00, 12:00 e 18:00. Verifica dei pubblicati ogni 60 minuti dalle
+06:00 alle 23:59, distribuita nell'ora e prioritaria sulla ricerca alle
+06:00. Ricerca libera e analisi utente sempre disponibili. La homepage
+leggerà dati preparati e mostrerà l'ultima rilevazione del prezzo senza
+chiamare Keepa per caricare le vetrine. L'eventuale uso futuro della notte
+per gli alert richiederà autorizzazione. FULL con ALERT OFF, monitoraggio
+OFF e Cron alert inattivo.
+
+**Ipotesi da validare nel [piano vetrine](VETRINE_AFFARIO.md).** La stima
+V2.1 è di 4.492 token al giorno in media, con un picco Best Sellers di
+4.792 sul tetto di 5.760. La precedente stima V2 di 5.327 resta storica.
+Da validare frequenze, costi dello storico completo e dei refresh, scadenza
+notturna e visibilità delle offerte non ricontrollate, soglia minima di
+miglioramento del record, profondità e copertura minima dello storico,
+controlli sui prezzi anomali e ordinamento a parità di record.
 
 Il catalogo potrà essere alimentato selettivamente anche in assenza di
 ricerche degli utenti. Evitare scansioni indiscriminate. Il tetto Keepa
-del 20% è complessivo e subordinato al beneficio misurato. Conservare
+del 20% della capacità giornaliera vale per tutte le vetrine insieme
+ed è subordinato al beneficio misurato. Conservare
 la riserva e la priorità delle richieste interattive. Il processo vetrine
 non deve riattivare il monitoraggio alert né alterare le metriche del pilot.
 
@@ -1876,7 +1921,7 @@ Vincoli operativi e attività ancora aperte:
 
 Questi elementi restano nel backlog e non diventano automaticamente requisiti pre-lancio:
 
-- “Oggi AFFARIO consiglia” — progettazione avviata, sviluppo aperto (§10.2);
+- Vetrine V2 — strategia approvata, sviluppo aperto (§10.2);
 - elemento di fiducia;
 - storico semplificato/trend, senza grafici tecnici Keepa;
 - pagina risultati più ricca;
@@ -1939,8 +1984,8 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 17. Prossimo passo
 
-**Vetrine.** Dopo la validazione documentale, verificare la fattibilità
-del piano in §10.2. Prima di consumare token concordare la prova, il tetto
+**Vetrine V2.** Dopo la validazione documentale, definire come verificare
+le ipotesi del §10.2. Prima di consumare token concordare la nuova prova, il tetto
 e le condizioni di interruzione. Nessuna autorizzazione implicita a
 pubblicare prodotti o attivare processi automatici.
 
