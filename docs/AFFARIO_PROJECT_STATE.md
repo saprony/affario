@@ -43,7 +43,7 @@ Prima di iniziare qualsiasi nuova funzione:
   READY non certifica il flusso pubblico. Lo smoke test del 30 novembre
   era parziale. Restano da verificare in pagina famiglia, disponibilità,
   variante, analisi, CTA Amazon e assenza di comandi alert (§13).
-- La strategia Vetrine V2 è approvata e ancora da implementare (§10.2, DD-005).
+- La strategia Vetrine V2.2 è approvata e ancora da implementare (§10.2, DD-005).
   Nessuna vetrina, raccolta automatica o modifica allo Score è stata
   introdotta con questo aggiornamento.
 
@@ -712,20 +712,24 @@ snapshot della fase di selezione è quindi O(1). Default 5, hard cap 10,
 frequenze, ordinamento, lease, idempotenza e priorità interactive restano
 invariati.
 
-### 10.2 Vetrine V2 — strategia approvata per il post-lancio
+### 10.2 Vetrine V2.2 — strategia approvata per il post-lancio
 
 La ricerca libera resta centrale. Sotto la ricerca, la sezione
 **«I 5 migliori affari di oggi»** raccoglie fino a 5 prodotti delle
-categorie solo se stabiliscono
-un nuovo minimo storico assoluto. Le 7 categorie ammettono al massimo
+categorie già pubblicati, con priorità al minimo assoluto, poi a 365 e a
+180 giorni. I record esclusivamente trimestrali restano nelle categorie.
+Le 7 categorie ammettono al massimo
 5 prodotti ciascuna, per un totale di 35 prodotti distinti inclusa la
 sezione principale. Una sola variante per famiglia e al massimo 2 prodotti
 dello stesso marchio per categoria. Ogni sezione può restare incompleta o vuota.
 
 La selezione per categoria segue la cascata **minimo assoluto → 365 giorni
 → 180 giorni → 90 giorni**. La Buy Box della variante esatta deve essere
-strettamente inferiore al precedente minimo della finestra, escludendo
-l'intero periodo dell'offerta corrente. Restano invariati le soglie sulla
+inferiore di almeno il 3% al precedente minimo della migliore classe
+dimostrabile che soddisfa la soglia, prima degli arrotondamenti. Dal confronto
+si esclude l’intero periodo continuo dell’offerta corrente. Occorrono almeno
+63 giorni di Buy Box valida negli ultimi 90 (70%) e storico sufficiente a
+dimostrare il record sulla propria finestra. Si conservano le soglie sulla
 media Buy Box a 90 giorni della [DD-005](PRODUCT_BIBLE.md), lo Score AFFARIO,
 gli highlight dell'analisi e il Risparmio Potenziale.
 
@@ -733,13 +737,30 @@ gli highlight dell'analisi e il Risparmio Potenziale.
 distinti, 124 analizzati e 83 idonei. Tutti i primi 20 prodotti avevano
 Score 100. La prova non certifica l'idoneità secondo i criteri V2.
 
+Il 27 dicembre 2026, subito dopo le festività natalizie, la seconda prova Keepa
+ha analizzato 60 ASIN con 180 token: 3 per ASIN con storico completo e Buy Box,
+senza aggiornamento forzato. Prima della soglia del 3% risultavano 38 record
+dimostrabili. La successiva simulazione offline ha consumato zero token aggiuntivi.
+Nello scenario consumer con copertura del 70% sono risultati 22 idonei,
+18 pubblicabili e 4 riserve. Tutti e cinque i posti della Top 5 sono stati
+coperti da record annuali. Il filtro consumer riflette le scelte editoriali
+della prova, inclusa la selezione dei notebook professionali.
+
+Il campione post-natalizio non rappresenta l’intero anno. Un possibile aumento
+delle opportunità commerciali a gennaio è un’ipotesi da verificare. Gli obiettivi
+progettuali restano quelli approvati in attesa di osservazioni su più periodi.
+
+La selezione riguarda prodotti consumer di fascia medio-alta. Sono esclusi
+hardware enterprise e industriale e workstation prevalentemente B2B. I notebook
+professionali si valutano singolarmente. Al momento non si applica un prezzo massimo.
+
 **Integrazione V2.1 approvata, da implementare.** Area amministrativa privata
 e autenticata con selezione e ordinamento manuali. Massimo 10 candidati per
 categoria e 70 complessivi, fino a 5 pubblicati e 5 riserve approvate per
 categoria. Gli stati editoriali sono candidato da valutare, pubblicato,
 riserva approvata ed escluso. L'amministratore potrà verificare un'offerta
-con un pulsante e scegliere i migliori affari fra i record assoluti già
-pubblicati. Rimozione automatica delle offerte invalide. Per sostituirle
+con un pulsante e scegliere i migliori affari fra i prodotti pubblicati ammessi dalla
+cascata della Top 5. Rimozione automatica delle offerte invalide. Per sostituirle
 serve una riserva approvata che superi una nuova verifica di prezzo,
 disponibilità, record e requisiti di ammissione. Il posto può restare vuoto.
 
@@ -757,9 +778,21 @@ OFF e Cron alert inattivo.
 V2.1 è di 4.492 token al giorno in media, con un picco Best Sellers di
 4.792 sul tetto di 5.760. La precedente stima V2 di 5.327 resta storica.
 Da validare frequenze, costi dello storico completo e dei refresh, scadenza
-notturna e visibilità delle offerte non ricontrollate, soglia minima di
-miglioramento del record, profondità e copertura minima dello storico,
-controlli sui prezzi anomali e ordinamento a parità di record.
+notturna e visibilità delle offerte non ricontrollate, oltre all’ordinamento
+a parità di record.
+
+L’area amministrativa segnalerà ribassi eccezionali, spedizioni elevate,
+scostamenti anomali fra media e mediana, famiglie prodotto incerte, prodotti
+potenzialmente professionali e storico insufficiente. Le anomalie economiche
+rilevanti richiederanno una conferma editoriale supplementare. Sono da validare
+due soglie di segnalazione: ribasso sul precedente record superiore al 30%
+e spedizione superiore al 10% del totale comprensivo di spedizione.
+
+La ricerca delle occasioni sarà diversificata, con priorità dinamica alle categorie
+con meno candidati idonei. La ripartizione iniziale è sperimentale: 60% delle
+ricerche su minimi e ribassi percentuali, 25% su prodotti popolari e più venduti,
+15% su marchi e sottocategorie mirati. Fattibilità e costi andranno verificati
+entro il tetto Keepa del 20%, rivalutando la stima V2.1 di 4.492 token medi al giorno.
 
 Il catalogo potrà essere alimentato selettivamente anche in assenza di
 ricerche degli utenti. Evitare scansioni indiscriminate. Il tetto Keepa
@@ -1921,7 +1954,7 @@ Vincoli operativi e attività ancora aperte:
 
 Questi elementi restano nel backlog e non diventano automaticamente requisiti pre-lancio:
 
-- Vetrine V2 — strategia approvata, sviluppo aperto (§10.2);
+- Vetrine V2.2 — strategia approvata, sviluppo aperto (§10.2);
 - elemento di fiducia;
 - storico semplificato/trend, senza grafici tecnici Keepa;
 - pagina risultati più ricca;
@@ -1984,8 +2017,10 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 17. Prossimo passo
 
-**Vetrine V2.** Dopo la validazione documentale, definire come verificare
-le ipotesi del §10.2. Prima di consumare token concordare la nuova prova, il tetto
+**Vetrine V2.2.** Progettare graficamente la homepage e l’area amministrativa, validare le
+anteprime, quindi implementare le vetrine. La validazione operativa seguirà
+su più cicli e in diversi periodi dell’anno.
+Prima di consumare token concordare la nuova prova, il tetto
 e le condizioni di interruzione. Nessuna autorizzazione implicita a
 pubblicare prodotti o attivare processi automatici.
 

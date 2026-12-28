@@ -1,4 +1,4 @@
-# Vetrine AFFARIO — Strategia V2 con integrazione V2.1
+# Vetrine AFFARIO — Strategia V2.2
 
 27 dicembre 2026 · V1 post-lancio · Nessuna attivazione
 
@@ -10,11 +10,14 @@ modalità **FULL con ALERT OFF**.
 ## Selezione approvata
 
 La ricerca libera resta centrale. Subito sotto, la sezione
-**«I 5 migliori affari di oggi»** è riservata ai nuovi minimi storici
-assoluti. Mostra fino a 5 prodotti già selezionati nelle categorie.
-Se i record assoluti sono due,
-la sezione mostra solo quei due prodotti, anche se ci sono molti record
-a 365 giorni.
+**«I 5 migliori affari di oggi»** sceglie fino a 5 prodotti esclusivamente
+fra quelli pubblicati nelle sette categorie. La priorità va al record assoluto,
+poi al record a 365 e a 180 giorni. Un record soltanto trimestrale resta
+nella categoria.
+
+La selezione riguarda prodotti consumer di fascia medio-alta. Sono esclusi
+hardware enterprise e industriale e workstation prevalentemente B2B. I notebook
+professionali si valutano singolarmente. Al momento non si applica un prezzo massimo.
 
 1. Applicare le soglie inclusive della DD-005 alla media Buy Box degli
    ultimi 90 giorni della variante esatta. Servono almeno 300 € per
@@ -23,17 +26,19 @@ a 365 giorni.
    è escluso. Il prezzo attuale può scendere sotto la soglia.
 2. Confrontare la Buy Box attuale dello stesso ASIN con il precedente
    minimo, escludendo dal calcolo di quel minimo **l'intero periodo
-   dell'offerta corrente**. Il prezzo deve essere strettamente inferiore.
-   Un ritorno al vecchio minimo non costituisce un nuovo record.
-3. In ogni categoria scegliere prima i nuovi minimi assoluti. Se restano
-   posti, passare in ordine ai nuovi minimi a **365, 180 e 90 giorni**.
-   Considerare ciascun prodotto al livello più alto che soddisfa.
+   continuo dell’offerta corrente** e mantenendo le sue eventuali occorrenze
+   distinte nel passato. Il miglioramento percentuale è
+   `100 × (minimo precedente − Buy Box attuale) / minimo precedente`
+   e deve raggiungere almeno il 3% prima di ogni arrotondamento.
+3. Assegnare la migliore classe dimostrabile che supera o eguaglia la soglia,
+   nell’ordine assoluto, 365, 180 e 90 giorni. Per ogni candidato servono
+   almeno 63 giorni di Buy Box valida negli ultimi 90 (70% in durata) e
+   dati sufficienti a dimostrare il minimo sulla specifica finestra.
 4. Selezionare una sola variante per famiglia e al massimo 2 prodotti
    dello stesso marchio per categoria. Il limite è di **5 prodotti per
    ciascuna delle 7 categorie** e **35 prodotti distinti complessivi**.
    La sezione principale riutilizza gli stessi ASIN.
 5. Qualsiasi sezione può restare parzialmente o interamente vuota.
-   La cascata vale solo per le categorie.
 
 Score AFFARIO, verdetto, highlight e Risparmio Potenziale restano invariati.
 Uno Score di 100 da solo non dimostra un nuovo record.
@@ -91,14 +96,33 @@ La prova non certifica l'idoneità secondo i nuovi criteri. Le precedenti
 ipotesi sullo Score minimo e sul vantaggio rispetto alla media non sono
 requisiti V2. Restano valide le soglie economiche della DD-005.
 
+## Seconda prova Keepa e simulazione V2.2
+
+Il 27 dicembre 2026, subito dopo le festività natalizie, la seconda prova Keepa
+ha analizzato 60 ASIN con 180 token: 3 per ASIN con storico completo e Buy Box,
+senza aggiornamento forzato. Prima della soglia del 3% risultavano 38 record
+dimostrabili. La successiva simulazione offline ha consumato zero token aggiuntivi.
+Nello scenario consumer con copertura del 70% sono risultati 22 idonei,
+18 pubblicabili e 4 riserve. Tutti e cinque i posti della Top 5 sono stati
+coperti da record annuali. Il filtro consumer riflette le scelte editoriali
+della prova, inclusa la selezione dei notebook professionali.
+
+Il campione post-natalizio non rappresenta l’intero anno. Un possibile aumento
+delle opportunità commerciali a gennaio è un’ipotesi da verificare. Gli obiettivi
+progettuali restano quelli approvati in attesa di osservazioni su più periodi.
+
+## Ricerca diversificata
+
+La ricerca delle occasioni sarà diversificata, con priorità dinamica alle categorie
+con meno candidati idonei. La ripartizione iniziale è sperimentale: 60% delle
+ricerche su minimi e ribassi percentuali, 25% su prodotti popolari e più venduti,
+15% su marchi e sottocategorie mirati. Fattibilità e costi andranno verificati
+entro il tetto Keepa del 20%, rivalutando la stima V2.1 di 4.492 token medi al giorno.
+
 ## Ipotesi da validare
 
 - Frequenze operative e consumi dello scenario V2.1 riportato sotto.
-- Eventuale soglia minima di miglioramento del record oltre alla regola
-  già approvata del prezzo strettamente inferiore.
-- Profondità e copertura minima dello storico necessarie per documentare
-  ciascun record, compreso quello assoluto.
-- Controlli per individuare prezzi anomali.
+- Soglie sperimentali delle segnalazioni economiche descritte sotto.
 - Criteri di ordinamento a parità di record.
 
 Per una futura prova, deduplicare gli ASIN prima delle richieste a
@@ -114,8 +138,14 @@ ordinamento manuali. Per le 7 categorie si gestiranno fino a 10 candidati
 per categoria, 70 complessivi. Gli stati sono **candidato da valutare**,
 **pubblicato**, **riserva approvata**, **escluso**. Per categoria potranno
 esserci fino a 5 pubblicati e fino a 5 riserve approvate. L'amministratore
-sceglierà fino a cinque migliori affari tra i soli nuovi minimi assoluti
-già pubblicati nelle categorie.
+sceglierà fino a cinque migliori affari tra i prodotti già pubblicati secondo la cascata della Top 5.
+
+L’area amministrativa segnalerà ribassi eccezionali, spedizioni elevate,
+scostamenti anomali fra media e mediana, famiglie prodotto incerte, prodotti
+potenzialmente professionali e storico insufficiente. Le anomalie economiche
+rilevanti richiederanno una conferma editoriale supplementare. Sono da validare
+due soglie di segnalazione: ribasso sul precedente record superiore al 30%
+e spedizione superiore al 10% del totale comprensivo di spedizione.
 
 Un pulsante amministrativo dedicato consentirà la verifica manuale di
 un'offerta. Le offerte non più valide saranno rimosse automaticamente.
@@ -165,6 +195,12 @@ la voce sale da 50 a 350 token. Quel giorno il totale stimato è 4.792 e
 il margine è 968 token. Verifiche manuali, sostituzioni e operazioni
 accessorie devono rientrare nello stesso budget e rispettare la riserva.
 I costi effettivi dello storico completo e dei refresh restano da verificare.
+
+## Roadmap post-lancio
+
+Progettare graficamente la homepage e l’area amministrativa, validare le
+anteprime, quindi implementare le vetrine. La validazione operativa seguirà
+su più cicli e in diversi periodi dell’anno.
 
 ## Simulazione V2 precedente — riferimento storico
 

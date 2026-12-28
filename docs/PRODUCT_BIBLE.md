@@ -144,11 +144,11 @@ Colore verde intenso.
 
 ## DD-005 - Ricerca e scoperta quotidiana per convenienza
 
-Decisione del 27 dicembre 2026. La strategia Vetrine V2 è approvata per
+Decisione del 27 dicembre 2026. La strategia Vetrine V2.2 è approvata per
 il post-lancio e ancora da implementare. La ricerca libera resta centrale.
 Sotto la ricerca, **«I 5 migliori affari di oggi»** riunirà fino a 5 prodotti
-già selezionati nelle categorie, esclusivamente con un **nuovo minimo
-storico assoluto**. I record su periodi più brevi restano nelle categorie.
+già pubblicati nelle sette categorie, in ordine di record assoluto, a 365
+e a 180 giorni. I record esclusivamente trimestrali restano nelle categorie.
 
 ### Regole di selezione approvate
 
@@ -158,10 +158,12 @@ storico assoluto**. I record su periodi più brevi restano nelle categorie.
   marchio per categoria.
 - In ciascuna categoria dare precedenza ai nuovi minimi assoluti, poi
   ai nuovi minimi a 365, 180 e infine 90 giorni, in quest'ordine.
-- Per ogni livello, la Buy Box attuale della variante esatta deve essere
-  **strettamente inferiore** al precedente minimo del periodo considerato.
-  Escludere dal confronto l'intero periodo dell'offerta corrente.
-  Un prezzo che eguaglia il minimo precedente non stabilisce un record.
+- Assegnare la migliore classe dimostrabile in cui la Buy Box attuale migliori
+  il precedente minimo della variante di almeno il 3%, prima degli arrotondamenti.
+  Escludere dal minimo l’intero periodo continuo dell’offerta corrente.
+- Richiedere almeno il 70% di copertura temporale valida della Buy Box negli
+  ultimi 90 giorni (63 giorni) e dati sufficienti a dimostrare il record
+  sulla finestra della classe assegnata.
 - Nessun obbligo di completamento. Sia le categorie sia la sezione
   principale possono avere meno di 5 prodotti o restare vuote.
 
@@ -169,6 +171,9 @@ La selezione privilegia linee di fascia medio-alta e marchi riconoscibili
 anche nei negozi fisici. Le vendite orientano la scelta dei prodotti da
 esaminare. La convenienza effettiva determina quali proporre. Notorietà,
 commissioni e priorità di ricerca non modificano Score o verdetto.
+La selezione riguarda prodotti consumer di fascia medio-alta. Sono esclusi
+hardware enterprise e industriale e workstation prevalentemente B2B. I notebook
+professionali si valutano singolarmente. Al momento non si applica un prezzo massimo.
 «Oggi AFFARIO sconsiglia» è fuori dal perimetro attuale.
 
 ### Soglie di ammissione alle vetrine
@@ -210,7 +215,20 @@ valutare**, **pubblicato**, **riserva approvata** ed **escluso**.
 Il limite è di 10 candidati complessivi per categoria e 70 in totale,
 con al massimo 5 prodotti pubblicati e fino a 5 riserve approvate per
 categoria. L'amministratore sceglierà «I 5 migliori affari di oggi»
-esclusivamente fra i nuovi minimi assoluti già pubblicati nelle categorie.
+fra i pubblicati seguendo la cascata della Top 5.
+
+L’area amministrativa segnalerà ribassi eccezionali, spedizioni elevate,
+scostamenti anomali fra media e mediana, famiglie prodotto incerte, prodotti
+potenzialmente professionali e storico insufficiente. Le anomalie economiche
+rilevanti richiederanno una conferma editoriale supplementare. Sono da validare
+due soglie di segnalazione: ribasso sul precedente record superiore al 30%
+e spedizione superiore al 10% del totale comprensivo di spedizione.
+
+La ricerca delle occasioni sarà diversificata, con priorità dinamica alle categorie
+con meno candidati idonei. La ripartizione iniziale è sperimentale: 60% delle
+ricerche su minimi e ribassi percentuali, 25% su prodotti popolari e più venduti,
+15% su marchi e sottocategorie mirati. Fattibilità e costi andranno verificati
+entro il tetto Keepa del 20%, rivalutando la stima V2.1 di 4.492 token medi al giorno.
 
 Un pulsante dedicato permetterà all'amministratore di verificare un'offerta.
 Le offerte divenute invalide saranno rimosse automaticamente. Solo una
@@ -266,7 +284,9 @@ V1
 - Varianti prodotto
 - Scheda di analisi (`ProductPriceAnalysis`)
 - Motore Affario
-- Vetrine V2 e «I 5 migliori affari di oggi» (post-lancio, DD-005)
+- Vetrine V2.2 (post-lancio, DD-005). Progettare graficamente la homepage e l’area amministrativa, validare le
+  anteprime, quindi implementare le vetrine. La validazione operativa seguirà
+  su più cicli e in diversi periodi dell’anno.
 - Alert (backend implementato, attivazione pubblica rinviata)
 - Amazon
 
