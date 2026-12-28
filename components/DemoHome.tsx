@@ -6,6 +6,7 @@ import Hero from "@/components/Hero";
 import ProductList from "@/components/ProductList";
 import {
   AffarioProductSearchInputError,
+  getRequiredAsin,
   prepareAffarioProductSearchQuery,
 } from "@/lib/affarioProductSearch";
 import {
@@ -154,14 +155,10 @@ export default function DemoHome() {
   }
 
   function handleVariantChange(familyId: string) {
-    setProductAnalysis((current) => {
-      if (current.status === "idle" || current.familyId !== familyId) {
-        return current;
-      }
-
+    if (productAnalysis.status !== "idle" && productAnalysis.familyId === familyId) {
       productAnalysisRequestId.current += 1;
-      return { status: "idle" };
-    });
+      setProductAnalysis({ status: "idle" });
+    }
   }
 
   async function handleProductAnalysis(familyId: string, asin: string) {
@@ -238,7 +235,9 @@ export default function DemoHome() {
           <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow">
             <h2 className="text-xl font-bold">Nessun prodotto trovato</h2>
             <p className="mt-2 text-gray-500">
-              Prova con un&apos;altra parola chiave.
+              {getRequiredAsin(submittedQuery)
+                ? "Non abbiamo trovato la variante corrispondente a questo ASIN. Verifica il codice e riprova."
+                : "Prova con un'altra parola chiave."}
             </p>
           </div>
         </section>

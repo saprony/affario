@@ -7,6 +7,7 @@ import {
   getAvailableVariantAttributeValues,
   getDetectedVariantCountLabel,
   getDisplayFamilyTitle,
+  getInitialVariantAsin,
   getVariantCandidates,
   getVariantDescription,
   getVariantDimensionLabel,
@@ -293,6 +294,60 @@ test("realme evita selector ridondanti e conserva l'exact ASIN", () => {
     getVariantDescription(realmeGt8ProVariants[0]).includes("16+512 Go"),
     false
   );
+});
+
+function initialChoice(query: string, variants: readonly AffarioProductSearchVariant[]) {
+  const selection = createInitialVariantSelection(query, variants, getVariantDimensions(variants));
+  const asin = getInitialVariantAsin(query, variants);
+  return { selection, selected: findVariantForSelection(variants, selection, asin) };
+}
+
+test("l'ASIN digitato prevale su ordine, rappresentante e minimo di famiglia", () => {
+  const [first, requested, third] = iphoneVariants.map((variant, index) => ({
+    ...variant,
+    asin: `B0EXACT00${index}`,
+  }));
+  const family = {
+    representativeAsin: first.asin,
+    lowestCurrentBuyBoxAsin: third.asin,
+    variants: [first, requested, third],
+  };
+  for (const variants of [family.variants, [third, first, requested]]) {
+    const { selection, selected } = initialChoice("  b0ExAcT001  ", variants);
+    assert.equal(selected, requested);
+    assert.deepEqual(selection, { Size: "256 GB", Color: "Argento" });
+    assert.notEqual(selected?.asin, family.representativeAsin);
+    assert.notEqual(selected?.asin, family.lowestCurrentBuyBoxAsin);
+  }
+});
+
+test("l'identità resta esatta con attributi incompleti, uguali o assenti", () => {
+  const other = { asin: "B0OTHER001", attributes: { Size: "128 GB" } };
+  const second = { asin: "B0OTHER002", attributes: { Size: "256 GB" } };
+  const requested = { asin: "A1EXACT001", attributes: {} };
+  const identical = { ...requested, attributes: other.attributes };
+  assert.equal(initialChoice("a1exact001", [other, second, requested]).selected, requested);
+  assert.equal(initialChoice("a1exact001", [other, identical]).selected, identical);
+  assert.equal(initialChoice("a1exact001", [
+    { asin: other.asin, attributes: {} }, requested,
+  ]).selected, requested);
+  assert.equal(initialChoice("b0missing1", [other]).selected, null);
+  assert.equal(initialChoice(" b0missing1. ", [other]).selected, null);
+  assert.equal(initialChoice("smartphone", [other]).selected, other);
+});
+
+test("cambiare selezione rimuove il vincolo e blocca combinazioni ambigue", () => {
+  const variants = [
+    { asin: "B0EXACT001", attributes: { Color: "Blu" } },
+    { asin: "B0EXACT002", attributes: { Color: "Nero" } },
+    { asin: "B0EXACT003", attributes: { Color: "Nero" } },
+  ];
+  assert.equal(initialChoice("B0EXACT001", variants).selected, variants[0]);
+  assert.equal(initialChoice("B0EXACT002.", variants).selected, variants[1]);
+  const changed = { Color: "Nero" };
+  assert.equal(findVariantForSelection(variants, changed), null);
+  assert.equal(findVariantForSelection(variants, changed, "B0EXACT001"), null);
+  assert.equal(findVariantForSelection(variants, changed, "B0EXACT003"), variants[2]);
 });
 
 test("preseleziona deterministicamente la capacità presente nella query", () => {

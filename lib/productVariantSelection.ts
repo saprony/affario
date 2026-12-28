@@ -1,4 +1,5 @@
 import type { AffarioProductSearchVariant } from "../types/productSearch";
+import { findSearchVariant, getRequiredAsin } from "./affarioProductSearch";
 
 export type VariantSelection = Readonly<Record<string, string>>;
 
@@ -470,6 +471,7 @@ export function createInitialVariantSelection(
   dimensions: readonly string[]
 ): VariantSelection {
   const selection: Record<string, string> = {};
+  const exactVariant = findSearchVariant(query, variants);
 
   for (const dimension of dimensions) {
     const availableValues = getAvailableVariantAttributeValues(
@@ -479,6 +481,15 @@ export function createInitialVariantSelection(
     );
 
     if (availableValues.length < 2) {
+      continue;
+    }
+
+    if (exactVariant) {
+      const value = getAttributeValue(exactVariant, dimension);
+      if (!value) {
+        break;
+      }
+      selection[dimension] = value;
       continue;
     }
 
@@ -498,11 +509,23 @@ export function createInitialVariantSelection(
 
 export function findVariantForSelection(
   variants: readonly AffarioProductSearchVariant[],
-  selection: VariantSelection
+  selection: VariantSelection,
+  explicitAsin: string | null = null
 ): AffarioProductSearchVariant | null {
   const candidates = getVariantCandidates(variants, selection);
 
+  if (explicitAsin !== null) {
+    return candidates.find(({ asin }) => asin === explicitAsin) ?? null;
+  }
+
   return candidates.length === 1 ? candidates[0] : null;
+}
+
+export function getInitialVariantAsin(
+  query: string,
+  variants: readonly AffarioProductSearchVariant[]
+): string | null {
+  return getRequiredAsin(query) ?? findSearchVariant(query, variants)?.asin ?? null;
 }
 
 export function getDetectedVariantCountLabel(count: number): string {

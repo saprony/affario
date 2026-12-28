@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  findSearchVariant,
   getAffarioExternalProductFamilyRelevanceScores,
+  getRequiredAsin,
   groupAffarioExternalProductCandidates,
   hasCompleteAffarioIdentityMatch,
   prepareAffarioProductSearchQuery,
@@ -11,6 +13,7 @@ import {
   rankAffarioProductFamilies,
   splitAffarioProductFamilyByConsumerStyle,
 } from "./affarioProductSearch";
+import { getInitialVariantAsin } from "./productVariantSelection";
 import {
   createAffarioProductSearchWithFallback,
 } from "../services/affarioProductSearchWithFallback";
@@ -1168,6 +1171,151 @@ test("provider conserva tutti i venti Product Object della singola search", asyn
   assert.equal(receivedContext, "interactive");
   assert.equal(result.serverReport.providerCandidatesReceived, 20);
   assert.equal(result.data.candidates.length, 20);
+});
+
+test("l'ASIN esterno prevale su famiglia parziale, overlap e solo rappresentante", async () => {
+  const requested = "B0EXACT002";
+  const sibling = "B0EXACT001";
+  const provider = validCachedCandidate({
+    asin: sibling,
+    parentAsin: "B0PARENT01",
+    variants: [{ asin: requested, attributes: {} }],
+  });
+  const partial = availabilityFamily("B0PARENT01", "B0OTHER001");
+  const overlap = availabilityFamily("B0PARENT02", sibling);
+  const representativeOnly = { ...partial, representativeAsin: requested };
+
+  for (const local of [[], [partial], [overlap], [representativeOnly]]) {
+    let calls = 0;
+    const search = createAffarioProductSearchWithFallback({
+      searchLocal: async (query) => localResult(query, local),
+      searchProvider: async (query) => {
+        calls += 1;
+        return providerResult(query, [provider]);
+      },
+    });
+    const { data, serverReport } = await search("  b0exact002 ");
+    assert.equal(calls, 1);
+    assert.equal(data.source, "KEEPA");
+    assert.equal(serverReport.externalFamiliesReturned, 1);
+    assert.equal(data.families.length, 1);
+    assert.equal(findSearchVariant(data.query, data.families[0].variants)?.asin, requested);
+  }
+});
+
+test("un codice B0 assente esclude le alternative e propaga gli errori tecnici", async () => {
+  const query = " b0missing1 ";
+  const alternative = {
+    ...availabilityFamily("B0MISSING1", "B0OTHER001"),
+    title: "Accessorio B0MISSING1",
+    parentAsin: "B0MISSING1",
+  };
+  const searchLocal = async () => localResult(query, [alternative]);
+  const search = createAffarioProductSearchWithFallback({
+    searchLocal,
+    searchProvider: async () => providerResult(query, [
+      validCachedCandidate({ title: alternative.title, variants: [] }),
+    ]),
+  });
+  const { data } = await search(query);
+  assert.equal(getRequiredAsin(query), "B0MISSING1");
+  assert.equal(data.status, "NO_MATCHES");
+  assert.deepEqual(data.families, []);
+
+  const failure = new Error("provider offline");
+  const failedSearch = createAffarioProductSearchWithFallback({
+    searchLocal,
+    searchProvider: async () => { throw failure; },
+  });
+  await assert.rejects(failedSearch(query), failure);
+});
+
+test("smartphone conserva cinque famiglie disponibili e una indisponibile", async () => {
+  const families = Array.from({ length: 6 }, (_, index) => {
+    const asin = `B0PHONE00${index}`;
+    return { ...availabilityFamily(asin, asin), title: "Smartphone" };
+  });
+  const { ranker } = createAvailabilityRankerHarness({
+    snapshots: families.map(({ familyId }, index) =>
+      availabilitySnapshot(familyId, 5, index === 0 ? null : 50_000)
+    ),
+  });
+
+  for (const providerFails of [false, true]) {
+    const search = createAffarioProductSearchWithFallback({
+      searchLocal: async (query) => localResult(query, families),
+      searchProvider: async (query) => {
+        if (providerFails) {
+          throw new Error("provider offline");
+        }
+        return providerResult(query, []);
+      },
+      rankByAvailability: ranker,
+    });
+    const { data } = await search("smartphone");
+    assert.equal(data.families.length, 6);
+    assert.equal(data.families[0].familyId, families[0].familyId);
+    assert.equal(data.families[0].availabilityStatus, "UNAVAILABLE");
+    assert.ok(data.families.slice(1).every(
+      (family) => family.availabilityStatus === "AVAILABLE"
+    ));
+  }
+});
+
+test("query inviata e query normalizzata identificano la stessa variante", () => {
+  const variants = [
+    { asin: "B0EXACT001", attributes: {} },
+    { asin: "B0EXACT002", attributes: {} },
+    { asin: "A1EXACT003", attributes: {} },
+  ];
+  const cases = [
+    ["B0EXACT002", "B0EXACT002"],
+    ["b0exact002", "B0EXACT002"],
+    ["  b0ExAcT002  ", "B0EXACT002"],
+    ["B0EXACT002.", "B0EXACT002"],
+    ["a1exact003.", "A1EXACT003"],
+    ["smartphone", null],
+    ["WH1000XM50", null],
+    ["WH-1000XM5", null],
+    ["cover B0EXACT002", null],
+    ["B0EXACT002 nero", null],
+    ["B0EXACT-002", null],
+  ] as const;
+
+  for (const [submittedQuery, expected] of cases) {
+    const { normalizedQuery } = prepareAffarioProductSearchQuery(submittedQuery);
+    const backend = findSearchVariant(normalizedQuery, variants);
+    assert.equal(backend?.asin ?? null, expected, submittedQuery);
+    assert.equal(getInitialVariantAsin(submittedQuery, variants), expected, submittedQuery);
+    assert.equal(getRequiredAsin(submittedQuery), getRequiredAsin(normalizedQuery));
+  }
+});
+
+test("dieci caratteri senza prefisso B0 restano testo salvo variante effettiva", async () => {
+  const query = "smartphone";
+  const phone = { ...availabilityFamily("family", "B0OTHER001"), title: query };
+  const searchLocal = async () => localResult(query, [phone]);
+  assert.equal(getRequiredAsin(query), null);
+  const search = createAffarioProductSearchWithFallback({
+    searchLocal,
+    searchProvider: async () => providerResult(query, []),
+  });
+  assert.equal((await search(query)).data.families[0].familyId, "family");
+  const fallback = createAffarioProductSearchWithFallback({
+    searchLocal,
+    searchProvider: async () => { throw new Error("provider offline"); },
+  });
+  assert.equal((await fallback(query)).data.families[0].familyId, "family");
+
+  const exact = createAffarioProductSearchWithFallback({
+    searchLocal,
+    searchProvider: async () => providerResult(query, [
+      validCachedCandidate({ asin: "SMARTPHONE", variants: [] }),
+    ]),
+  });
+  const { data } = await exact(query);
+  assert.equal(data.families.length, 1);
+  assert.equal(data.families[0].variants[0].asin, "SMARTPHONE");
 });
 
 test("orchestrator exact ASIN locale preserva il risultato unavailable senza chiamare il provider", async () => {

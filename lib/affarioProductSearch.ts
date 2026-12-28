@@ -106,6 +106,28 @@ export function normalizeAffarioProductSearchText(value: string): string {
     .replace(/\s+/g, " ");
 }
 
+function getAsinCandidate(query: string): string | null {
+  const normalized = normalizeAffarioProductSearchText(query);
+  return /^[a-z0-9]{10}$/.test(normalized) ? normalized.toUpperCase() : null;
+}
+
+export function getRequiredAsin(query: string): string | null {
+  const asin = getAsinCandidate(query);
+  return asin?.startsWith("B0") ? asin : null;
+}
+
+export function findSearchVariant(
+  query: string,
+  variants: readonly AffarioProductSearchVariant[]
+): AffarioProductSearchVariant | null {
+  const asin = getAsinCandidate(query);
+  if (!asin) {
+    return null;
+  }
+
+  return variants.find((variant) => variant.asin === asin) ?? null;
+}
+
 export function prepareAffarioProductSearchQuery(
   query: string
 ): PreparedAffarioProductSearchQuery {
@@ -331,7 +353,11 @@ function scoreFamily(
     preparedQuery,
     family
   );
-  const exactAsin = asinTokens.has(preparedQuery.normalizedQuery);
+  const exactVariant = findSearchVariant(
+    preparedQuery.normalizedQuery,
+    family.variants
+  );
+  const exactAsin = exactVariant !== null;
 
   if (matchedTokens === 0 && !exactAsin && !completeIdentityMatch) {
     return null;
@@ -376,13 +402,6 @@ function scoreFamily(
   } else if (title.includes(preparedQuery.normalizedQuery)) {
     score += SCORE.titlePhrase;
   }
-
-  const exactVariant = exactAsin
-    ? family.variants.find(
-        (variant) =>
-          variant.asin.toLowerCase() === preparedQuery.normalizedQuery
-      )
-    : undefined;
 
   return {
     family: exactVariant
@@ -902,7 +921,8 @@ function scoreExternalFamily(
     preparedQuery,
     family
   );
-  const exactAsin = asinTokens.has(preparedQuery.normalizedQuery);
+  const exactAsin =
+    findSearchVariant(preparedQuery.normalizedQuery, family.variants) !== null;
 
   if (matchedTokens === 0 && !exactAsin && !completeIdentityMatch) {
     return null;

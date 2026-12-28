@@ -2,7 +2,9 @@ import "server-only";
 
 import {
   AFFARIO_PRODUCT_SEARCH_MAX_RESULTS,
+  findSearchVariant,
   getAffarioExternalProductFamilyRelevanceScores,
+  getRequiredAsin,
   groupAffarioExternalProductCandidates,
   prepareAffarioProductSearchQuery,
   rankAffarioExternalProductFamilies,
@@ -27,8 +29,6 @@ import type {
   AffarioProductSearchResult,
   AffarioProductSearchWithFallbackResult,
 } from "@/types/productSearch";
-
-const AFFARIO_EXACT_ASIN_QUERY_PATTERN = /^[a-z0-9]{10}$/u;
 
 export type AffarioProductSearchFallbackServerReport = {
   localFamiliesFound: number;
@@ -63,27 +63,6 @@ function getFamilyAsins(
     family.representativeAsin,
     ...family.variants.map(({ asin }) => asin),
   ].map((asin) => asin.trim().toUpperCase()));
-}
-
-function familyContainsAsin(
-  family: AffarioProductSearchFamily,
-  normalizedAsin: string
-): boolean {
-  return [...getFamilyAsins(family)].some(
-    (asin) => asin.toLowerCase() === normalizedAsin
-  );
-}
-
-function isExactLocalAsinSearch(
-  normalizedQuery: string,
-  localFamilies: readonly AffarioProductSearchFamily[]
-): boolean {
-  return (
-    AFFARIO_EXACT_ASIN_QUERY_PATTERN.test(normalizedQuery) &&
-    localFamilies.some((family) =>
-      familyContainsAsin(family, normalizedQuery)
-    )
-  );
 }
 
 export function mergeAffarioProductSearchFamilies(
@@ -207,21 +186,21 @@ export function createAffarioProductSearchWithFallback(
   ): Promise<AffarioProductSearchWithFallbackResponse> {
     const localResult = await dependencies.searchLocal(query);
     const preparedQuery = prepareAffarioProductSearchQuery(localResult.query);
-    const exactAsinQuery = AFFARIO_EXACT_ASIN_QUERY_PATTERN.test(
-      preparedQuery.normalizedQuery
-    );
-    const exactLocalAsinSearch = isExactLocalAsinSearch(
-      preparedQuery.normalizedQuery,
-      localResult.results
-    );
-    if (exactLocalAsinSearch) {
+    // Keep the original availability policy even for ten-character text queries.
+    const preserveUnavailable = /^[a-z0-9]{10}$/u.test(preparedQuery.normalizedQuery);
+    const strictAsin = getRequiredAsin(preparedQuery.normalizedQuery) !== null;
+    const matchesAsin = (family: AffarioProductSearchFamily) =>
+      findSearchVariant(preparedQuery.normalizedQuery, family.variants) !== null;
+    const exactLocalFamilies = localResult.results.filter(matchesAsin);
+
+    if (exactLocalFamilies.length > 0) {
       const availability = await addProductSearchAvailability(
         dependencies,
-        localResult.results,
-        true,
+        exactLocalFamilies,
+        preserveUnavailable,
         getAffarioExternalProductFamilyRelevanceScores(
           preparedQuery,
-          localResult.results
+          exactLocalFamilies
         )
       );
 
@@ -233,11 +212,11 @@ export function createAffarioProductSearchWithFallback(
     try {
       providerResult = await dependencies.searchProvider(query);
     } catch (error) {
-      if (localResult.results.length > 0) {
+      if (!strictAsin && localResult.results.length > 0) {
         const availability = await addProductSearchAvailability(
           dependencies,
           localResult.results,
-          exactAsinQuery,
+          preserveUnavailable,
           getAffarioExternalProductFamilyRelevanceScores(
             preparedQuery,
             localResult.results
@@ -259,9 +238,13 @@ export function createAffarioProductSearchWithFallback(
     const providerFamilies = groupAffarioExternalProductCandidates(
       providerResult.data.candidates
     );
+    // A partial local family must not shadow the requested provider variant.
+    const exactProviderFamilies = providerFamilies.filter(matchesAsin);
+    const exactAsinQuery = strictAsin || exactProviderFamilies.length > 0;
+    const localFamilies = exactAsinQuery ? [] : localResult.results;
     const mergedFamilies = mergeAffarioProductSearchFamilies(
-      localResult.results,
-      providerFamilies
+      localFamilies,
+      exactAsinQuery ? exactProviderFamilies : providerFamilies
     );
     const rankedFamilies = rankAffarioExternalProductFamilies(
       preparedQuery,
@@ -276,12 +259,12 @@ export function createAffarioProductSearchWithFallback(
     const availability = await addProductSearchAvailability(
       dependencies,
       rankedFamilies,
-      exactAsinQuery,
+      preserveUnavailable,
       relevanceScoreByFamilyId
     );
     const families = availability.families;
     const localFamilyIds = new Set(
-      localResult.results.map(({ familyId }) => familyId)
+      localFamilies.map(({ familyId }) => familyId)
     );
     const source = getPublicSource(families, localFamilyIds);
     const externalFamiliesReturned = families.filter(

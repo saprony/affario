@@ -7,6 +7,7 @@ import {
   findVariantForSelection,
   getDetectedVariantCountLabel,
   getDisplayFamilyTitle,
+  getInitialVariantAsin,
   getVariantCandidates,
   getVariantDescription,
   getVariantDimensionLabel,
@@ -56,13 +57,8 @@ export default function ProductVariantSelector({
   const [selection, setSelection] = useState<VariantSelection>(() =>
     createInitialVariantSelection(query, family.variants, dimensions)
   );
-  const [undimensionedVariantAsin, setUndimensionedVariantAsin] = useState<
-    string | null
-  >(() =>
-    dimensions.length === 0 && family.variants.length === 1
-      ? family.variants[0].asin
-      : null
-  );
+  const initialAsin = getInitialVariantAsin(query, family.variants);
+  const [explicitAsin, setExplicitAsin] = useState(initialAsin);
   const selectorSteps = getVariantSelectorSteps(
     family.variants,
     dimensions,
@@ -72,16 +68,11 @@ export default function ProductVariantSelector({
     family.variants,
     selection
   );
-  const dimensionedVariant = findVariantForSelection(
+  const selectedVariant = findVariantForSelection(
     family.variants,
-    selection
+    selection,
+    explicitAsin
   );
-  const selectedVariant =
-    dimensions.length === 0
-      ? family.variants.find(
-          (variant) => variant.asin === undimensionedVariantAsin
-        ) ?? null
-      : dimensionedVariant;
   const isAnalysisLoading = analysisState.status === "loading";
   const isSelectedVariantAnalysis =
     selectedVariant !== null &&
@@ -95,6 +86,9 @@ export default function ProductVariantSelector({
     dimensions.length > 0 &&
     candidateVariants.length > 1 &&
     !hasPendingSelector;
+  const showVariantChoices =
+    (dimensions.length === 0 && candidateVariants.length > 1) ||
+    (initialAsin !== null && hasUnresolvedVariantsWithoutSelector);
   const lowestCurrentBuyBoxPrice =
     family.availabilityStatus === "AVAILABLE" &&
     family.lowestCurrentBuyBoxPriceCents !== null &&
@@ -107,6 +101,7 @@ export default function ProductVariantSelector({
     value: string,
     dimensionIndex: number
   ) {
+    setExplicitAsin(null);
     setSelection((current) => {
       const nextSelection: Record<string, string> = {};
 
@@ -125,8 +120,8 @@ export default function ProductVariantSelector({
     onVariantChange(family.familyId);
   }
 
-  function handleUndimensionedVariantSelect(asin: string) {
-    setUndimensionedVariantAsin(asin);
+  function handleVariantSelect(asin: string) {
+    setExplicitAsin(asin);
     onVariantChange(family.familyId);
   }
 
@@ -207,15 +202,16 @@ export default function ProductVariantSelector({
         );
       })}
 
-      {dimensions.length === 0 && family.variants.length > 1 && (
+      {showVariantChoices && (
         <fieldset className="mt-5">
           <legend className="font-bold text-gray-700">
             Varianti rilevate
           </legend>
           <div className="mt-3 flex flex-wrap gap-2">
-            {family.variants.map((variant, index) => {
-              const isSelected = undimensionedVariantAsin === variant.asin;
-              const label = `Variante ${index + 1}`;
+            {candidateVariants.map((variant, index) => {
+              const isSelected = explicitAsin === variant.asin;
+              const label =
+                initialAsin === null ? `Variante ${index + 1}` : variant.asin;
 
               return (
                 <button
@@ -223,9 +219,7 @@ export default function ProductVariantSelector({
                   type="button"
                   disabled={isAnalysisLoading}
                   aria-pressed={isSelected}
-                  onClick={() =>
-                    handleUndimensionedVariantSelect(variant.asin)
-                  }
+                  onClick={() => handleVariantSelect(variant.asin)}
                   className={`min-h-11 rounded-xl border px-4 py-2 font-bold transition disabled:cursor-wait disabled:opacity-60 ${
                     isSelected
                       ? "border-green-600 bg-green-600 text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-800 focus-visible:ring-offset-2"
@@ -246,7 +240,7 @@ export default function ProductVariantSelector({
         </p>
       )}
 
-      {hasUnresolvedVariantsWithoutSelector && (
+      {hasUnresolvedVariantsWithoutSelector && !selectedVariant && (
         <p className="mt-5 rounded-xl bg-amber-50 p-4 font-bold text-amber-900">
           Gli attributi rilevati non distinguono queste varianti in modo
           sicuro.
