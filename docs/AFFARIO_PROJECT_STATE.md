@@ -43,7 +43,7 @@ Prima di iniziare qualsiasi nuova funzione:
   READY non certifica il flusso pubblico. Lo smoke test del 30 novembre
   era parziale. Restano da verificare in pagina famiglia, disponibilità,
   variante, analisi, CTA Amazon e assenza di comandi alert (§13).
-- La strategia Vetrine V2.2 è approvata e ancora da implementare (§10.2, DD-005).
+- Vetrine V2.2 (§10.2, DD-005). Strategia e anteprime approvate, sviluppo aperto.
   Nessuna vetrina, raccolta automatica o modifica allo Score è stata
   introdotta con questo aggiornamento.
 
@@ -712,7 +712,18 @@ snapshot della fase di selezione è quindi O(1). Default 5, hard cap 10,
 frequenze, ordinamento, lease, idempotenza e priorità interactive restano
 invariati.
 
-### 10.2 Vetrine V2.2 — strategia approvata per il post-lancio
+### 10.2 Vetrine V2.2 — strategia e anteprime approvate
+
+**28 dicembre 2026 · Approvazione grafica e funzionale dei prototipi.**
+La homepage e l’area amministrativa sono i riferimenti per lo sviluppo.
+Il [piano vetrine](VETRINE_AFFARIO.md) identifica le copie approvate,
+il controllo manuale Amazon e i casi di accettazione. I dati sono simulati.
+La verifica sul sito pubblico e la validazione operativa restano aperte.
+
+Per ogni offerta, ricerca della variante, analisi, scheda e destinazione
+Amazon devono usare lo stesso ASIN esatto. Se manca la corrispondenza,
+bloccare pubblicazione e link. L’amministratore può controllare la stessa
+destinazione dell’utente prima di pubblicare o approvare una riserva.
 
 La ricerca libera resta centrale. Sotto la ricerca, la sezione
 **«I 5 migliori affari di oggi»** raccoglie fino a 5 prodotti delle
@@ -769,8 +780,8 @@ automatica 00:00–06:00 anche per le sostituzioni. Ricerca e verifica riserve
 alle 06:00, 12:00 e 18:00. Verifica dei pubblicati ogni 60 minuti dalle
 06:00 alle 23:59, distribuita nell'ora e prioritaria sulla ricerca alle
 06:00. Ricerca libera e analisi utente sempre disponibili. La homepage
-leggerà dati preparati e mostrerà l'ultima rilevazione del prezzo senza
-chiamare Keepa per caricare le vetrine. L'eventuale uso futuro della notte
+mostrerà l’ultimo prezzo senza data né ora. Le vetrine useranno dati
+già preparati, senza chiamate Keepa al caricamento. L'eventuale uso futuro della notte
 per gli alert richiederà autorizzazione. FULL con ALERT OFF, monitoraggio
 OFF e Cron alert inattivo.
 
@@ -1954,7 +1965,7 @@ Vincoli operativi e attività ancora aperte:
 
 Questi elementi restano nel backlog e non diventano automaticamente requisiti pre-lancio:
 
-- Vetrine V2.2 — strategia approvata, sviluppo aperto (§10.2);
+- Vetrine V2.2 — anteprime approvate, sviluppo aperto (§10.2);
 - elemento di fiducia;
 - storico semplificato/trend, senza grafici tecnici Keepa;
 - pagina risultati più ricca;
@@ -2003,8 +2014,9 @@ Le decisioni seguenti restano nella storia ma sono superate:
   separata prima della futura implementazione della ricerca indicizzata.
 - **047B-004 LOW** resta **OPEN — POST-LIVE**: warning di preload/HMR in
   development.
-- **047B-007 LOW/NOTE** resta **OPEN — POST-LIVE**: una exact ASIN search non
-  preseleziona automaticamente la exact variant.
+- **047B-007 LOW/NOTE** resta **OPEN — POST-LIVE**. La ricerca diretta per
+  ASIN non preseleziona ancora la variante esatta. Dare priorità a questa
+  correzione e verificare che una variante diversa richieda una scelta esplicita.
 - La pulizia automatica delle righe scadute di
   `product_search_query_cache` resta **OPEN — POST-LIVE**; la validità runtime
   continua a dipendere da `expires_at`.
@@ -2017,8 +2029,9 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 17. Prossimo passo
 
-**Vetrine V2.2.** Progettare graficamente la homepage e l’area amministrativa, validare le
-anteprime, quindi implementare le vetrine. La validazione operativa seguirà
+**Vetrine V2.2.** Concluse le anteprime, iniziare dall’identità della
+variante e dai test di 047B-007. Implementare quindi selezione editoriale,
+controlli di pubblicazione e vetrine pubbliche. Validare il comportamento
 su più cicli e in diversi periodi dell’anno.
 Prima di consumare token concordare la nuova prova, il tetto
 e le condizioni di interruzione. Nessuna autorizzazione implicita a

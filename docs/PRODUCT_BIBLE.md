@@ -207,6 +207,25 @@ giornaliera**, utilizzabile solo se migliora la selezione. Priorità alle
 richieste degli utenti. Per le ipotesi da validare e i marchi candidati
 vedere [Piano vetrine](VETRINE_AFFARIO.md).
 
+### V2.2 — Interfacce e identità della variante · 28 dicembre 2026
+
+Approvate le [anteprime della homepage e dell’area amministrativa](VETRINE_AFFARIO.md).
+La homepage mantiene la ricerca al centro. La scheda spiega il record
+e mostra ultimo prezzo, minimo precedente e differenza. Sono omessi
+giorno, ora, riga di simulazione e comando «Come li scegliamo».
+Il calcolo continua a includere la spedizione.
+
+**Vincolo di pubblicazione.** Modello, variante, immagine, Buy Box,
+storico e link devono riferirsi allo stesso ASIN esatto. Una ricerca
+per ASIN deve preselezionare proprio quella variante. Una nuova scelta
+esplicita richiede l’analisi del nuovo ASIN. Se l’identità è incerta
+o discordante, impedire il collegamento e la pubblicazione, anche
+in Top 5 e nelle sostituzioni.
+
+L’amministratore può aprire «Vedi su Amazon» per il controllo manuale
+prima della pubblicazione. La destinazione è identica a quella pubblica,
+con tag `affario-21`. Il controllo manuale affianca le verifiche automatiche.
+
 ### V2.1 — Gestione editoriale semiautomatica
 
 L'amministratore selezionerà e ordinerà manualmente le offerte in un'area
@@ -246,7 +265,7 @@ Le frequenze sono obiettivi operativi da validare.
 
 Ricerca libera e analisi su richiesta restano sempre disponibili. La homepage
 leggerà dati già preparati, senza chiamate Keepa per caricare le vetrine, e
-mostrerà l'ultima rilevazione del prezzo. La scadenza notturna dei dati e la
+mostrerà l’ultimo prezzo rilevato senza indicazioni temporali pubbliche. La scadenza notturna dei dati e la
 visibilità delle offerte in attesa di ricontrollo richiedono validazione.
 La fascia notturna potrà servire in futuro al monitoraggio alert solo dopo
 una decisione separata di attivazione. Vale **FULL con ALERT OFF**, con
@@ -284,8 +303,8 @@ V1
 - Varianti prodotto
 - Scheda di analisi (`ProductPriceAnalysis`)
 - Motore Affario
-- Vetrine V2.2 (post-lancio, DD-005). Progettare graficamente la homepage e l’area amministrativa, validare le
-  anteprime, quindi implementare le vetrine. La validazione operativa seguirà
+- Vetrine V2.2 (post-lancio, DD-005). Anteprime approvate. Implementare
+  il vincolo sull’ASIN e le vetrine. La validazione operativa seguirà
   su più cicli e in diversi periodi dell’anno.
 - Alert (backend implementato, attivazione pubblica rinviata)
 - Amazon

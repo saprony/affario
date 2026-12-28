@@ -1,6 +1,6 @@
 # Vetrine AFFARIO — Strategia V2.2
 
-27 dicembre 2026 · V1 post-lancio · Nessuna attivazione
+28 dicembre 2026 · V1 post-lancio · Nessuna attivazione
 
 La [Product Bible, DD-005](PRODUCT_BIBLE.md) definisce le regole approvate.
 Lo [stato progetto, §§2 e 10](AFFARIO_PROJECT_STATE.md) registra la baseline
@@ -43,13 +43,59 @@ professionali si valutano singolarmente. Al momento non si applica un prezzo mas
 Score AFFARIO, verdetto, highlight e Risparmio Potenziale restano invariati.
 Uno Score di 100 da solo non dimostra un nuovo record.
 
-## Esperienza prevista
+## Anteprime approvate il 28 dicembre 2026
+
+I due HTML autonomi sono riferimenti di progetto esterni al repository.
+Le impronte SHA-256 identificano le versioni approvate.
+
+| File | SHA-256 |
+| --- | --- |
+| `AFFARIO-Homepage-V22.html` | `97e8cbbeb38b4cab2afaca0947af4e5ccd34963ced8eccd3574bfd5d8063c007` |
+| `AFFARIO-Admin-V22.html` | `2cabf84264b167a3dc201c2194bd50a776ff2ee991a89c804883fc744c037622` |
+
+Prezzi, stati e controlli locali sono dimostrativi. Il confronto offline
+dei 10 prodotti comuni conferma URL identici nelle due anteprime.
+Restano da verificare destinazioni effettive, prezzi e disponibilità.
+Evitare di trasferire dati di esempio o associazioni per posizione in produzione.
+
+### Homepage
 
 Chi ha già in mente un prodotto continua a usare la ricerca libera. Chi
 vuole scoprire opportunità trova una selezione sotto la ricerca. Ogni
-scheda identifica modello e variante, mostra quando è stato controllato
-il prezzo e spiega il consiglio. L'azione principale porta all'analisi
-dello stesso ASIN. Nessun clic affiliato automatico.
+scheda identifica modello e variante. Il dettaglio mostra immagine,
+classe del record, miglioramento percentuale, ultimo prezzo rilevato,
+minimo precedente e differenza in euro. Seguono «Vedi su Amazon»,
+informativa di affiliazione e «Chiudi». Nessuna data, ora, riga
+«Simulazione … Prezzi inclusi di spedizione» o voce «Come li scegliamo».
+La spedizione resta inclusa nel confronto.
+
+### Area amministrativa e verifica dell’offerta
+
+Le viste **Vetrine**, **Top 5** e **Programmazione** consentono di
+esaminare la selezione, ordinare le offerte e consultare orari e budget.
+In Vetrine si filtra per categoria e stato e si cerca per nome o ASIN.
+Il dettaglio confronta ASIN analizzato e ASIN di destinazione.
+
+Prima di pubblicare o approvare una riserva, l’amministratore può aprire
+«Vedi su Amazon» in una nuova scheda e confrontare modello, configurazione,
+immagine, prezzo totale e disponibilità. Il pulsante «Verifica offerta»
+ricontrolla i dati ed è distinto dal link manuale. Nessun clic automatico.
+Le anomalie economiche rilevanti conservano la conferma supplementare.
+
+### Criteri di accettazione per l’implementazione
+
+| Caso | Esito atteso |
+| --- | --- |
+| Ricerca per ASIN esatto (047B-007) | Preselezionare l’ASIN richiesto. Se assente, segnalare l’indisponibilità senza scegliere un’altra variante. |
+| Ricerca testuale o cambio esplicito di variante | Usare l’ASIN della variante scelta. Scartare eventuali risposte tardive della selezione precedente. |
+| Identità della scheda | Legare modello, colore, capacità, taglia, immagine, storico e prezzo allo stesso ASIN. Il codice della famiglia serve solo a raggruppare. |
+| Link pubblico e amministrativo | Generare entrambi dallo stesso ASIN con lo stesso costruttore. Confrontare gli URL completi con `https://www.amazon.it/dp/{ASIN}?tag=affario-21`, anche dopo un riordino. |
+| ASIN mancante, fittizio, non valido o discordante | Bloccare link, pubblicazione e promozione da riserva. Se già visibile, ritirare anche dalla Top 5. |
+| Offerta scaduta, indisponibile o record perso | Togliere l’offerta dalle due viste pubbliche. Applicare le regole sulle riserve e sulla pausa notturna. |
+
+L’identità del prodotto va ricontrollata anche dopo un aggiornamento.
+Il prezzo Amazon può cambiare dopo la rilevazione. Un’offerta diversa
+della stessa famiglia richiede una nuova analisi della variante esatta.
 
 ## Marchi e linee candidati da validare
 
@@ -166,7 +212,8 @@ sono obiettivi operativi da validare.
 
 Ricerca libera e analisi richieste dagli utenti restano sempre disponibili.
 La homepage caricherà dati già preparati senza chiamare Keepa per le vetrine.
-Ogni scheda mostrerà quando è stato rilevato il prezzo. Resta da validare
+Conservare internamente l’istante di rilevazione per valutare la
+freschezza del prezzo. Resta da validare
 come gestire la scadenza dei dati durante la notte e quali offerte mantenere
 visibili in attesa del ricontrollo.
 
@@ -198,8 +245,8 @@ I costi effettivi dello storico completo e dei refresh restano da verificare.
 
 ## Roadmap post-lancio
 
-Progettare graficamente la homepage e l’area amministrativa, validare le
-anteprime, quindi implementare le vetrine. La validazione operativa seguirà
+Anteprime approvate. Implementare e collaudare prima l’identità della
+variante, poi il flusso editoriale e le vetrine. La validazione operativa seguirà
 su più cicli e in diversi periodi dell’anno.
 
 ## Simulazione V2 precedente — riferimento storico
