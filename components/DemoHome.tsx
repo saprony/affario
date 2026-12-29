@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Hero from "@/components/Hero";
 import ProductList from "@/components/ProductList";
 import {
@@ -9,10 +9,7 @@ import {
   getRequiredAsin,
   prepareAffarioProductSearchQuery,
 } from "@/lib/affarioProductSearch";
-import {
-  ProductAnalysisRequestError,
-  requestProductAnalysisOnce,
-} from "@/lib/productAnalysis";
+import { createProductRequests } from "@/lib/productRequests";
 import type { ProductAnalysisState } from "@/types/productAnalysis";
 import type { AffarioProductSearchWithFallbackResult } from "@/types/productSearch";
 
@@ -75,6 +72,33 @@ function getSearchResult(
   return data as AffarioProductSearchWithFallbackResult;
 }
 
+async function loadSearchResults(normalizedQuery: string) {
+  const response = await fetch(
+    `/api/search/products?q=${encodeURIComponent(
+      normalizedQuery
+    )}`,
+    { headers: { Accept: "application/json" } }
+  );
+  const payload: unknown = await response.json();
+
+  if (!response.ok) {
+    throw new DemoProductSearchError(
+      getApiErrorMessage(payload) ??
+        "Non è stato possibile completare la ricerca."
+    );
+  }
+
+  const result = getSearchResult(payload);
+
+  if (!result) {
+    throw new DemoProductSearchError(
+      "La ricerca ha restituito una risposta non valida."
+    );
+  }
+
+  return result;
+}
+
 export default function DemoHome() {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
@@ -84,14 +108,9 @@ export default function DemoHome() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [productAnalysis, setProductAnalysis] =
     useState<ProductAnalysisState>({ status: "idle" });
-  const productAnalysisGate = useRef({ inFlight: false });
-  const productAnalysisRequestId = useRef(0);
+  const [requests] = useState(() => createProductRequests(setProductAnalysis));
 
   async function handleSearch() {
-    if (status === "loading" || productAnalysis.status === "loading") {
-      return;
-    }
-
     let preparedQuery;
 
     try {
@@ -104,8 +123,7 @@ export default function DemoHome() {
 
       setSubmittedQuery("");
       setSearchResult(null);
-      productAnalysisRequestId.current += 1;
-      setProductAnalysis({ status: "idle" });
+      requests.invalidate();
       setErrorMessage(message);
       setStatus("error");
       return;
@@ -113,87 +131,25 @@ export default function DemoHome() {
 
     setSubmittedQuery(query.trim());
     setSearchResult(null);
-    productAnalysisRequestId.current += 1;
-    setProductAnalysis({ status: "idle" });
     setErrorMessage(null);
     setStatus("loading");
 
-    try {
-      const response = await fetch(
-        `/api/search/products?q=${encodeURIComponent(
-          preparedQuery.normalizedQuery
-        )}`,
-        { headers: { Accept: "application/json" } }
-      );
-      const payload: unknown = await response.json();
-
-      if (!response.ok) {
-        throw new DemoProductSearchError(
-          getApiErrorMessage(payload) ??
-            "Non è stato possibile completare la ricerca."
+    await requests.search(
+      preparedQuery.normalizedQuery,
+      loadSearchResults,
+      (result) => {
+        setSearchResult(result);
+        setStatus("results");
+      },
+      (error) => {
+        setErrorMessage(
+          error instanceof DemoProductSearchError
+            ? error.message
+            : "Non è stato possibile completare la ricerca."
         );
+        setStatus("error");
       }
-
-      const result = getSearchResult(payload);
-
-      if (!result) {
-        throw new DemoProductSearchError(
-          "La ricerca ha restituito una risposta non valida."
-        );
-      }
-
-      setSearchResult(result);
-      setStatus("results");
-    } catch (error) {
-      setErrorMessage(
-        error instanceof DemoProductSearchError
-          ? error.message
-          : "Non è stato possibile completare la ricerca."
-      );
-      setStatus("error");
-    }
-  }
-
-  function handleVariantChange(familyId: string) {
-    if (productAnalysis.status !== "idle" && productAnalysis.familyId === familyId) {
-      productAnalysisRequestId.current += 1;
-      setProductAnalysis({ status: "idle" });
-    }
-  }
-
-  async function handleProductAnalysis(familyId: string, asin: string) {
-    const request = requestProductAnalysisOnce(
-      asin,
-      productAnalysisGate.current
     );
-
-    if (!request) {
-      return;
-    }
-
-    const requestId = productAnalysisRequestId.current + 1;
-    productAnalysisRequestId.current = requestId;
-    setProductAnalysis({ status: "loading", familyId, asin });
-
-    try {
-      const data = await request;
-
-      if (productAnalysisRequestId.current === requestId) {
-        setProductAnalysis({ status: "success", familyId, asin, data });
-      }
-    } catch (error) {
-      if (productAnalysisRequestId.current === requestId) {
-        setProductAnalysis({
-          status: "error",
-          familyId,
-          asin,
-          message:
-            error instanceof ProductAnalysisRequestError
-              ? error.message
-              : "Non è stato possibile recuperare i dati del prezzo.",
-        });
-      }
-    }
   }
 
   return (
@@ -202,8 +158,7 @@ export default function DemoHome() {
         query={query}
         setQuery={setQuery}
         onSearch={handleSearch}
-        isLoading={status === "loading"}
-        isDisabled={productAnalysis.status === "loading"}
+        isLoading={status === "loading" && query.trim() === submittedQuery}
       />
 
       {status === "loading" && (
@@ -248,8 +203,8 @@ export default function DemoHome() {
           query={submittedQuery}
           families={searchResult.families}
           analysisState={productAnalysis}
-          onVariantChange={handleVariantChange}
-          onAnalyzeVariant={handleProductAnalysis}
+          onVariantChange={requests.changeVariant}
+          onAnalyzeVariant={requests.analyze}
         />
       ) : null}
 

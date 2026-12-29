@@ -13,7 +13,13 @@ import {
   rankAffarioProductFamilies,
   splitAffarioProductFamilyByConsumerStyle,
 } from "./affarioProductSearch";
-import { getInitialVariantAsin } from "./productVariantSelection";
+import {
+  createInitialVariantSelection,
+  findVariantForSelection,
+  getInitialVariantAsin,
+  getVariantDimensions,
+} from "./productVariantSelection";
+import { getProductCardPresentation } from "./productAnalysis";
 import {
   createAffarioProductSearchWithFallback,
 } from "../services/affarioProductSearchWithFallback";
@@ -2285,6 +2291,105 @@ test("Analizza il prezzo resta sulla lookup completa indipendente dal pre-check"
   assert.doesNotMatch(availabilitySource, /getAffarioProductByAsin/u);
 });
 
+test("l'immagine segue l'ASIN nei risultati esterni e nel ranking locale", () => {
+  const first = "B0EXACT001";
+  const second = "B0EXACT002";
+  const missing = "B0EXACT003";
+  const variants = [first, second, missing].map((asin) => ({ asin, attributes: {} }));
+  const candidates = [first, second].map((asin) => validCachedCandidate({
+    asin,
+    parentAsin: "B0PARENT01",
+    imageUrl: `https://example.test/${asin}.jpg`,
+    variants,
+  }));
+  const [external] = groupAffarioExternalProductCandidates(candidates);
+  const [unverified] = splitAffarioProductFamilyByConsumerStyle(
+    { ...external, variants },
+    new Map([
+      [first, { ...candidates[0], imageUrl: "  " }],
+      [second, candidates[0]],
+    ])
+  );
+  assert.ok(unverified.variants.every((variant) => !variant.imageUrl));
+  const local = splitAffarioProductFamilyByConsumerStyle(
+    { ...external, variants },
+    new Map(candidates.map((candidate) => [candidate.asin, candidate]))
+  );
+  const [ranked] = rankAffarioProductFamilies(prepareAffarioProductSearchQuery(second), local);
+  assert.equal(ranked.representativeAsin, second);
+  for (const result of [external, ranked]) {
+    const family = {
+      ...result,
+      availabilityStatus: "AVAILABLE" as const,
+      lowestCurrentBuyBoxAsin: first,
+      lowestCurrentBuyBoxPriceCents: 50_000,
+    };
+    const idle = { status: "idle" } as const;
+    const selected = findSearchVariant(second, family.variants);
+    const withoutImage = findSearchVariant(missing, family.variants);
+    assert.ok(selected && withoutImage);
+    const card = getProductCardPresentation(family, selected, idle);
+    assert.equal(card.imageUrl, candidates[1].imageUrl);
+    assert.equal(card.price, null);
+    assert.equal(card.availability, "UNKNOWN");
+    assert.equal(getProductCardPresentation(family, withoutImage, idle).imageUrl, null);
+    assert.equal(getProductCardPresentation(family, null, idle).imageUrl, candidates[0].imageUrl);
+  }
+});
+
+test("preselezione e cambio variante non aggiungono lookup o richieste Keepa", async (t) => {
+  const fetchCalls = t.mock.method(globalThis, "fetch", () => {
+    throw new Error("Richiesta non prevista");
+  });
+  const first = "B0EXACT001";
+  const requested = "B0EXACT002";
+  const variants = [
+    { asin: first, attributes: { Color: "Blu" } },
+    { asin: requested, attributes: { Color: "Nero" } },
+  ];
+  const provider = createCachedProviderHarness({
+    providerCandidates: [validCachedCandidate({
+      asin: first,
+      imageUrl: "https://example.test/blue.jpg",
+      variants,
+    })],
+  });
+  const availability = createAvailabilityRankerHarness({
+    liveChecks: [
+      availabilityCheck(first, "AVAILABLE", 45_000),
+      availabilityCheck(requested, "UNAVAILABLE", null),
+    ],
+  });
+  const search = createAffarioProductSearchWithFallback({
+    searchLocal: async (query) => localResult(query, []),
+    searchProvider: provider.search,
+    rankByAvailability: availability.ranker,
+  });
+  const { data, serverReport } = await search(requested);
+  const [family] = data.families;
+  const selection = createInitialVariantSelection(
+    requested, family.variants, getVariantDimensions(family.variants)
+  );
+  const selected = findVariantForSelection(
+    family.variants, selection, getInitialVariantAsin(requested, family.variants)
+  );
+  assert.equal(selected?.asin, requested);
+  const idle = { status: "idle" } as const;
+  assert.deepEqual(getProductCardPresentation(family, selected, idle), {
+    analysis: null, imageUrl: null, availability: "UNKNOWN", price: null,
+  });
+  const blue = findVariantForSelection(family.variants, { Color: "Blu" });
+  const changed = getProductCardPresentation(family, blue, idle);
+  assert.equal(changed.analysis, null);
+  assert.equal(changed.price, "450,00 €");
+  assert.equal(changed.imageUrl, "https://example.test/blue.jpg");
+  assert.equal(provider.providerCalls, 1);
+  assert.equal(serverReport.externalRequests, 1);
+  assert.equal(serverReport.availabilityPrecheckRequests, 1);
+  assert.deepEqual(availability.liveCalls, [[first, requested]]);
+  assert.equal(fetchCalls.mock.callCount(), 0);
+});
+
 test("la UI ricerca mostra Da X soltanto per AVAILABLE con prezzo valido", () => {
   const componentSource = readFileSync(
     new URL("../components/ProductVariantSelector.tsx", import.meta.url),
@@ -2297,9 +2402,20 @@ test("la UI ricerca mostra Da X soltanto per AVAILABLE con prezzo valido", () =>
     componentSource,
     /UNAVAILABLE: "Prezzo corrente non disponibile"/u
   );
-  assert.match(componentSource, /family\.availabilityStatus === "AVAILABLE"/u);
-  assert.match(componentSource, /family\.lowestCurrentBuyBoxPriceCents > 0/u);
-  assert.match(componentSource, /Da \{lowestCurrentBuyBoxPrice\}/u);
+  const family: AffarioPublicProductSearchFamily = {
+    ...availabilityFamily("phone", "B0PHONE001"),
+    availabilityStatus: "AVAILABLE",
+    lowestCurrentBuyBoxPriceCents: 44_999,
+    lowestCurrentBuyBoxAsin: "B0PHONE001",
+  };
+  const idle = { status: "idle" } as const;
+  assert.equal(getProductCardPresentation(family, null, idle).price, "Da 449,99 €");
+  assert.equal(getProductCardPresentation({
+    ...family, availabilityStatus: "UNKNOWN",
+  }, null, idle).price, null);
+  assert.equal(getProductCardPresentation({
+    ...family, lowestCurrentBuyBoxPriceCents: 0,
+  }, null, idle).price, null);
   assert.doesNotMatch(componentSource, /priceHistory90Days|affarioScore/u);
 });
 

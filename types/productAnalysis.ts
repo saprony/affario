@@ -26,6 +26,7 @@ export type AffarioProductAnalysisData =
     })
   | (AffarioProductAnalysisBaseData & {
       publicMode: "full";
+      imageUrl: string | null;
       buyBox: {
         status: "AVAILABLE" | "UNAVAILABLE";
         currentPrice: number | null;

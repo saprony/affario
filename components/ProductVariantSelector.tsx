@@ -15,7 +15,7 @@ import {
   getVariantSelectorSteps,
   type VariantSelection,
 } from "@/lib/productVariantSelection";
-import { formatEuroPrice } from "@/lib/productAnalysis";
+import { getProductCardPresentation } from "@/lib/productAnalysis";
 import type { ProductAnalysisState } from "@/types/productAnalysis";
 import type {
   AffarioProductSearchAvailabilityStatus,
@@ -74,11 +74,8 @@ export default function ProductVariantSelector({
     explicitAsin
   );
   const isAnalysisLoading = analysisState.status === "loading";
-  const isSelectedVariantAnalysis =
-    selectedVariant !== null &&
-    analysisState.status !== "idle" &&
-    analysisState.familyId === family.familyId &&
-    analysisState.asin === selectedVariant.asin;
+  const { analysis, imageUrl, availability, price } =
+    getProductCardPresentation(family, selectedVariant, analysisState);
   const hasPendingSelector = selectorSteps.some(
     ({ dimension }) => !selection[dimension]
   );
@@ -89,12 +86,6 @@ export default function ProductVariantSelector({
   const showVariantChoices =
     (dimensions.length === 0 && candidateVariants.length > 1) ||
     (initialAsin !== null && hasUnresolvedVariantsWithoutSelector);
-  const lowestCurrentBuyBoxPrice =
-    family.availabilityStatus === "AVAILABLE" &&
-    family.lowestCurrentBuyBoxPriceCents !== null &&
-    family.lowestCurrentBuyBoxPriceCents > 0
-      ? formatEuroPrice(family.lowestCurrentBuyBoxPriceCents / 100)
-      : null;
 
   function handleAttributeSelect(
     dimension: string,
@@ -129,11 +120,12 @@ export default function ProductVariantSelector({
     <article className="rounded-2xl border border-gray-200 bg-white p-5 shadow-md sm:p-6">
       <div className="grid gap-5 sm:grid-cols-[8rem_1fr] sm:items-start">
         <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-slate-50 p-3">
-          {family.imageUrl ? (
+          {imageUrl ? (
             // The public DTO can contain different provider image hosts.
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={family.imageUrl}
+              key={imageUrl}
+              src={imageUrl}
               alt={displayTitle}
               className="h-full w-full object-contain"
               loading="lazy"
@@ -157,11 +149,11 @@ export default function ProductVariantSelector({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <p className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
-              {AVAILABILITY_LABELS[family.availabilityStatus]}
+              {AVAILABILITY_LABELS[availability]}
             </p>
-            {lowestCurrentBuyBoxPrice && (
+            {price && (
               <p className="font-extrabold text-gray-900">
-                Da {lowestCurrentBuyBoxPrice}
+                {price}
               </p>
             )}
           </div>
@@ -182,7 +174,6 @@ export default function ProductVariantSelector({
                   <button
                     key={value}
                     type="button"
-                    disabled={isAnalysisLoading}
                     aria-pressed={isSelected}
                     onClick={() =>
                       handleAttributeSelect(dimension, value, dimensionIndex)
@@ -217,7 +208,6 @@ export default function ProductVariantSelector({
                 <button
                   key={variant.asin}
                   type="button"
-                  disabled={isAnalysisLoading}
                   aria-pressed={isSelected}
                   onClick={() => handleVariantSelect(variant.asin)}
                   className={`min-h-11 rounded-xl border px-4 py-2 font-bold transition disabled:cursor-wait disabled:opacity-60 ${
@@ -256,7 +246,7 @@ export default function ProductVariantSelector({
             <p className="mt-1 font-bold text-gray-900">
               {getVariantDescription(selectedVariant)}
             </p>
-            {isSelectedVariantAnalysis && (
+            {analysis?.status === "success" && (
               <p className="mt-2 font-bold text-green-700">
                 Variante selezionata correttamente.
               </p>
@@ -271,16 +261,14 @@ export default function ProductVariantSelector({
             }
             className="mt-4 w-full rounded-xl bg-green-600 px-5 py-3 font-extrabold text-white disabled:cursor-wait disabled:bg-green-400 sm:mt-0 sm:w-auto"
           >
-            {isSelectedVariantAnalysis && analysisState.status === "loading"
+            {analysis?.status === "loading"
               ? "Analisi in corso..."
               : "Analizza il prezzo"}
           </button>
         </div>
       )}
 
-      {isSelectedVariantAnalysis && (
-        <ProductPriceAnalysis state={analysisState} />
-      )}
+      {analysis && <ProductPriceAnalysis state={analysis} />}
     </article>
   );
 }

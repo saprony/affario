@@ -1,6 +1,7 @@
 import type {
   AffarioProductAnalysisData,
   AffarioSavingsPotential,
+  ProductAnalysisState,
 } from "../types/productAnalysis";
 import type {
   AffarioAdvice,
@@ -10,6 +11,11 @@ import type {
   AffarioAdviceTone,
 } from "../types/affarioAdvice";
 import { buildAmazonAffiliateProductUrl } from "./amazonAffiliateLink";
+import type {
+  AffarioProductSearchAvailabilityStatus,
+  AffarioProductSearchVariant,
+  AffarioPublicProductSearchFamily,
+} from "../types/productSearch";
 
 type ProductAnalysisHttpResponse = {
   ok: boolean;
@@ -297,6 +303,7 @@ function parseProductAnalysisPayload(
   return {
     publicMode: "full",
     asin: data.asin,
+    imageUrl: typeof data.imageUrl === "string" ? data.imageUrl.trim() || null : null,
     buyBox: {
       status: data.buyBox.status,
       currentPrice: data.buyBox.currentPrice,
@@ -362,6 +369,46 @@ export function requestProductAnalysisOnce(
   return requestProductAnalysis(asin, requester).finally(() => {
     gate.inFlight = false;
   });
+}
+
+export function getProductCardPresentation(
+  family: AffarioPublicProductSearchFamily,
+  selected: AffarioProductSearchVariant | null,
+  state: ProductAnalysisState
+) {
+  const analysis =
+    selected && state.status !== "idle" &&
+    state.familyId === family.familyId && state.asin === selected.asin &&
+    (state.status !== "success" || state.data.asin === selected.asin)
+      ? state
+      : null;
+  const data = analysis?.status === "success" ? analysis.data : null;
+  let availability: AffarioProductSearchAvailabilityStatus = family.availabilityStatus;
+  let imageUrl = family.imageUrl;
+  let price: string | null = null;
+  const cents = family.lowestCurrentBuyBoxPriceCents;
+  const hasPrice = availability === "AVAILABLE" && isPositiveFiniteNumber(cents);
+
+  if (!selected) {
+    if (hasPrice) {
+      price = `Da ${formatEuroPrice(cents / 100)}`;
+    }
+  } else if (data?.publicMode === "full") {
+    imageUrl = data.imageUrl;
+    availability = data.buyBox.status;
+    if (availability === "AVAILABLE") {
+      price = formatEuroPrice(data.buyBox.currentPrice);
+    }
+  } else {
+    imageUrl = selected.imageUrl ?? null;
+    if (!data && hasPrice && family.lowestCurrentBuyBoxAsin === selected.asin) {
+      price = formatEuroPrice(cents / 100);
+    } else {
+      availability = "UNKNOWN";
+    }
+  }
+
+  return { analysis, imageUrl, availability, price };
 }
 
 export function formatEuroPrice(value: number | null): string | null {

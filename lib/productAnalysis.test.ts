@@ -5,10 +5,16 @@ import {
   ProductAnalysisRequestError,
   formatEuroPrice,
   formatLastBuyBoxUpdate,
+  getProductCardPresentation,
   getProductAnalysisPresentation,
   requestProductAnalysisOnce,
   type ProductAnalysisRequester,
 } from "./productAnalysis";
+import { createProductRequests } from "./productRequests";
+import type {
+  AffarioProductSearchWithFallbackResult,
+  AffarioPublicProductSearchFamily,
+} from "../types/productSearch";
 import { resolveAffarioPublicMode } from "./affarioPublicMode";
 import {
   getPublicProductAnalysisData,
@@ -18,6 +24,7 @@ import type { AffarioAdvice } from "../types/affarioAdvice";
 import type {
   AffarioProductAnalysisData,
   AffarioSavingsPotential,
+  ProductAnalysisState,
 } from "../types/productAnalysis";
 
 function createPayload(overrides?: {
@@ -30,6 +37,7 @@ function createPayload(overrides?: {
     data: {
       asin: "B0FQGPJCJK",
       title: "Titolo marketplace interno",
+      imageUrl: "https://example.test/analysis.jpg",
       buyBox: {
         status: overrides?.status ?? "AVAILABLE",
         currentPrice: overrides?.currentPrice ?? 1169,
@@ -68,6 +76,206 @@ function createPayload(overrides?: {
     },
   };
 }
+
+const phoneFamily: AffarioPublicProductSearchFamily = {
+  familyId: "phone",
+  title: "Phone",
+  model: null,
+  brand: null,
+  parentAsin: null,
+  representativeAsin: "B0FQGPJCJK",
+  imageUrl: "https://example.test/family.jpg",
+  variants: [
+    { asin: "B0FQGPJCJK", attributes: { Color: "Blu" } },
+    { asin: "B0OTHER002", attributes: { Color: "Nero" } },
+  ],
+  availabilityStatus: "AVAILABLE",
+  lowestCurrentBuyBoxAsin: "B0FQGPJCJK",
+  lowestCurrentBuyBoxPriceCents: 90_000,
+};
+
+test("FULL sostituisce il pre-check e scarta prezzo, storico e CTA di altre varianti", async () => {
+  const [first, second] = phoneFamily.variants;
+  const { familyId } = phoneFamily;
+  const before = getProductCardPresentation(phoneFamily, first, { status: "idle" });
+  assert.equal(before.price, "900,00 €");
+  assert.equal(before.imageUrl, null);
+  const data = await requestProductAnalysisOnce(first.asin, { inFlight: false }, async () => ({
+    ok: true, json: async () => ({ data: createFullApiData() }),
+  }));
+  assert.ok(data && data.publicMode === "full");
+  const state = { status: "success" as const, familyId, asin: first.asin, data };
+  const card = getProductCardPresentation(phoneFamily, first, state);
+  assert.equal(card.price, "1.300,00 €");
+  assert.equal(card.imageUrl, "https://example.test/product.jpg");
+  assert.equal(card.availability, "AVAILABLE");
+  assert.equal(card.analysis, state);
+  const presentation = getProductAnalysisPresentation(data);
+  assert.equal(card.price, presentation.currentPrice);
+  assert.equal(presentation.minimum90Days, "1.099,87 €");
+  assert.equal(presentation.amazonCta?.url, "https://www.amazon.it/dp/B0FQGPJCJK?tag=affario-21");
+
+  for (const stale of [state, { ...state, asin: second.asin }]) {
+    const changed = getProductCardPresentation(phoneFamily, second, stale);
+    assert.equal(changed.analysis, null);
+    assert.equal(changed.imageUrl, null);
+    assert.equal(changed.price, null);
+    assert.equal(changed.availability, "UNKNOWN");
+  }
+});
+
+test("senza Buy Box e immagine FULL la scheda non ripristina i dati di famiglia", async () => {
+  const [first] = phoneFamily.variants;
+  const payload = createFullApiData();
+  const data = await requestProductAnalysisOnce(first.asin, { inFlight: false }, async () => ({
+    ok: true,
+    json: async () => ({
+      data: {
+        ...payload,
+        imageUrl: null,
+        buyBox: { ...payload.buyBox, status: "UNAVAILABLE", currentPrice: null },
+      },
+    }),
+  }));
+  assert.ok(data && data.publicMode === "full");
+  const unavailable = getProductCardPresentation(phoneFamily, first, {
+    status: "success", familyId: phoneFamily.familyId, asin: first.asin, data,
+  });
+  assert.equal(unavailable.price, null);
+  assert.equal(unavailable.imageUrl, null);
+  assert.equal(unavailable.availability, "UNAVAILABLE");
+  assert.equal(getProductAnalysisPresentation(data).currentPrice, null);
+});
+
+test("il cambio A → B rimuove subito la CTA e la nuova analisi usa solo l'ASIN B", async () => {
+  const { familyId, variants: [first, second] } = phoneFamily;
+  const states: ProductAnalysisState[] = [];
+  const requests = createProductRequests((state) => states.push(state));
+  const currentCard = (variant: typeof first) =>
+    getProductCardPresentation(phoneFamily, variant, states.at(-1)!);
+  const payload = createFullApiData();
+  await requests.analyze(familyId, first.asin, async () => ({
+    ok: true, json: async () => ({ data: payload }),
+  }));
+  const previous = currentCard(first).analysis;
+  assert.ok(previous?.status === "success");
+  assert.equal(getProductAnalysisPresentation(previous.data).amazonCta?.url,
+    "https://www.amazon.it/dp/B0FQGPJCJK?tag=affario-21");
+
+  requests.changeVariant(familyId);
+  assert.equal(states.at(-1)?.status, "idle");
+  assert.equal(currentCard(first).analysis, null);
+  assert.equal(currentCard(second).analysis, null);
+  const pending = Promise.withResolvers<unknown>();
+  const next = requests.analyze(familyId, second.asin, async () => ({
+    ok: true, json: () => pending.promise,
+  }));
+  assert.equal(currentCard(second).analysis?.status, "loading");
+  pending.resolve({
+    data: {
+      ...payload,
+      asin: second.asin,
+      imageUrl: "https://example.test/black.jpg",
+      buyBox: { ...payload.buyBox, currentPrice: 985 },
+      priceHistory90Days: { ...payload.priceHistory90Days, minimumBuyBoxPrice: 980 },
+    },
+  });
+  await next;
+  const card = currentCard(second);
+  assert.ok(card.analysis?.status === "success");
+  const presentation = getProductAnalysisPresentation(card.analysis.data);
+  assert.equal(card.imageUrl, "https://example.test/black.jpg");
+  assert.equal(card.price, "985,00 €");
+  assert.equal(card.price, presentation.currentPrice);
+  assert.equal(presentation.minimum90Days, "980,00 €");
+  assert.equal(presentation.amazonCta?.url, "https://www.amazon.it/dp/B0OTHER002?tag=affario-21");
+  assert.equal(currentCard(first).analysis, null);
+});
+
+test("la risposta API per un ASIN diverso viene rifiutata", async () => {
+  const states: ProductAnalysisState[] = [];
+  const requests = createProductRequests((state) => states.push(state));
+  await requests.analyze("phone", "B0OTHER002", async () => ({
+    ok: true, json: async () => createPayload(),
+  }));
+  assert.deepEqual(states.map(({ status }) => status), ["loading", "error"]);
+  const card = getProductCardPresentation(phoneFamily, phoneFamily.variants[1], states[1]);
+  assert.ok(card.analysis?.status === "error");
+  assert.equal("data" in card.analysis, false);
+  assert.equal(card.imageUrl, null);
+  assert.equal(card.price, null);
+});
+
+test("A → B → A ignora successi ed errori tardivi e mantiene il blocco del doppio clic", async () => {
+  const states: ProductAnalysisState[] = [];
+  const requests = createProductRequests((state) => states.push(state));
+  const [first, second] = phoneFamily.variants;
+  const pending = Array.from({ length: 3 }, () => Promise.withResolvers<unknown>());
+  const calls: string[] = [];
+  const requester: ProductAnalysisRequester = async (url) => {
+    const response = pending[calls.length];
+    calls.push(url);
+    return { ok: true, json: () => response.promise };
+  };
+  requests.changeVariant("phone");
+  assert.equal(calls.length, 0);
+  const oldA = requests.analyze("phone", first.asin, requester);
+  await requests.analyze("phone", first.asin, requester);
+  requests.changeVariant("phone");
+  const oldB = requests.analyze("phone", second.asin, requester);
+  requests.changeVariant("phone");
+  const newA = requests.analyze("phone", first.asin, requester);
+  pending[0].resolve(createPayload({ currentPrice: 100 }));
+  await oldA;
+  await requests.analyze("phone", first.asin, requester);
+  assert.deepEqual(calls, [first, second, first].map(({ asin }) => `/api/products/${asin}`));
+  pending[2].resolve(createPayload({ currentPrice: 200 }));
+  await newA;
+  pending[1].reject(new Error("late error"));
+  await oldB;
+  assert.deepEqual(states.map(({ status }) => status), [
+    "loading", "idle", "loading", "idle", "loading", "success",
+  ]);
+  const final = states.at(-1);
+  assert.ok(final?.status === "success" && final.data.publicMode === "full");
+  assert.equal(final.data.buyBox.currentPrice, 200);
+});
+
+test("la ricerca più recente invalida l'analisi e scarta risultati ed errori obsoleti", async () => {
+  const states: ProductAnalysisState[] = [];
+  const requests = createProductRequests((state) => states.push(state));
+  const delayed = Promise.withResolvers<unknown>();
+  const analysis = requests.analyze("phone", "B0FQGPJCJK", async () => ({
+    ok: true, json: () => delayed.promise,
+  }));
+  const pending = Array.from({ length: 3 }, () =>
+    Promise.withResolvers<AffarioProductSearchWithFallbackResult>()
+  );
+  const accepted: string[] = [];
+  let count = 0;
+  const search = (query: string) => requests.search(
+    query,
+    () => pending[count++].promise,
+    (result) => accepted.push(result.query),
+    () => accepted.push("error")
+  );
+  const first = search("first");
+  await search("first");
+  const second = search("second");
+  const third = search("third");
+  assert.equal(count, 3);
+  const result = {
+    query: "third", source: "KEEPA", status: "NO_MATCHES", families: [],
+  } as const;
+  pending[2].resolve(result);
+  await third;
+  pending[1].reject(new Error("late error"));
+  pending[0].resolve({ ...result, query: "first" });
+  delayed.resolve(createPayload());
+  await Promise.all([first, second, analysis]);
+  assert.deepEqual(accepted, ["third"]);
+  assert.equal(states.at(-1)?.status, "idle");
+});
 
 test("una doppia azione durante il loading produce una sola richiesta", async () => {
   let requests = 0;
@@ -148,6 +356,7 @@ test("espone al client soltanto i dati necessari alla presentazione", async () =
     "advice",
     "asin",
     "buyBox",
+    "imageUrl",
     "lastBuyBoxUpdate",
     "priceHistory90Days",
     "publicMode",
@@ -184,6 +393,7 @@ test("espone al client soltanto i dati necessari alla presentazione", async () =
 test("la CTA Amazon resta disponibile per ogni raccomandazione senza mostrare l'ASIN", () => {
   const baseData = {
     publicMode: "full" as const,
+    imageUrl: null,
     asin: "B0FQGPJCJK",
     buyBox: { status: "AVAILABLE" as const, currentPrice: 1169 },
     lastBuyBoxUpdate: "2026-08-24T08:05:00.000Z",
@@ -310,6 +520,7 @@ test("NOT_APPLICABLE non espone importo o target consumer", () => {
   }).data;
   const presentation = getProductAnalysisPresentation({
     publicMode: "full",
+    imageUrl: null,
     asin: payload.asin,
     buyBox: payload.buyBox,
     lastBuyBoxUpdate: payload.lastBuyBoxUpdate,
@@ -396,6 +607,7 @@ test("formatta lastBuyBoxUpdate nella timezone Europe/Rome", () => {
 test("Buy Box assente non usa price, AMAZON o altri fallback per il prezzo corrente", () => {
   const data = {
     publicMode: "full" as const,
+    imageUrl: null,
     asin: "B0FQGPJCJK",
     buyBox: { status: "UNAVAILABLE" as const, currentPrice: null },
     lastBuyBoxUpdate: "2026-08-24T08:05:00.000Z",
@@ -591,6 +803,7 @@ test("full conserva i dati raw e la CTA Amazon exact ASIN", () => {
 
   const clientData: AffarioProductAnalysisData = {
     publicMode: "full",
+    imageUrl: fullData.imageUrl,
     asin: fullData.asin,
     buyBox: {
       status: fullData.buyBox.status,
@@ -634,6 +847,13 @@ test("il client review con analisi completa usa il DTO redatto e mantiene la CTA
   assert.ok(result);
   assert.equal(result.publicMode, "review");
   assert.equal("buyBox" in result, false);
+  assert.equal("imageUrl" in result, false);
+  const card = getProductCardPresentation(phoneFamily, phoneFamily.variants[0], {
+    status: "success", familyId: phoneFamily.familyId, asin: result.asin, data: result,
+  });
+  assert.equal(card.price, null);
+  assert.equal(card.availability, "UNKNOWN");
+  assert.equal(card.imageUrl, null);
 
   const presentation = getProductAnalysisPresentation(result);
 

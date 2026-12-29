@@ -4,6 +4,7 @@ export type AffarioProductSearchStatus =
 
 export type AffarioProductSearchVariant = {
   asin: string;
+  imageUrl?: string | null;
   attributes: Readonly<Record<string, string>>;
 };
 

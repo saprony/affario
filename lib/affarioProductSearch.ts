@@ -567,6 +567,13 @@ export function splitAffarioProductFamilyByConsumerStyle(
   family: AffarioProductSearchFamily,
   metadataByAsin: ReadonlyMap<string, AffarioProductFamilyMetadata>
 ): AffarioProductSearchFamily[] {
+  // The representative can change during ranking. Bind images before grouping.
+  const variantsWithImages = family.variants.map((variant) => {
+    const metadata = metadataByAsin.get(variant.asin);
+    const imageUrl =
+      metadata?.asin === variant.asin ? metadata.imageUrl?.trim() : null;
+    return imageUrl ? { ...variant, imageUrl } : variant;
+  });
   const styleGroups = new Map<
     string,
     {
@@ -576,7 +583,7 @@ export function splitAffarioProductFamilyByConsumerStyle(
   >();
   const unclassifiedVariants: AffarioProductSearchVariant[] = [];
 
-  for (const variant of family.variants) {
+  for (const variant of variantsWithImages) {
     const style = getVariantStyle(variant);
     const styleKey = style ? getStyleFamilyKey(style, family.brand) : "";
 
@@ -598,7 +605,7 @@ export function splitAffarioProductFamilyByConsumerStyle(
   }
 
   if (styleGroups.size <= 1) {
-    return [family];
+    return [{ ...family, variants: variantsWithImages }];
   }
 
   const representativeVariant = family.variants.find(
