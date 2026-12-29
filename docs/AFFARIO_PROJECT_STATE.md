@@ -2123,10 +2123,54 @@ Le decisioni seguenti restano nella storia ma sono superate:
 - Il gate dei default privileges del creator role `supabase_admin` resta
   **OPEN PRE-GO-LIVE** e separato dalla componente `postgres` già verificata.
 
+## Esiti Fase 2A e 2A.1
+
+La Fase 2A ha completato la ricostruzione dell'architettura dati da
+migration, query e servizi versionati. Catalogo, snapshot e storico Buy Box
+sono riutilizzabili previa verifica di completezza. Mancano il ciclo
+editoriale, la registrazione delle decisioni economiche originarie e la
+contabilizzazione completa dei consumi Keepa.
+
+### Evidenze Supabase fornite da ChatGPT
+
+La verifica diretta del 29 dicembre 2026 è riportata come evidenza
+precedente, acquisita separatamente dal consolidamento documentale.
+
+| Indicatore | Esito riportato |
+| --- | ---: |
+| Tabelle pubbliche | 13 |
+| Migration registrate | 13 |
+| Prodotti | 128 |
+| ASIN con storico | 127 |
+| Rilevazioni Buy Box | 70.486 |
+| Snapshot | 176 |
+| Oggetti Keepa originali | 128 |
+| Ultimi snapshot coerenti con il raw | 128/128 |
+| Dimensione complessiva delle tabelle pubbliche | 26,07 MiB |
+| Cache di ricerca scadute | 62 su 62 |
+| ASIN oltre 5.000 punti storici complessivi | 4 |
+| ASIN oltre 1.000 punti nell'ultimo anno | 6 |
+| Alert registrati / Cron attivi | 0 / 0 |
+
+Restano aperte la verifica della completezza degli storici e dei limiti
+di lettura, la gestione delle cancellazioni in cascata, la revisione dei
+privilegi della tabella legacy `price_history` e della relativa sequenza,
+i default ACL di `supabase_admin` e la gestione delle cache scadute.
+I conteggi sopra soglia descrivono il volume osservato e non certificano
+da soli né troncamento né completezza delle serie.
+
+Le condizioni Keepa fornite dal titolare e le direzioni approvate per
+conservazione controllata, architettura multifornitore e obiettivo
+commerciale V1 sono registrate nella [Product Bible](PRODUCT_BIBLE.md).
+La progettazione dovrà rendere tracciabili provenienza e versione delle
+regole e consentire conservazione e cancellazione selettive per fonte.
+Restano **FULL con ALERT OFF** e i gate di sicurezza già aperti.
+
 ## 17. Prossimo passo
 
-**FASE 2 — Progettazione database Vetrine AFFARIO.** È la prossima
-attività dopo la chiusura della Fase 1 e non è ancora avviata.
+**FASE 2B — Progettazione concettuale del database Vetrine AFFARIO**
+con predisposizione multifornitore e futura evoluzione predittiva.
+È il prossimo passo e non è ancora avviato.
 La progettazione dovrà considerare le [Vetrine V2.2 approvate](VETRINE_AFFARIO.md),
 la gestione editoriale semiautomatica, l'identità ASIN esatta, la sicurezza
 e la protezione dei dati, il budget Keepa e gli aggiornamenti. Valutare
@@ -2161,8 +2205,9 @@ Vincoli operativi:
 
 - Non creare né attivare `AFFARIO_PRICE_ALERTS_ENABLED`; mantenere alert,
   monitoring e Cron OFF.
-- Fino alla disponibilità della Creators API, mantenere i dati Amazon
-  sull'architettura Keepa esistente; migrare in futuro ai dati ufficiali Amazon.
+- Mantenere il flusso Keepa esistente. Dopo l'accesso alla Creators API,
+  validare le capacità effettive prima di integrare dati ufficiali Amazon.
+  Tenere separate le fonti e le relative condizioni di conservazione.
 
 Riferimenti alle funzioni chiuse e alle relative validazioni storiche:
 

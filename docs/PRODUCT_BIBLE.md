@@ -348,6 +348,62 @@ interroga il motore AFFARIO e `ProductPriceAnalysis` mostra il risultato.
 
 ---
 
+## Direzione dati approvata — Fase 2A.3
+
+Valorizzare, in modo esteso e controllato, anche le informazioni economiche
+già acquisite sui prodotti scartati dalle vetrine. In progettazione
+distinguere catalogo, dati economici normalizzati, dati originali dei
+fornitori, decisioni economiche AFFARIO, decisioni editoriali, statistiche
+aggregate e futuri modelli predittivi. Prevedere provenienza, versione
+dell'algoritmo, regole di conservazione e cancellazione selettiva.
+Nessuna nuova raccolta è autorizzata.
+
+Il futuro database dovrà consentire di integrare fornitori aggiuntivi
+senza una riprogettazione generale.
+
+| Fonte | Ruolo previsto |
+| --- | --- |
+| Keepa | Storico prezzi, individuazione di opportunità e analisi temporali |
+| Amazon Creators API | Identità commerciale, varianti, immagini, prezzo e disponibilità, collegamenti commerciali e verifiche incrociate |
+| AFFARIO | Algoritmi proprietari, convenienza, Score, Risparmio Potenziale, selezione editoriale e futura componente predittiva |
+
+Validare le capacità effettive di Amazon dopo l'ottenimento dell'accesso.
+Tenere rigorosamente distinti i dati per fonte e le rispettive condizioni
+di conservazione. L'eventuale uso dei dati Amazon negli archivi storici o
+predittivi richiede una verifica specifica.
+
+### Condizioni contrattuali Keepa
+
+Evidenze fornite dal titolare ed esaminate da ChatGPT. Corrispondenza Keepa
+del 18 agosto 2026, «Clarification on permitted commercial use of Keepa
+API», e `KeepaTerms-2026-11-16.pdf` allegato alla conferma d'ordine
+dell'abbonamento API, articolo 18, paragrafi 6, 7 e 8.
+
+Durante la validità dell'abbonamento, entro i termini contrattuali, sono
+consentiti archiviazione, caching ed elaborazione dei dati, analisi
+storiche e statistiche, visualizzazione pubblica, raccomandazioni e alert,
+servizi gratuiti e a pagamento, addestramento e utilizzo di modelli ML ed
+elaborazioni commerciali proprietarie.
+
+La redistribuzione dei dati stessi come prodotto, dataset, feed, accesso
+programmatico o rivendita richiede consenso preventivo scritto.
+
+Alla cessazione del contratto, interrompere le nuove acquisizioni,
+cessare l'uso corrente e cancellare i dati sorgente entro 60 giorni.
+Le eccezioni per documentazione interna, risultati già consegnati, backup,
+obblighi legali e modelli addestrati si applicano nei limiti del paragrafo 8.
+Valutare dati sorgente ed elaborazioni per categoria e condizioni applicabili.
+Restano da verificare separatamente diritti di terzi e condizioni Amazon.
+
+## Obiettivo commerciale V1
+
+Raggiungere almeno **10 vendite idonee negli ultimi 30 giorni** è l'obiettivo
+prioritario per accedere alle funzionalità Amazon previste. In futuro,
+valutare un cruscotto amministrativo commerciale con visite, ricerche,
+analisi, clic Amazon, vendite idonee e conversioni aggregate, secondo la
+disponibilità dei dati e nel rispetto della privacy. La direzione non
+autorizza nuova raccolta o modifica del tracking.
+
 # Roadmap
 
 V1

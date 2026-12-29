@@ -255,6 +255,20 @@ il margine è 968 token. Verifiche manuali, sostituzioni e operazioni
 accessorie devono rientrare nello stesso budget e rispettare la riserva.
 I costi effettivi dello storico completo e dei refresh restano da verificare.
 
+## Direzione per la progettazione dei dati
+
+Valorizzare le informazioni economiche già acquisite anche per i candidati
+scartati. Mantenere distinguibili evidenze economiche, dati originali del
+fornitore e decisioni editoriali. Applicare separazione delle fonti,
+conservazione controllata e cancellazione selettiva secondo la
+[Product Bible](PRODUCT_BIBLE.md). Nessuna nuova raccolta è autorizzata.
+
+Rinviare le ottimizzazioni secondarie su immagini e metadati commerciali,
+salvo regressioni rilevanti. Preservare exact ASIN, assenza di sostituzione
+automatica, protezioni redirect e identità della variante. Il controllo
+editoriale resta obbligatorio prima della pubblicazione. Escludere dalle
+vetrine i prodotti con identità incerta.
+
 ## Roadmap post-lancio
 
 Anteprime approvate. La protezione dell’ASIN esatto nella ricerca libera

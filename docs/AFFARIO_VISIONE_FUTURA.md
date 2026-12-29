@@ -29,6 +29,23 @@ La prova esplorativa 1C.2F ha rilevato 60 obiettivi raggiunti su 121 casi con os
 
 Valutare in futuro un servizio per commercianti e rivenditori che anticipi possibili promozioni e movimenti di prezzo. Misurare l’anticipo utile, i falsi allarmi e l’errore economico prima di proporre il servizio.
 
+## Integrazione con la direzione dati approvata
+
+Nella futura progettazione concettuale distinguere dati economici
+normalizzati, originali dei fornitori, decisioni economiche AFFARIO,
+decisioni editoriali, aggregati e modelli. Il riuso potrà includere
+informazioni economiche già acquisite sui prodotti scartati, con
+provenienza e versione dell'algoritmo tracciabili e conservazione e
+cancellazione selettive. Le condizioni di Keepa e di eventuali altri
+fornitori vanno applicate separatamente secondo la
+[Product Bible](PRODUCT_BIBLE.md).
+
+La predisposizione multifornitore mantiene aperta la futura integrazione
+Amazon Creators API dopo verifica delle capacità e dei termini applicabili.
+La disponibilità di dati Amazon non autorizza il loro uso storico o
+predittivo. Qualunque nuova raccolta e l'implementazione predittiva
+richiedono autorizzazione separata.
+
 ## Punto di ripresa
 
 Durante la progettazione del database, riesaminare questa nota insieme alla Product Bible e al piano Vetrine V2.2. Valutare quali dati già disponibili si possano riutilizzare, per quanto tempo conservarli e quanto costerebbero eventuali osservazioni aggiuntive.
