@@ -201,7 +201,7 @@ export default function ProductPriceAnalysis({
             Dati reali del prezzo
           </p>
 
-          {presentation.isBuyBoxAvailable ? (
+          {presentation.isBuyBoxAvailable && (
             <div className="mt-2">
               <h4 className="text-xl font-black text-gray-900 sm:text-2xl">
                 Ultimo prezzo rilevato:{" "}
@@ -209,17 +209,6 @@ export default function ProductPriceAnalysis({
                   {presentation.currentPrice}
                 </span>
               </h4>
-            </div>
-          ) : (
-            <div className="mt-2">
-              <h4 className="font-extrabold text-gray-900">
-                Prezzo corrente non disponibile
-              </h4>
-              <p className="mt-1 text-sm text-gray-600">
-                Al momento AFFARIO non rileva una Buy Box attiva per questa
-                variante. Verifica il prezzo e la disponibilità direttamente su
-                Amazon.
-              </p>
             </div>
           )}
 

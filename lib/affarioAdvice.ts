@@ -1,6 +1,7 @@
 import type {
   AffarioAdvice,
-  AffarioAdviceLabel,
+  AffarioAvailableAdviceLabel,
+  AffarioUnavailableAdviceLabel,
   AffarioPriceHighlight,
   AffarioAdviceRecommendation,
   AffarioAdviceTone,
@@ -24,7 +25,7 @@ export type AffarioAdviceInput = {
 };
 
 export type AffarioAdviceBand = {
-  label: Exclude<AffarioAdviceLabel, "Storico ancora insufficiente">;
+  label: AffarioAvailableAdviceLabel;
   tone: Exclude<AffarioAdviceTone, "MUTED">;
 };
 
@@ -152,13 +153,15 @@ function getAdviceMessage(
 }
 
 function getInsufficientDataAdvice(
-  priceHighlight: AffarioPriceHighlight = null
+  priceHighlight: AffarioPriceHighlight,
+  label: AffarioUnavailableAdviceLabel = "Storico ancora insufficiente",
+  message: string = INSUFFICIENT_DATA_MESSAGE
 ): AffarioAdvice {
   return {
     status: "INSUFFICIENT_DATA",
     score: null,
-    label: "Storico ancora insufficiente",
-    message: INSUFFICIENT_DATA_MESSAGE,
+    label,
+    message,
     tone: "MUTED",
     recommendation: "NONE",
     priceHighlight,
@@ -204,7 +207,27 @@ export function createAffarioAdvice(
     !Number.isFinite(input.validPriceDurationDays) ||
     input.validPriceDurationDays < AFFARIO_MINIMUM_VALID_PRICE_DURATION_DAYS
   ) {
+    if (input.currentPrice === null) {
+      return getInsufficientDataAdvice(
+        priceHighlight,
+        "Prezzo e storico insufficienti per l'analisi",
+        "La variante non ha un prezzo corrente e i prezzi osservati non bastano per formulare un consiglio."
+      );
+    }
     return getInsufficientDataAdvice(priceHighlight);
+  }
+
+  if (
+    input.currentPrice === null &&
+    isPositiveFiniteNumber(input.minimumPrice90Days) &&
+    isPositiveFiniteNumber(input.averagePrice90Days) &&
+    input.minimumPrice90Days <= input.averagePrice90Days
+  ) {
+    return getInsufficientDataAdvice(
+      priceHighlight,
+      "Prezzo attualmente non disponibile",
+      "AFFARIO dispone dello storico di questa variante, ma senza un prezzo corrente non può stabilire se conviene acquistare."
+    );
   }
 
   const score = calculateAffarioScore(
@@ -220,7 +243,11 @@ export function createAffarioAdvice(
     input.currentPrice === null ||
     input.minimumPrice90Days === null
   ) {
-    return getInsufficientDataAdvice(priceHighlight);
+    return getInsufficientDataAdvice(
+      priceHighlight,
+      "Analisi temporaneamente non disponibile",
+      "I dati di prezzo disponibili non permettono di formulare un consiglio affidabile."
+    );
   }
 
   return {

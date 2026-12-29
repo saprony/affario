@@ -89,6 +89,10 @@ export default function ProductVariantSelector({
   const isAnalysisLoading = analysisState.status === "loading";
   const { analysis, imageUrl, availability, price } =
     getProductCardPresentation(family, selectedVariant, analysisState, selection);
+  const adviceLabel = analysis?.status === "success" ? analysis.data.advice.label : null;
+  const adviceExplainsMissingPrice =
+    adviceLabel === "Prezzo attualmente non disponibile" ||
+    adviceLabel === "Prezzo e storico insufficienti per l'analisi";
   const pendingSelector = selectorSteps.find(
     ({ dimension }) => !selection[dimension]
   );
@@ -160,7 +164,7 @@ export default function ProductVariantSelector({
             {getDetectedVariantCountLabel(family.variants.length)}
           </p>
 
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          {!adviceExplainsMissingPrice && <div className="mt-2 flex flex-wrap items-center gap-2">
             <p className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
               {availability === null
                 ? getSelectionPrompt(
@@ -174,7 +178,7 @@ export default function ProductVariantSelector({
                 {price}
               </p>
             )}
-          </div>
+          </div>}
         </div>
       </div>
 

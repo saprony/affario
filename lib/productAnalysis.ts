@@ -81,6 +81,9 @@ const AFFARIO_ADVICE_LABELS = new Set<AffarioAdviceLabel>([
   "Prezzo nella media",
   "Conviene aspettare",
   "Storico ancora insufficiente",
+  "Prezzo attualmente non disponibile",
+  "Prezzo e storico insufficienti per l'analisi",
+  "Analisi temporaneamente non disponibile",
 ]);
 
 const AFFARIO_ADVICE_TONES = new Set<AffarioAdviceTone>([

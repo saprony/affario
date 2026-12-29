@@ -121,6 +121,28 @@ test("Buy Box assente non produce score anche con storico sufficiente", () => {
 
   assert.equal(advice.status, "INSUFFICIENT_DATA");
   assert.equal(advice.score, null);
+  assert.equal(advice.label, "Prezzo attualmente non disponibile");
+  assert.equal(advice.message, "AFFARIO dispone dello storico di questa variante, ma senza un prezzo corrente non può stabilire se conviene acquistare.");
+});
+
+test("distingue la scarsità di storico dai dati statistici non utilizzabili", () => {
+  const input = {
+    ...RELIABLE_HISTORY,
+    currentPrice: 90,
+    minimumPrice90Days: 80,
+    averagePrice90Days: 100,
+  };
+  for (const [overrides, label] of [
+    [{ currentPrice: null, validPriceDurationDays: 6 }, "Prezzo e storico insufficienti per l'analisi"],
+    [{ minimumPrice90Days: null }, "Analisi temporaneamente non disponibile"],
+    [{ currentPrice: null, minimumPrice90Days: 110 }, "Analisi temporaneamente non disponibile"],
+    [{ averagePrice90Days: 0 }, "Analisi temporaneamente non disponibile"],
+  ] as const) {
+    const advice = createAffarioAdvice({ ...input, ...overrides });
+    assert.equal(advice.label, label);
+    assert.equal(advice.score, null);
+    assert.equal(advice.recommendation, "NONE");
+  }
 });
 
 test("il riconoscimento annuale non introduce una raccomandazione con Score insufficiente", () => {

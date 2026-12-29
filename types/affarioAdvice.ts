@@ -1,11 +1,20 @@
 export type AffarioAdviceStatus = "AVAILABLE" | "INSUFFICIENT_DATA";
 
-export type AffarioAdviceLabel =
+export type AffarioAvailableAdviceLabel =
   | "Ottimo momento"
   | "Buon prezzo"
   | "Prezzo nella media"
-  | "Conviene aspettare"
-  | "Storico ancora insufficiente";
+  | "Conviene aspettare";
+
+export type AffarioUnavailableAdviceLabel =
+  | "Storico ancora insufficiente"
+  | "Prezzo attualmente non disponibile"
+  | "Prezzo e storico insufficienti per l'analisi"
+  | "Analisi temporaneamente non disponibile";
+
+export type AffarioAdviceLabel =
+  | AffarioAvailableAdviceLabel
+  | AffarioUnavailableAdviceLabel;
 
 export type AffarioAdviceTone =
   | "POSITIVE"
