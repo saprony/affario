@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { createAffarioAdvice } from "./affarioAdvice";
 import {
   AFFARIO_SAVINGS_POTENTIAL_MESSAGE,
   calculatePotentialSavings,
@@ -53,16 +54,55 @@ test("un solo evento Buy Box stabile per 70 giorni è sufficiente per il Q25", (
   assert.equal(result.savingsPotential.status, "NOT_APPLICABLE");
 });
 
-test("un solo evento recente richiede almeno 7 giorni di durata valida", () => {
-  const recent = analyze(120, [{ price: 100, observedAt: atDay(84) }]);
-  const atThreshold = analyze(120, [
-    { price: 100, observedAt: atDay(83) },
-  ]);
+for (const [seconds, hasAdvice, hasTarget] of [
+  [6 * 86400, false, false],
+  [7 * 86400, true, false],
+  [45 * 86400 - 3600, true, false],
+  [45 * 86400 - 1, true, false],
+  [45 * 86400, true, true],
+  [45 * 86400 + 1, true, true],
+  [63 * 86400, true, true],
+  [90 * 86400, true, true],
+] as const) {
+  test(`Score e target con ${seconds} secondi di Buy Box valida`, () => {
+    const observedAt = new Date(Date.parse(WINDOW_END) - seconds * 1000).toISOString();
+    const result = analyze(1284.72, [{ price: 1182, observedAt }]);
+    assert.equal(result.validPriceDurationDays, seconds / 86400);
+    const advice = createAffarioAdvice({
+      currentPrice: 1284.72,
+      minimumPrice90Days: 1129,
+      averagePrice90Days: 1210.43,
+      validPriceDurationDays: result.validPriceDurationDays,
+      minimumPrice365Days: null,
+      hasReliable365DayCoverage: false,
+      minimumPriceSinceAvailable: null,
+      hasReliableSinceAvailableCoverage: false,
+    });
+    assert.equal(advice.score, hasAdvice ? 35 : null);
+    assert.equal(advice.recommendation, hasAdvice ? "WAIT" : "NONE");
+    assert.equal(result.weightedPercentile25, hasTarget ? 1182 : null);
+    assert.equal(result.targetPrice, hasTarget ? 1180 : null);
+    assert.equal(result.potentialSavings, hasTarget ? 105 : null);
+    assert.deepEqual(result.savingsPotential, {
+      status: hasTarget ? "AVAILABLE" : "INSUFFICIENT_DATA",
+      targetPrice: hasTarget ? 1180 : null,
+      amount: hasTarget ? 105 : null,
+      message: hasTarget ? AFFARIO_SAVINGS_POTENTIAL_MESSAGE : null,
+    });
+  });
+}
 
-  assert.equal(recent.validPriceDurationDays, 6);
-  assert.equal(recent.savingsPotential.status, "INSUFFICIENT_DATA");
-  assert.equal(atThreshold.validPriceDurationDays, 7);
-  assert.equal(atThreshold.savingsPotential.status, "AVAILABLE");
+test("45 giorni cumulativi bastano anche con Buy Box assente al cutoff", () => {
+  const result = analyze(120, [
+    { price: null, observedAt: atDay(-1) },
+    { price: 92.5, observedAt: atDay(10) },
+    { price: null, observedAt: atDay(25) },
+    { price: 110, observedAt: atDay(60) },
+  ]);
+  assert.equal(result.validPriceDurationDays, 45);
+  assert.equal(result.weightedPercentile25, 92.5);
+  assert.equal(result.targetPrice, 95);
+  assert.equal(result.potentialSavings, 25);
 });
 
 test("un minimo estremo breve non diventa automaticamente il Q25", () => {

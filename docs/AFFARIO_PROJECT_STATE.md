@@ -246,12 +246,13 @@ Il frontend e il core non devono dipendere da Product Object, array, token o par
 - Gli highlight restano fatti sul prezzo e non modificano Affario Score, fascia, raccomandazione o CTA Amazon.
 - Verifica reale: iPhone con circa 346,42 giorni, inizio certificabile e `LOWEST_SINCE_AVAILABLE`; Dreame con circa 166,52 giorni, inizio non certificabile e highlight `null`; zero chiamate Keepa aggiuntive.
 - La **FUNZIONE 042 è completata**: la vecchia euristica `min90 + 10/5/3%` è definitivamente rimossa e l'unica formula canonica è **Prezzo Obiettivo AFFARIO = 25° percentile Buy Box degli ultimi 90 giorni ponderato per durata**.
-- Il calcolo usa la durata temporale dei prezzi, non il numero di record, e ricostruisce lo stato Buy Box al cutoff dei 90 giorni; i periodi `UNAVAILABLE` restano nella timeline ma sono esclusi dalla distribuzione dei prezzi.
-- La qualità minima richiede stato al cutoff disponibile, serie non troncata, almeno 4 osservazioni valide, almeno 7 giorni di copertura e almeno 7 giorni complessivi con Buy Box valida.
+- La DD-001 aggiornata nella fase 1C.2F-TER distingue le soglie inclusive di Buy Box valida negli ultimi 90 giorni. Servono 7 giorni per Score e consiglio, 45 per Prezzo Obiettivo e Risparmio Potenziale e 63 per le vetrine (DD-005). Si sommano anche intervalli discontinui senza arrotondamenti preventivi.
+- Il calcolo del target richiede prezzo corrente valido e serie non troncata. Usa lo stato precedente al cutoff quando disponibile ed esclude intervalli sconosciuti o senza prezzo. Non richiede un prezzo al cutoff né un numero minimo di osservazioni. Sotto 45 giorni target e risparmio restano assenti senza avvisi aggiuntivi e si conservano gli altri dati validi.
+- La fase 1C.2F-BIS ha esaminato 63 ASIN e 454 rilevazioni retrospettive. A 45 giorni la copertura era di 48/63 prodotti. Con risparmio positivo e osservazione successiva completa, 54/103 target sono stati raggiunti entro 30 giorni (52,4%), 51/103 per almeno 24 ore consecutive. La media a pari peso per ASIN era del 61,8%. Queste evidenze esplorative motivano il compromesso tra copertura e raggiungimento, senza garanzia predittiva. La soglia sarà rivalutata su un campione più ampio di ricerche ordinarie.
 - Il target è arrotondato ai 5 € soltanto dopo il calcolo statistico; il Risparmio Potenziale è `current − target` solo se positivo, mentre `current <= target` produce `NOT_APPLICABLE` senza mostrare `0 €` o un target consumer.
 - Prezzo Obiettivo e Risparmio Potenziale non sono previsioni temporali né promesse di raggiungimento e restano indipendenti da Affario Score, recommendation, price highlight e CTA Amazon.
 - Verifica reale: iPhone `B0FQGPJCJK` con current 1.159 €, weighted Q25 1.245 €, `NOT_APPLICABLE` e `BUY_NOW`; Dreame Matrix10 Ultra `B0GKP9H2W1` con current 799 €, weighted Q25 799 €, target 800 €, `NOT_APPLICABLE` e `BUY_NOW`.
-- Il catalogo reale verificato contiene 2 prodotti e nessun caso `AVAILABLE`; il comportamento positivo è validato con test sintetici senza creare dati artificiali né effettuare chiamate Keepa aggiuntive.
+- Alla validazione iniziale della Funzione 042 il catalogo verificato conteneva 2 prodotti e nessun caso `AVAILABLE`. Il comportamento positivo era stato validato con test sintetici.
 - Backtesting storico, confronto Q20/Q25/Q30, varianti per categoria, probabilità o tempi di raggiungimento e ponderazione per recenza restano evoluzioni future esplicitamente fuori scope dalla Funzione 042.
 - La validazione manuale finale della UI è completata.
 - La **FUNZIONE 043 è COMPLETATA**: l'alert reale è collegato all'exact ASIN e
@@ -509,7 +510,7 @@ Non è ancora implementato l'invio reale delle notifiche intermedie.
 
 ### 7.5 Decisioni prodotto numerate
 
-- **Decisione/DD-001 — Risparmio Potenziale:** nella pipeline reale V1 il Prezzo Obiettivo AFFARIO è il 25° percentile Buy Box degli ultimi 90 giorni ponderato per durata; la precedente euristica minimo + margine 10/5/3% è superata. Il Risparmio Potenziale è `current − target` solo se positivo e gli importi consumer sono arrotondati ai 5 €.
+- **Decisione/DD-001 — Risparmio Potenziale:** nella pipeline reale V1 il Prezzo Obiettivo AFFARIO è il 25° percentile Buy Box degli ultimi 90 giorni ponderato per durata, con almeno 45 giorni di Buy Box valida. La precedente euristica minimo + margine 10/5/3% è superata. Il Risparmio Potenziale è `current − target` solo se positivo e gli importi consumer sono arrotondati ai 5 €.
 - **Product Bible DD-002 — fasce Affario Score:** 80–100 ottimo momento; 65–79 buon prezzo; 50–64 prezzo nella media; 0–49 conviene aspettare.
 - Il verdetto deriva dallo Score e non viene scritto manualmente.
 

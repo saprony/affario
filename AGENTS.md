@@ -210,17 +210,19 @@ Regola attuale:
 Il Prezzo Obiettivo AFFARIO è il 25° percentile della Buy Box degli ultimi 90
 giorni, ponderato per la durata dei prezzi osservati.
 
-Il calcolo ricostruisce lo stato Buy Box al cutoff dei 90 giorni. I periodi in
-cui la Buy Box non è disponibile restano nella timeline, ma non entrano nella
-distribuzione dei prezzi.
+Negli ultimi 90 giorni la durata effettiva di Buy Box valida si somma anche
+su intervalli discontinui, senza arrotondamenti preventivi. Le soglie sono
+inclusive:
 
-La qualità minima richiede:
+- 7 giorni per Affario Score e consiglio;
+- 45 giorni per Risparmio Potenziale e Prezzo Obiettivo;
+- 63 giorni per l'ammissione alle vetrine, fermi gli altri criteri DD-005.
 
-- stato Buy Box disponibile al cutoff;
-- serie non troncata;
-- almeno 4 osservazioni valide;
-- almeno 7 giorni di copertura temporale;
-- almeno 7 giorni complessivi con Buy Box valida.
+Il calcolo usa lo stato Buy Box precedente al cutoff quando disponibile.
+Gli intervalli sconosciuti o senza prezzo sono esclusi dalla durata valida
+e dalla distribuzione dei prezzi. Per il target servono un prezzo corrente
+valido e una serie non troncata. Non sono richiesti un prezzo al cutoff
+o un numero minimo di osservazioni.
 
 Il Prezzo Obiettivo viene arrotondato al multiplo di 5 € più vicino soltanto
 dopo il calcolo statistico.

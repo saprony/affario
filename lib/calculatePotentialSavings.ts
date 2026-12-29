@@ -1,7 +1,7 @@
-import { AFFARIO_MINIMUM_VALID_PRICE_DURATION_DAYS } from "./affarioAdvice";
 import type { AffarioSavingsPotential } from "../types/productAnalysis";
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1_000;
+const MINIMUM_SAVINGS_VALID_PRICE_DAYS = 45;
 const AFFARIO_TARGET_PERCENTILE = 0.25;
 
 export const AFFARIO_SAVINGS_POTENTIAL_MESSAGE =
@@ -217,7 +217,7 @@ export function calculatePotentialSavings(
     validPriceDurationMilliseconds / MILLISECONDS_PER_DAY;
 
   if (
-    validPriceDurationDays < AFFARIO_MINIMUM_VALID_PRICE_DURATION_DAYS ||
+    validPriceDurationDays < MINIMUM_SAVINGS_VALID_PRICE_DAYS ||
     !isPositiveFiniteNumber(input.currentPrice)
   ) {
     return insufficientAnalysis(

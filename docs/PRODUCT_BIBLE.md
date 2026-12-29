@@ -56,16 +56,30 @@ Le ottimizzazioni UX saranno implementate dopo la V1.
 Il Prezzo Obiettivo AFFARIO è il 25° percentile della Buy Box degli ultimi 90
 giorni, ponderato per la durata dei prezzi osservati.
 
-Il calcolo ricostruisce lo stato Buy Box al cutoff dei 90 giorni. I periodi in
-cui la Buy Box non è disponibile non entrano nella distribuzione dei prezzi.
+Negli ultimi 90 giorni si sommano gli intervalli con Buy Box valida, anche
+discontinui, senza arrotondare la durata. Le soglie V1 sono inclusive.
 
-La qualità minima richiede:
+- **7 giorni** per Affario Score e consiglio.
+- **45 giorni** per Prezzo Obiettivo e Risparmio Potenziale.
+- **63 giorni** per l'ammissione alle vetrine, fermi gli altri criteri DD-005.
 
-- stato Buy Box disponibile al cutoff;
-- serie non troncata;
-- almeno 4 osservazioni valide;
-- almeno 7 giorni di copertura temporale;
-- almeno 7 giorni complessivi con Buy Box valida.
+Lo stato noto al cutoff, anche se rilevato prima, vale fino al successivo
+evento o allo snapshot. Gli intervalli sconosciuti o senza prezzo sono esclusi
+sia dalla durata valida sia dal percentile. Non sono richiesti un prezzo al
+cutoff o un numero minimo di osservazioni.
+
+Il calcolo del target richiede anche prezzo corrente valido e serie non
+troncata. Sotto i 45 giorni si mantengono Score, consiglio, minimo e media
+quando validi, senza mostrare target, risparmio o messaggi aggiuntivi.
+
+La soglia di 45 giorni bilancia copertura e frequenza di raggiungimento
+osservata nella fase 1C.2F-BIS. Su 63 ASIN e 454 rilevazioni retrospettive,
+48/63 prodotti erano coperti alla data di acquisizione. Tra i casi con
+risparmio positivo e 30 giorni successivi osservabili, 54/103 target sono
+stati raggiunti entro 30 giorni (52,4%), di cui 51/103 per almeno 24 ore
+consecutive. La media dei tassi con pari peso per ASIN è stata del 61,8%.
+Sono evidenze esplorative, senza garanzia predittiva. La soglia verrà
+rivalutata su un campione più ampio di ricerche ordinarie.
 
 Il Prezzo Obiettivo viene arrotondato ai 5 € soltanto dopo il calcolo
 statistico.
