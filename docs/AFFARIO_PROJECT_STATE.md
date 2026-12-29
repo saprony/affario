@@ -21,6 +21,39 @@ Prima di iniziare qualsiasi nuova funzione:
 - lavorare su una sola funzione delimitata;
 - non reinterpretare come mancanti funzioni già implementate.
 
+## Checkpoint conclusivo Fase 1 — 29 dicembre 2026
+
+**Fase 1 conclusa.** Secondo le evidenze fornite da ChatGPT, gli otto
+commit sono stati pubblicati su GitHub e `master` e Vercel Production
+(READY) coincidono sul commit `ad71d2ed7f3f773235dde6a5fb825393a8d52be7`.
+Le evidenze riportano **FULL con ALERT OFF**, Supabase operativo, zero
+alert registrati e Cron alert inattivo. Il valore del flag Monitoring
+non è stato accertato direttamente per questo checkpoint.
+
+### Smoke test Production del 29 dicembre 2026
+
+ChatGPT ha collaudato il sito pubblico `www.affario.it` con Apple iPhone
+17 Pro, ASIN `B0FQGPJCJK`. Sono state rilevate 9 varianti e preselezionati
+automaticamente 256 GB e Blu profondo. Il prezzo corrente era indisponibile.
+Minimo e media a 90 giorni erano rispettivamente 1.129,00 € e 1.210,42 €.
+Score e Risparmio Potenziale erano correttamente assenti. La dicitura
+immagine indicativa era presente. La CTA Amazon riportava l'ASIN esatto
+e il tracking `affario-21`. Nessun form o CTA alert era visibile.
+
+Una ricerca e una analisi, senza retry né clic affiliati. Consumo
+effettivo Keepa non misurato.
+
+La **047B-007** è implementata, pubblicata e verificata in Production
+per il percorso ASIN esatto collaudato.
+
+### Perimetro della verifica
+
+Lo smoke test Production non ha verificato Score con prezzo disponibile,
+Risparmio Potenziale con storico sufficiente, redirect Amazon segnalato,
+destinazione commerciale effettiva Amazon, cambio manuale di variante
+o corrispondenza visiva del colore. Le evidenze locali e i collaudi offline
+su questi percorsi restano nei checkpoint precedenti.
+
 ## Checkpoint locale 1C.3 — 29 dicembre 2026
 
 Baseline su `master` a `46c277d11ebc12ab0491c6f0098db4987b9d8825`.
@@ -2078,8 +2111,8 @@ Le decisioni seguenti restano nella storia ma sono superate:
   separata prima della futura implementazione della ricerca indicizzata.
 - **047B-004 LOW** resta **OPEN — POST-LIVE**: warning di preload/HMR in
   development.
-- **047B-007 LOW/NOTE** è implementata e collaudata localmente. Restano
-  pubblicazione e verifica Production.
+- **047B-007 LOW/NOTE** è implementata, pubblicata e verificata in Production
+  per il percorso ASIN esatto dello smoke test del 29 dicembre 2026.
 - La pulizia automatica delle righe scadute di
   `product_search_query_cache` resta **OPEN — POST-LIVE**; la validità runtime
   continua a dipendere da `expires_at`.
@@ -2092,16 +2125,17 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 17. Prossimo passo
 
-1. Validazione cumulativa finale.
-2. Commit documentale e push previa autorizzazione separata.
-3. Verifica Production.
-4. Progettazione del database delle vetrine. Valutare le necessità informative
-   future e il riuso dei dati disponibili.
-5. Motore di selezione delle offerte.
-6. Gestione del budget e degli aggiornamenti.
-7. Area amministrativa autenticata.
-8. Integrazione della homepage approvata.
-9. Collaudo e pubblicazione delle vetrine.
+**FASE 2 — Progettazione database Vetrine AFFARIO.** È la prossima
+attività dopo la chiusura della Fase 1 e non è ancora avviata.
+La progettazione dovrà considerare le [Vetrine V2.2 approvate](VETRINE_AFFARIO.md),
+la gestione editoriale semiautomatica, l'identità ASIN esatta, la sicurezza
+e la protezione dei dati, il budget Keepa e gli aggiornamenti. Valutare
+il riuso delle informazioni disponibili e le esigenze informative della
+[Visione Futura](AFFARIO_VISIONE_FUTURA.md).
+
+Dopo la progettazione seguono motore di selezione delle offerte, gestione
+del budget e degli aggiornamenti, area amministrativa autenticata,
+integrazione della homepage approvata, collaudo e pubblicazione.
 
 Validare le vetrine su più cicli e in diversi periodi dell’anno.
 
@@ -2119,13 +2153,9 @@ Prima di consumare token concordare la nuova prova, il tetto
 e le condizioni di interruzione. Nessuna autorizzazione implicita a
 pubblicare prodotti o attivare processi automatici.
 
-**Verifica pubblica e pilot.** Rimangono aperte le attività seguenti.
-
-1. Eseguire, previa autorizzazione, la verifica funzionale pubblica
-   del deployment FULL con ALERT OFF, secondo il perimetro del §13.
-2. Dopo la verifica, leggere le metriche del pilot: visite, ricerche,
-   analisi, click verso Amazon ed eventuali acquisti attribuiti al tracking
-   ID `affario-21` (§12.21).
+**Verifica pubblica e pilot.** Lo smoke test è documentato nel checkpoint
+conclusivo. Restano aperte le verifiche Production fuori dal suo perimetro
+e la lettura delle metriche del pilot (§12.21), previa autorizzazione.
 
 Vincoli operativi:
 
