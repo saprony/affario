@@ -11,6 +11,7 @@ import type {
   AffarioAdviceTone,
 } from "../types/affarioAdvice";
 import { buildAmazonAffiliateProductUrl } from "./amazonAffiliateLink";
+import type { VariantSelection } from "./productVariantSelection";
 import type {
   AffarioProductSearchAvailabilityStatus,
   AffarioProductSearchVariant,
@@ -374,8 +375,13 @@ export function requestProductAnalysisOnce(
 export function getProductCardPresentation(
   family: AffarioPublicProductSearchFamily,
   selected: AffarioProductSearchVariant | null,
-  state: ProductAnalysisState
+  state: ProductAnalysisState,
+  selection: VariantSelection = {}
 ) {
+  if (!selected && Object.keys(selection).length > 0) {
+    return { analysis: null, imageUrl: null, availability: null, price: null };
+  }
+
   const analysis =
     selected && state.status !== "idle" &&
     state.familyId === family.familyId && state.asin === selected.asin &&

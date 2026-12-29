@@ -11,6 +11,13 @@ import {
   type ProductAnalysisRequester,
 } from "./productAnalysis";
 import { createProductRequests } from "./productRequests";
+import {
+  createInitialVariantSelection,
+  findVariantForSelection,
+  getInitialVariantAsin,
+  getVariantDimensions,
+  type VariantSelection,
+} from "./productVariantSelection";
 import type {
   AffarioProductSearchWithFallbackResult,
   AffarioPublicProductSearchFamily,
@@ -93,6 +100,65 @@ const phoneFamily: AffarioPublicProductSearchFamily = {
   lowestCurrentBuyBoxAsin: "B0FQGPJCJK",
   lowestCurrentBuyBoxPriceCents: 90_000,
 };
+
+test("da Nero 256 GB a 512 GB senza colore non ripristina i dati della famiglia", async () => {
+  const variants = [
+    { asin: phoneFamily.representativeAsin, attributes: { Size: "256 GB", Color: "Nero" }, imageUrl: null },
+    { asin: "B0ORANGE01", attributes: { Size: "512 GB", Color: "Arancione" }, imageUrl: "/orange.jpg" },
+    { asin: "B0BLUE0001", attributes: { Size: "512 GB", Color: "Blu" }, imageUrl: "/blue.jpg" },
+  ];
+  const [black, orange, blue] = variants;
+  const family = { ...phoneFamily, variants };
+  const states: ProductAnalysisState[] = [{ status: "idle" }];
+  const requests = createProductRequests((state) => states.push(state));
+  const calls: string[] = [];
+  function card(selection: VariantSelection, explicitAsin: string | null = null) {
+    const selected = findVariantForSelection(variants, selection, explicitAsin);
+    return getProductCardPresentation(family, selected, states.at(-1)!, selection);
+  }
+  function analyze(asin: string) {
+    return requests.analyze(family.familyId, asin, async (url) => {
+      calls.push(url);
+      const data = { ...createFullApiData(), asin };
+      if (asin === blue.asin) {
+        data.imageUrl = blue.imageUrl;
+        data.buyBox = { ...data.buyBox, status: "UNAVAILABLE", currentPrice: null };
+      }
+      return { ok: true, json: async () => ({ data }) };
+    });
+  }
+
+  assert.deepEqual(card({}), {
+    analysis: null, imageUrl: family.imageUrl, availability: "AVAILABLE", price: "Da 900,00 €",
+  });
+  const initial = createInitialVariantSelection(black.asin, variants, getVariantDimensions(variants));
+  const asin = getInitialVariantAsin(black.asin, variants);
+  assert.equal(card(initial, asin).price, "900,00 €");
+  assert.deepEqual(calls, []);
+  await analyze(black.asin);
+  assert.equal(card(initial, asin).analysis?.status, "success");
+
+  const partial = { Size: "512 GB" };
+  assert.equal(findVariantForSelection(variants, partial), null);
+  const empty = { analysis: null, imageUrl: null, availability: null, price: null };
+  assert.deepEqual(card(partial), empty);
+  requests.changeVariant(family.familyId);
+  assert.deepEqual(card(partial), empty);
+  assert.deepEqual(card(orange.attributes), {
+    analysis: null, imageUrl: orange.imageUrl, availability: "UNKNOWN", price: null,
+  });
+  assert.equal(card(blue.attributes).imageUrl, blue.imageUrl);
+  assert.deepEqual(calls, [`/api/products/${black.asin}`]);
+  await analyze(blue.asin);
+  const unavailable = card(blue.attributes);
+  assert.equal(unavailable.availability, "UNAVAILABLE");
+  assert.equal(unavailable.price, null);
+  assert.equal(unavailable.imageUrl, blue.imageUrl);
+  assert.deepEqual(card({ Size: "256 GB" }), {
+    analysis: null, imageUrl: null, availability: "AVAILABLE", price: "900,00 €",
+  });
+  assert.deepEqual(calls, [`/api/products/${black.asin}`, `/api/products/${blue.asin}`]);
+});
 
 test("FULL sostituisce il pre-check e scarta prezzo, storico e CTA di altre varianti", async () => {
   const [first, second] = phoneFamily.variants;

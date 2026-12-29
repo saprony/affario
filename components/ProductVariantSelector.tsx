@@ -39,6 +39,19 @@ const AVAILABILITY_LABELS: Record<
   UNAVAILABLE: "Prezzo corrente non disponibile",
 };
 
+function getSelectionPrompt(label?: string) {
+  switch (label) {
+    case "Colore":
+      return "Seleziona il colore";
+    case "Capacità":
+      return "Seleziona la capacità";
+    case "Taglia":
+      return "Seleziona la taglia";
+    default:
+      return "Completa la selezione";
+  }
+}
+
 export default function ProductVariantSelector({
   family,
   query,
@@ -75,14 +88,14 @@ export default function ProductVariantSelector({
   );
   const isAnalysisLoading = analysisState.status === "loading";
   const { analysis, imageUrl, availability, price } =
-    getProductCardPresentation(family, selectedVariant, analysisState);
-  const hasPendingSelector = selectorSteps.some(
+    getProductCardPresentation(family, selectedVariant, analysisState, selection);
+  const pendingSelector = selectorSteps.find(
     ({ dimension }) => !selection[dimension]
   );
   const hasUnresolvedVariantsWithoutSelector =
     dimensions.length > 0 &&
     candidateVariants.length > 1 &&
-    !hasPendingSelector;
+    !pendingSelector;
   const showVariantChoices =
     (dimensions.length === 0 && candidateVariants.length > 1) ||
     (initialAsin !== null && hasUnresolvedVariantsWithoutSelector);
@@ -149,7 +162,12 @@ export default function ProductVariantSelector({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <p className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
-              {AVAILABILITY_LABELS[availability]}
+              {availability === null
+                ? getSelectionPrompt(
+                    pendingSelector &&
+                      getVariantDimensionLabel(pendingSelector.dimension, family.variants)
+                  )
+                : AVAILABILITY_LABELS[availability]}
             </p>
             {price && (
               <p className="font-extrabold text-gray-900">
