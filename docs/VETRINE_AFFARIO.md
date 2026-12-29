@@ -82,6 +82,18 @@ immagine, prezzo totale e disponibilità. Il pulsante «Verifica offerta»
 ricontrolla i dati ed è distinto dal link manuale. Nessun clic automatico.
 Le anomalie economiche rilevanti conservano la conferma supplementare.
 
+Un redirect segnalato rende incerta la destinazione e blocca il link,
+la pubblicazione e la promozione da riserva in base al vincolo di identità.
+Un flag sconosciuto non certifica la destinazione. Applicare il controllo
+editoriale prima di ammettere il prodotto. Il parent ASIN serve al
+raggruppamento e non può sostituire l'ASIN verificato.
+
+La dicitura «Immagine indicativa. Il colore può variare.» segnala una
+possibile differenza di colore quando c'è una foto e la famiglia ha
+colori distinti. Controllare comunque la coerenza di modello e variante.
+Un'immagine nota come appartenente a un altro modello è discordante e
+non supera il controllo editoriale.
+
 ### Criteri di accettazione per l’implementazione
 
 | Caso | Esito atteso |
@@ -245,9 +257,11 @@ I costi effettivi dello storico completo e dei refresh restano da verificare.
 
 ## Roadmap post-lancio
 
-Anteprime approvate. Implementare e collaudare prima l’identità della
-variante, poi il flusso editoriale e le vetrine. La validazione operativa seguirà
-su più cicli e in diversi periodi dell’anno.
+Anteprime approvate. La protezione dell’ASIN esatto nella ricerca libera
+è implementata e collaudata localmente. Dopo la verifica Production,
+seguire la sequenza nello [Stato progetto](AFFARIO_PROJECT_STATE.md) per
+database, selezione, budget, area amministrativa e integrazione homepage.
+La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
 
 ## Simulazione V2 precedente — riferimento storico
 

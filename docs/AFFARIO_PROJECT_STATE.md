@@ -1,6 +1,6 @@
 # AFFARIO — Stato canonico del progetto
 
-Ultimo aggiornamento: 27 dicembre 2026.
+Ultimo aggiornamento: 29 dicembre 2026.
 
 ## 1. Scopo e autorità
 
@@ -20,6 +20,69 @@ Prima di iniziare qualsiasi nuova funzione:
 - verificare branch, HEAD, working tree e divergenza da `origin/master`;
 - lavorare su una sola funzione delimitata;
 - non reinterpretare come mancanti funzioni già implementate.
+
+## Checkpoint locale 1C.3 — 29 dicembre 2026
+
+Baseline su `master` a `46c277d11ebc12ab0491c6f0098db4987b9d8825`.
+All'avvio, working tree pulito, staging vuoto e riferimento locale
+`origin/master` a `2390cee` (7 avanti, 0 indietro). Le modifiche sono
+in attesa di pubblicazione e verifica Production. Resta **FULL con ALERT
+OFF**, con Monitoring e Cron inattivi.
+
+| Commit | Funzionalità consolidata |
+| --- | --- |
+| `3e09fad` | Preselezione dell'ASIN esatto, con analisi su azione esplicita. Se manca l'ASIN richiesto, il flusso esatto non sceglie un sostituto. La ricerca ibrida deduplica per famiglia e ASIN senza lasciare che una famiglia locale parziale nasconda la variante esatta del provider. |
+| `ea3a6fb` | Immagini associate per ASIN prima del raggruppamento. Prezzo, disponibilità e analisi vincolati all'ASIN scelto. Ricerca e selezione correnti protette dalle risposte obsolete. |
+| `9e0db3d` | Una selezione avviata ma incompleta nasconde immagine, prezzo, disponibilità e analisi della famiglia. |
+| `62ad646` | Con `isRedirectASIN=true` sospesa la CTA in FULL e REVIEW, con avviso e dati economici consultabili. `false` mantiene il flusso ordinario. Flag assente o nullo significa sconosciuto. Il parent ASIN serve al raggruppamento. |
+| `61a364e` | Messaggi distinti per prezzo corrente assente, storico insufficiente, entrambi insufficienti e statistiche mancanti o incoerenti. Minimo e media validi conservati. |
+| `8a7b8c6` | Soglie cumulative inclusive in 90 giorni, senza arrotondare la durata. 7 giorni per Score e consiglio, 45 per Risparmio Potenziale e obiettivo, 63 per le vetrine. |
+| `46c277d` | Nota «Immagine indicativa. Il colore può variare.» con immagine presente e colori distinti nei metadati della famiglia. Il colore selezionato resta visibile. |
+
+### Decisione A8 — Riconoscimento ASIN
+
+1. Se l'ASIN esatto è presente fra le varianti locali o esterne,
+   preselezionare esclusivamente la variante richiesta.
+2. Se una query con prefisso `B0` seguito da otto caratteri alfanumerici
+   non corrisponde a una variante, non sostituirla automaticamente. Mostrare
+   «Non abbiamo trovato la variante corrispondente a questo ASIN. Verifica
+   il codice e riprova.»
+3. Per altre stringhe di dieci caratteri senza corrispondenza ASIN,
+   preservare integralmente la ricerca testuale ordinaria.
+4. Usare la stessa normalizzazione nel frontend e nel backend. Accettare
+   maiuscole, minuscole e spazi esterni e trattare in modo coerente la
+   punteggiatura finale.
+5. Evitare la concatenazione arbitraria di frammenti per ricostruire un ASIN.
+6. Trattare un ASIN accompagnato da altre parole come ricerca testuale ordinaria.
+7. Distinguere l'assenza di risultati dagli errori tecnici del provider.
+8. Usare il prefisso `B0` come convenzione prudenziale, senza farne un
+   criterio universale di validità degli ASIN.
+9. Preservare il comportamento preesistente di `preserveUnavailable`
+   nelle ricerche testuali.
+
+La 047B-007 è implementata e collaudata localmente, in attesa di
+pubblicazione e verifica Production. L'analisi resta su richiesta e il
+cambio della variante richiede una scelta esplicita.
+
+### Validazioni registrate
+
+- **Test automatici.** 379 test superati nella 1C.2E e 387 nella 1C.2F-TER,
+  con typecheck, lint e build offline superati. Nella 1C.2G sono passati
+  52 test mirati, typecheck, lint e build offline.
+- **Simulazioni retrospettive.** La 1C.2F-BIS ha esaminato 63 ASIN e
+  454 rilevazioni. Con soglia a 45 giorni la copertura era 48/63,
+  i raggiungimenti a 30 giorni 54/103 e le opportunità di almeno 24 ore
+  51/103. La media a pari peso per ASIN era 61,8% (evidenze esplorative).
+- **Dati reali archiviati.** La 1C.2B ha acquisito tre iPhone 17 Pro.
+  Gli archivi hanno confermato il flag di redirect di `B0FQG7CLN2`
+  e la Buy Box corrente assente con storico sufficiente su due varianti.
+  La 1C.2F-TER ha verificato Score 35 e assenza del risparmio per
+  `B0FQGPJCJK` nello snapshot di dicembre e un risparmio di 25 € in
+  una ricostruzione delle osservazioni disponibili al 1° giugno.
+- **Chrome Headless locale.** Nella 1C.2E, 120 verifiche mirate.
+  Nella 1C.2F-TER, 52/52 verifiche a 1440 e 390 px sui due casi iPhone.
+  Nella 1C.2G, 60 verifiche a 1440 e 390 px con immagine presente e con
+  placeholder simulato. I collaudi offline hanno usato risposte locali.
 
 ## 2. Checkpoint di continuità — 27 dicembre 2026
 
@@ -2015,9 +2078,8 @@ Le decisioni seguenti restano nella storia ma sono superate:
   separata prima della futura implementazione della ricerca indicizzata.
 - **047B-004 LOW** resta **OPEN — POST-LIVE**: warning di preload/HMR in
   development.
-- **047B-007 LOW/NOTE** resta **OPEN — POST-LIVE**. La ricerca diretta per
-  ASIN non preseleziona ancora la variante esatta. Dare priorità a questa
-  correzione e verificare che una variante diversa richieda una scelta esplicita.
+- **047B-007 LOW/NOTE** è implementata e collaudata localmente. Restano
+  pubblicazione e verifica Production.
 - La pulizia automatica delle righe scadute di
   `product_search_query_cache` resta **OPEN — POST-LIVE**; la validità runtime
   continua a dipendere da `expires_at`.
@@ -2030,10 +2092,29 @@ Le decisioni seguenti restano nella storia ma sono superate:
 
 ## 17. Prossimo passo
 
-**Vetrine V2.2.** Concluse le anteprime, iniziare dall’identità della
-variante e dai test di 047B-007. Implementare quindi selezione editoriale,
-controlli di pubblicazione e vetrine pubbliche. Validare il comportamento
-su più cicli e in diversi periodi dell’anno.
+1. Validazione cumulativa finale.
+2. Commit documentale e push previa autorizzazione separata.
+3. Verifica Production.
+4. Progettazione del database delle vetrine. Valutare le necessità informative
+   future e il riuso dei dati disponibili.
+5. Motore di selezione delle offerte.
+6. Gestione del budget e degli aggiornamenti.
+7. Area amministrativa autenticata.
+8. Integrazione della homepage approvata.
+9. Collaudo e pubblicazione delle vetrine.
+
+Validare le vetrine su più cicli e in diversi periodi dell’anno.
+
+### Visione futura
+
+Le direzioni future comprendono misurazione anonima dell'affidabilità e
+verifica retrospettiva dei consigli, probabilità di raggiungere il prezzo
+obiettivo entro 7, 15 e 30 giorni, stima dei tempi di attesa e della durata
+delle opportunità, evoluzione predittiva e prospettiva B2B. Implementazione
+e nuova raccolta di dati richiedono un'autorizzazione separata.
+
+Riferimento alla [Visione Futura](AFFARIO_VISIONE_FUTURA.md).
+
 Prima di consumare token concordare la nuova prova, il tetto
 e le condizioni di interruzione. Nessuna autorizzazione implicita a
 pubblicare prodotti o attivare processi automatici.

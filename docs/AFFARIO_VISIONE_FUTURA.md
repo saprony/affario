@@ -1,0 +1,36 @@
+# AFFARIO · Quando conviene acquistare?
+
+29 dicembre 2026 · Nota di indirizzo per la progettazione futura
+
+> «Gli affari non si trovano… si aspettano!»
+
+AFFARIO nasce per aiutare chi ha in mente un prodotto a capire se conviene comprarlo oggi. Se conviene aspettare, vogliamo indicare quanto si potrebbe risparmiare e, quando le evidenze lo consentiranno, stimare quanto tempo potrebbe servire. Le vetrine aiutano a scoprire opportunità e a tornare sul sito. La ricerca libera e il consiglio sulla variante esatta rimangono centrali.
+
+## Dal consiglio di oggi alla previsione
+
+1. **Conviene oggi?** Conservare il confronto con lo storico della Buy Box dello stesso ASIN, l’Affario Score, il consiglio, il prezzo obiettivo e il Risparmio Potenziale quando calcolabili.
+2. **Quanto è probabile che convenga aspettare?** Stimare la probabilità di trovare quel prodotto al prezzo obiettivo o meno entro 7, 15 e 30 giorni. Distinguere il punteggio di convenienza attuale dalla probabilità futura. Se i dati sono insufficienti, omettere la stima.
+3. **Quanto potrei aspettare?** Studiare i tempi di attesa e la durata delle offerte. Preferire intervalli realistici alle date puntuali. Un eventuale avviso «Avvisami quando conviene acquistare» richiederà l’attivazione separata degli alert.
+4. **Quali occasioni potrebbero arrivare?** Esaminare frequenza, durata e intervalli delle promozioni, stagionalità, minimi ricorrenti, ciclo di vita, marchio e categoria. Valutare se questi segnali permettono di anticipare i ribassi di uno o più giorni.
+
+## Prima misura interna di affidabilità
+
+Alla progettazione del database delle vetrine, valutare come conservare una traccia anonima dei consigli senza identificare il visitatore. Prevedere la possibilità di distinguere le ricerche ordinarie dai prodotti preselezionati per le vetrine.
+
+- Al momento del consiglio, conservare ASIN esatto, istante, prezzo comprensivo di spedizione, disponibilità, qualità dello storico, Score, verdetto, prezzo obiettivo, risparmio stimato e versione delle regole. In futuro aggiungere le probabilità indicate per ciascun orizzonte.
+- Tenere separati i prezzi successivamente osservati. Confrontarli con l’obiettivo originale, senza ricalcolarlo a posteriori. Misurare il primo raggiungimento, la durata dell’opportunità, il miglior prezzo successivo e lo scarto in euro e in percentuale.
+- Valutare entrambi i consigli. Quando AFFARIO suggerisce di aspettare, verificare quanto si sarebbe potuto risparmiare e per quanto tempo. Quando suggerisce di comprare, misurare se un’attesa avrebbe offerto un vantaggio significativo. Distinguere il risparmio osservabile da quello effettivamente ottenuto da chi acquista.
+- Separare obiettivo mancato, prezzo indisponibile e osservazione incompleta. Controllare il peso delle rilevazioni ripetute sullo stesso ASIN. Riportare numerosità e risultati per categoria, periodo e qualità dello storico.
+- Prima di pubblicare un indice di affidabilità, verificare su periodi successivi e campioni rappresentativi se le probabilità stimate corrispondono alle frequenze osservate. Documentare metodo, limiti e margine di errore.
+
+La prova esplorativa 1C.2F ha rilevato 60 obiettivi raggiunti su 121 casi con osservazione successiva completa a 30 giorni. Il campione comprende offerte preselezionate e finestre sovrapposte. Il 49,6% descrive quel campione e non permette di prevedere l’esito di una singola ricerca.
+
+## Prospettiva B2B
+
+Valutare in futuro un servizio per commercianti e rivenditori che anticipi possibili promozioni e movimenti di prezzo. Misurare l’anticipo utile, i falsi allarmi e l’errore economico prima di proporre il servizio.
+
+## Punto di ripresa
+
+Durante la progettazione del database, riesaminare questa nota insieme alla Product Bible e al piano Vetrine V2.2. Valutare quali dati già disponibili si possano riutilizzare, per quanto tempo conservarli e quanto costerebbero eventuali osservazioni aggiuntive.
+
+La visione è condivisa. Soglie, schema, raccolta dati, modelli previsionali e pubblicazione delle stime richiedono decisioni successive. Restano invariati FULL con ALERT OFF, budget Keepa e regole economiche vigenti.

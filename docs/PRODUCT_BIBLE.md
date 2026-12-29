@@ -240,6 +240,45 @@ L’amministratore può aprire «Vedi su Amazon» per il controllo manuale
 prima della pubblicazione. La destinazione è identica a quella pubblica,
 con tag `affario-21`. Il controllo manuale affianca le verifiche automatiche.
 
+### Decisione A8 — Riconoscimento ASIN
+
+1. Se l'ASIN esatto è presente fra le varianti locali o esterne,
+   preselezionare esclusivamente la variante richiesta.
+2. Se una query con prefisso `B0` seguito da otto caratteri alfanumerici
+   non corrisponde a una variante, non sostituirla automaticamente. Mostrare
+   «Non abbiamo trovato la variante corrispondente a questo ASIN. Verifica
+   il codice e riprova.»
+3. Per altre stringhe di dieci caratteri senza corrispondenza ASIN,
+   preservare integralmente la ricerca testuale ordinaria.
+4. Usare la stessa normalizzazione nel frontend e nel backend. Accettare
+   maiuscole, minuscole e spazi esterni e trattare in modo coerente la
+   punteggiatura finale.
+5. Evitare la concatenazione arbitraria di frammenti per ricostruire un ASIN.
+6. Trattare un ASIN accompagnato da altre parole come ricerca testuale ordinaria.
+7. Distinguere l'assenza di risultati dagli errori tecnici del provider.
+8. Usare il prefisso `B0` come convenzione prudenziale, senza farne un
+   criterio universale di validità degli ASIN.
+9. Preservare il comportamento preesistente di `preserveUnavailable`
+   nelle ricerche testuali.
+
+### Ricerca libera — comportamento consolidato localmente
+
+La ricerca esatta preseleziona l'ASIN richiesto. L'analisi parte su scelta
+esplicita dell'utente. Durante una selezione incompleta i dati della famiglia
+restano nascosti. Immagine, prezzo, disponibilità e analisi della variante
+seguono l'ASIN selezionato. Le risposte obsolete vengono scartate.
+
+In FULL e REVIEW, un redirect segnalato sospende la CTA Amazon e mostra
+un avviso lasciando consultabile l'analisi. Un flag sconosciuto mantiene
+il comportamento ordinario senza certificare la destinazione. Il parent ASIN
+raggruppa le varianti. La CTA consentita usa l'ASIN esatto e il tag `affario-21`.
+
+Prezzo assente, storico insufficiente e statistiche mancanti o incoerenti
+ricevono messaggi distinti. Minimo e media sono mostrati quando validi e
+previsti dalla modalità pubblica. La nota «Immagine indicativa. Il colore
+può variare.» accompagna le immagini nelle famiglie con colori distinti.
+Il placeholder rimane senza nota e l'indicazione del colore scelto resta visibile.
+
 ### V2.1 — Gestione editoriale semiautomatica
 
 L'amministratore selezionerà e ordinerà manualmente le offerte in un'area
@@ -318,8 +357,9 @@ V1
 - Scheda di analisi (`ProductPriceAnalysis`)
 - Motore Affario
 - Vetrine V2.2 (post-lancio, DD-005). Anteprime approvate. Implementare
-  il vincolo sull’ASIN e le vetrine. La validazione operativa seguirà
-  su più cicli e in diversi periodi dell’anno.
+  i controlli editoriali sull’ASIN e le vetrine dopo la verifica Production
+  del flusso di ricerca già collaudato localmente. La validazione operativa
+  seguirà su più cicli e in diversi periodi dell’anno.
 - Alert (backend implementato, attivazione pubblica rinviata)
 - Amazon
 
@@ -329,3 +369,16 @@ V2
 - Esperienze di acquisto
 - Analytics
 - Ottimizzazioni UX
+
+## Visione futura
+
+Le direzioni future comprendono misurazione anonima dell'affidabilità e
+verifica retrospettiva dei consigli, probabilità di raggiungere il prezzo
+obiettivo entro 7, 15 e 30 giorni, stima dei tempi di attesa e della durata
+delle opportunità, evoluzione predittiva e prospettiva B2B. Implementazione
+e nuova raccolta di dati richiedono un'autorizzazione separata.
+
+In fase di progettazione del database delle vetrine, valutare le esigenze
+informative e il riuso dei dati disponibili. La sequenza operativa è nello
+[Stato progetto](AFFARIO_PROJECT_STATE.md). Le prospettive sono descritte
+nella [Visione Futura](AFFARIO_VISIONE_FUTURA.md).

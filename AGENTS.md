@@ -284,6 +284,9 @@ Prima di modificare decisioni importanti del prodotto, consultare quando necessa
 docs/PRODUCT_BIBLE.md
 docs/PROJECT_RULES.md
 
+La [Visione Futura](docs/AFFARIO_VISIONE_FUTURA.md) orienta la progettazione.
+Implementazione e nuova raccolta di dati richiedono autorizzazione separata.
+
 Le decisioni documentate hanno precedenza sulle supposizioni.
 
 
