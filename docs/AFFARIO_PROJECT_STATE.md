@@ -898,8 +898,9 @@ rilevanti richiederanno una conferma editoriale supplementare. Sono da validare
 due soglie di segnalazione: ribasso sul precedente record superiore al 30%
 e spedizione superiore al 10% del totale comprensivo di spedizione.
 
-La ricerca delle occasioni sarà diversificata, con priorità dinamica alle categorie
-con meno candidati idonei. La ripartizione iniziale è sperimentale: 60% delle
+**Ipotesi storica precedente alla 2B.15.7.** La ricerca delle occasioni
+prevedeva una priorità dinamica alle categorie con meno candidati idonei.
+La ripartizione sperimentale precedente era: 60% delle
 ricerche su minimi e ribassi percentuali, 25% su prodotti popolari e più venduti,
 15% su marchi e sottocategorie mirati. Fattibilità e costi andranno verificati
 entro il tetto Keepa del 20%, rivalutando la stima V2.1 di 4.492 token medi al giorno.
@@ -2205,19 +2206,49 @@ Top 5 e le riserve scadute non sono promuovibili. Di notte la visibilità
 rispetta la scadenza tramite valutazione temporale, senza chiamate Keepa
 o sostituzioni prima delle 06:00 Europe/Rome.
 
+## Consolidamento della progettazione concettuale — Fase 2B.16
+
+Le dieci decisioni della Fase 2B.15 sono consolidate come requisiti
+concettuali. Restano valide le decisioni editoriali 2B.1–2B.13, le
+integrazioni 2B.14-BIS e le decisioni definitive della Product Bible.
+
+| Decisioni | Esito e riferimento |
+| --- | --- |
+| 2B.15.1–2B.15.2 | Conservazione analitica dei valutati poi scartati e aggiornamento ibrido per attivi, interessanti e archiviati. Retention, granularità e frequenze supplementari da definire o simulare. [Piano Vetrine](VETRINE_AFFARIO.md) |
+| 2B.15.3–2B.15.6 | Predisposizione dell'archivio anonimo, esiti retrospettivi su tutte le fasce Score, classi sperimentali dei ribassi e doppia ponderazione. Nuove raccolte soggette ad autorizzazione. [Visione Futura](AFFARIO_VISIONE_FUTURA.md) |
+| 2B.15.7–2B.15.8 | Ricerca orientata alla domanda con ripartizione sperimentale 60/25/15 e priorità di budget approvate. Sostenibilità delle 105 posizioni da verificare. [Piano Vetrine](VETRINE_AFFARIO.md) |
+| 2B.15.9–2B.15.10 | Registri, notifiche e sicurezza amministrativa da implementare. Un amministratore iniziale con Supabase Auth e secondo fattore. Profili aggiuntivi predisposti per il futuro. [Piano Vetrine](VETRINE_AFFARIO.md) |
+
+Le strutture discusse sono proposte preliminari. Nomi e numero delle
+tabelle, colonne, chiavi, indici e relazioni fisiche restano da
+progettare e approvare. Privilegiare il riuso delle strutture compatibili
+e tenere separati dati Keepa, futuri dati Amazon ed elaborazioni AFFARIO
+secondo le rispettive licenze.
+
+Restano da verificare retention e granularità per fonte, criteri di
+attribuzione e deduplicazione delle valutazioni equivalenti, privacy
+e rischio di reidentificazione, misurazione del consumo e capacità
+residua. Le finestre 60 e 90 giorni riguardano il controllo retrospettivo.
+Gli orizzonti predittivi iniziali restano 7, 15 e 30 giorni. Le fasce
+numeriche seguono DD-002 e conservano le relative diciture pubbliche.
+
+**FULL con ALERT OFF** resta vigente. Monitoring e Cron restano invariati.
+Le voci future su alert e monitoraggio selettivo dei prodotti non
+costituiscono autorizzazione all'attivazione o alla raccolta.
+
 ## 17. Prossimo passo
 
-**FASE 2B.15 — Progettazione concettuale delle entità, delle relazioni e
-dei flussi dati.** È il prossimo passo e non è ancora avviato. La
-predisposizione multifornitore e la futura evoluzione predittiva restano
-direzioni di progetto.
-La progettazione dovrà considerare le [Vetrine V2.2 approvate](VETRINE_AFFARIO.md),
-la gestione editoriale semiautomatica, l'identità ASIN esatta, la sicurezza
-e la protezione dei dati, il budget Keepa e gli aggiornamenti. Valutare
-il riuso delle informazioni disponibili e le esigenze informative della
-[Visione Futura](AFFARIO_VISIONE_FUTURA.md).
+| Fase | Attività prevista |
+| --- | --- |
+| **2C** | Progettazione tecnica dello schema database, compresa la predisposizione predittiva |
+| 2D | Simulazione dei consumi Keepa e dello spazio Supabase |
+| 2E | Revisione sicurezza e autorizzazioni |
+| 2F | Revisione critica complessiva |
+| 2G | Approvazione definitiva dello schema |
+| 2H | Implementazione progressiva |
 
-Dopo la progettazione seguono motore di selezione delle offerte, gestione
+La Fase 2C è il prossimo passo e non è ancora avviata.
+L'implementazione includerà motore di selezione delle offerte, gestione
 del budget e degli aggiornamenti, area amministrativa autenticata,
 integrazione della homepage approvata, collaudo e pubblicazione.
 

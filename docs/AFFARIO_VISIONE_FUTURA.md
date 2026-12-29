@@ -46,6 +46,65 @@ La disponibilità di dati Amazon non autorizza il loro uso storico o
 predittivo. Qualunque nuova raccolta e l'implementazione predittiva
 richiedono autorizzazione separata.
 
+## Misurazione e archivio statistico — Fase 2B.16
+
+### 2B.15.3 — Archivio statistico anonimo
+
+Predisporre un archivio delle valutazioni economiche AFFARIO, distinguendo
+ricerche spontanee degli utenti, ricerche automatiche delle vetrine,
+monitoraggio dei prodotti interessanti e futuri alert autorizzati.
+Conservare le informazioni economiche disponibili al momento del
+consiglio, la copertura storica, la versione dell'algoritmo e l'esito
+elaborato. Distinguere il consiglio calcolato da quello effettivamente
+mostrato e le osservazioni note all'epoca dai recuperi retrospettivi.
+
+Escludere nome, email, indirizzo IP, identificativi personali o di
+sessione e testo originale delle ricerche. Verificare in seguito privacy
+e rischio di reidentificazione. L'archivio è separato dai registri degli
+amministratori autenticati. Nessuna nuova raccolta è autorizzata.
+
+### 2B.15.4 — Misurazione retrospettiva
+
+Misurare tutte le fasce Score vigenti della DD-002 a **7, 15, 30, 60 e
+90 giorni**. I nomi brevi della decisione statistica sono «Ottimo prezzo»
+(80–100), «Buon prezzo» (65–79), «Nella media» (50–64) e «Conviene
+aspettare» (0–49). Le diciture pubbliche restano quelle di DD-002.
+Le finestre più lunghe ampliano la misurazione interna. Gli orizzonti di probabilità 7, 15 e 30 giorni
+descritti sopra restano la direzione predittiva iniziale.
+
+Quando applicabile, rilevare raggiungimento dell'obiettivo e tempo
+necessario, minimo successivo, evoluzione del prezzo, ulteriore risparmio
+possibile, durata delle opportunità e indisponibilità. Distinguere
+obiettivo raggiunto, non raggiunto e dati insufficienti. L'assenza di
+osservazioni non costituisce automaticamente un errore di previsione.
+I risultati non modificano automaticamente gli algoritmi.
+
+### 2B.15.5 — Classificazione sperimentale dei ribassi
+
+| Ribasso successivo a un consiglio di acquisto | Classe sperimentale |
+| --- | --- |
+| Inferiore al 3% | Consiglio confermato |
+| Dal 3% a meno del 5% | Miglioramento marginale |
+| Dal 5% a meno del 10% | Opportunità significativa |
+| Dal 10% | Opportunità molto significativa |
+
+Conservare percentuali e importi per ricalibrazioni future. Conteggiare
+qualsiasi ribasso osservato e, separatamente, quelli di almeno 1, 6 e
+24 ore consecutive. Assegnare una soglia di durata soltanto quando
+lo storico la dimostra.
+Le classi servono alla statistica interna e lasciano invariati soglie
+editoriali e algoritmi pubblici.
+
+### 2B.15.6 — Doppia misurazione
+
+Calcolare affidabilità ponderata per numero di consigli e affidabilità
+a pari peso per prodotto. Prevedere contatori aggregati per ASIN e
+aggregazioni per marchio e categoria. Evitare duplicazioni di valutazioni
+economiche equivalenti preservando la distinzione temporale necessaria
+per attribuire gli esiti. Controllare le distorsioni da popolarità,
+finestre sovrapposte, acquisizioni automatiche, campioni preselezionati
+e uso di informazioni future rispetto alla data del consiglio.
+
 ## Punto di ripresa
 
 Durante la progettazione del database, riesaminare questa nota insieme alla Product Bible e al piano Vetrine V2.2. Valutare quali dati già disponibili si possano riutilizzare, per quanto tempo conservarli e quanto costerebbero eventuali osservazioni aggiuntive.

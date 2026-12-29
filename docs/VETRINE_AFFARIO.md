@@ -170,7 +170,7 @@ Il campione post-natalizio non rappresenta l’intero anno. Un possibile aumento
 delle opportunità commerciali a gennaio è un’ipotesi da verificare. Gli obiettivi
 progettuali restano quelli approvati in attesa di osservazioni su più periodi.
 
-## Ricerca diversificata
+## Ricerca diversificata — ipotesi storica precedente alla 2B.15.7
 
 La ricerca delle occasioni sarà diversificata, con priorità dinamica alle categorie
 con meno candidati idonei. La ripartizione iniziale è sperimentale: 60% delle
@@ -449,12 +449,114 @@ automatica, protezioni redirect e identità della variante. Il controllo
 editoriale resta obbligatorio prima della pubblicazione. Escludere dalle
 vetrine i prodotti con identità incerta.
 
+## Strategia dati e gestione amministrativa — Fase 2B.16
+
+Le decisioni concettuali seguenti riguardano funzionalità da implementare.
+Non autorizzano nuove acquisizioni o l'attivazione di processi.
+
+### 2B.15.1 — Conservazione analitica
+
+Conservare le evidenze economiche dei prodotti valutati e poi scartati,
+ove disponibili e consentite. Includere ASIN esatto, categoria e
+sottocategoria, provenienza, prezzo corrente e spedizione, minimo
+precedente, classe del record, miglioramento percentuale, media Buy Box,
+copertura dello storico, Affario Score, Risparmio Potenziale, anomalie,
+esito e motivo dello scarto e versione delle regole. Conservare i riferimenti
+temporali necessari per ricostruire le osservazioni. Riutilizzare gli storici
+esistenti ed evitare copie sistematiche delle risposte JSON integrali.
+Durata e granularità restano da definire in base a costi e licenze.
+
+### 2B.15.2 — Aggiornamento ibrido
+
+| Classe | Strategia futura |
+| --- | --- |
+| Attivi | Pubblicati e riserve, alle frequenze operative delle vetrine |
+| Interessanti | Prodotti prossimi ai requisiti, ricontrollati selettivamente entro il budget residuo |
+| Archiviati | Aggiornamento alla successiva acquisizione spontanea, riusando ove possibile lo storico restituito dal fornitore |
+
+Simulare le frequenze supplementari. Evitare il monitoraggio indiscriminato
+del catalogo e distinguere i dati disponibili all'epoca da quelli recuperati
+retrospettivamente.
+
+### 2B.15.7 — Ricerca orientata alla domanda
+
+Ripartizione iniziale sperimentale: **60%** ricerca generale di opportunità
+Keepa, **25%** prodotti maggiormente analizzati dagli utenti, **15%** ricerca
+mirata per marchi e sottocategorie. Con traffico insufficiente, redistribuire
+la quota inutilizzata sulle altre fonti. La domanda aggregata influenza la
+frequenza di ricerca e lascia invariati Score, convenienza e requisiti
+di ammissione. Una sezione pubblica dei prodotti più cercati resta
+un'ipotesi, soggetta ad autorizzazione per l'implementazione.
+
+### 2B.15.8 — Budget dinamico Keepa
+
+Riferimenti di pianificazione: capacità di 20 token/minuto, capacità
+teorica di 28.800 token/giorno, tetto aggregato delle vetrine del 20%
+(massimo teorico di 5.760 token/giorno) e riserva operativa di riferimento
+di 120 token. Capacità teorica, saldo istantaneo, budget e riserva sono
+grandezze distinte. La sostenibilità delle 105 posizioni e delle nuove
+strategie resta da verificare.
+
+Ordine di priorità approvato:
+
+1. Ricerche e analisi richieste dagli utenti.
+2. Verifica delle offerte pubblicate.
+3. Futuri alert, quando autorizzati.
+4. Riserve necessarie alle sostituzioni.
+5. Altre riserve.
+6. Ricerca di nuove opportunità.
+7. Monitoraggio dei prodotti interessanti.
+8. Acquisizioni statistiche supplementari, previa autorizzazione.
+
+In caso di scarsità, preservare le richieste interattive e ridurre o
+sospendere progressivamente le attività meno prioritarie. Nascondere le
+offerte non riconfermabili entro i limiti di validità, rispettando la
+pausa notturna, e ripristinare progressivamente le attività quando le
+risorse tornano sufficienti.
+
+Il futuro pannello amministrativo mostrerà token disponibili, consumo
+effettivo giornaliero, budget utilizzato e residuo, consumi per attività e
+categoria, costo medio per opportunità idonea e stato operativo.
+
+### 2B.15.9 — Registri e notifiche
+
+Predisporre registro delle attività automatiche, registro delle operazioni
+editoriali, centro notifiche amministrative e sezione **Richiede attenzione**.
+Filtri per data, categoria, prodotto, tipologia e gravità. Livelli:
+**Informativo**, **Attenzione** e **Critico**.
+
+Segnalazioni previste: offerte da riconfermare, nuovi minimi assoluti,
+categorie prive di pubblicazioni, anomalie economiche, identità ASIN
+incerta, riserve insufficienti, errori persistenti dei fornitori e budget
+insufficiente. La conservazione temporanea dei registri tecnici è distinta
+da quella degli archivi editoriali e statistici. Le email automatiche
+amministrative sono fuori dal perimetro autorizzato.
+
+### 2B.15.10 — Sicurezza amministrativa
+
+La prima versione prevede un solo amministratore, Supabase Auth con
+secondo fattore tramite applicazione Authenticator, accesso da desktop
+e smartphone, controlli autorizzativi lato server, scadenza delle sessioni,
+registro delle operazioni e conferme supplementari per le azioni delicate.
+L'accesso amministrativo è privo di registrazione pubblica.
+
+| Profilo | Perimetro previsto |
+| --- | --- |
+| Amministratore | Gestione completa di editoria, configurazioni, esclusioni, consumi e autorizzazioni |
+| Redattore | Gestione editoriale, pubblicazioni, Top 5, riserve ed esclusioni di singoli prodotti. Configurazioni, autorizzazioni, esclusioni di famiglie e ferie restano riservate all'amministratore |
+| Osservatore | Consultazione autorizzata in sola lettura di statistiche e candidature, senza modifiche o verifiche operative |
+
+Redattore e Osservatore sono predisposizioni per versioni successive.
+La tracciabilità delle operazioni degli amministratori autenticati è
+separata dall'archivio statistico anonimo degli utenti.
+
 ## Roadmap post-lancio
 
 Anteprime approvate. Il percorso ASIN esatto collaudato è stato verificato
 in Production come riportato nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
-Il prossimo passo è la **Fase 2B.15 — Progettazione concettuale delle
-entità, delle relazioni e dei flussi dati**, ancora da avviare.
+Il prossimo passo è la **Fase 2C — Progettazione tecnica dello schema
+database**, ancora da avviare. La sequenza 2C–2H è nello
+[Stato progetto](AFFARIO_PROJECT_STATE.md).
 La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
 
 ## Simulazione V2 precedente — riferimento storico

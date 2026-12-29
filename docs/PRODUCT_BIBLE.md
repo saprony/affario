@@ -480,6 +480,33 @@ analisi, clic Amazon, vendite idonee e conversioni aggregate, secondo la
 disponibilità dei dati e nel rispetto della privacy. La direzione non
 autorizza nuova raccolta o modifica del tracking.
 
+## Strategie dati e amministrazione — Fase 2B.16
+
+Sono approvate la conservazione analitica dei prodotti valutati e scartati
+e la futura strategia di aggiornamento per attivi, interessanti e
+archiviati. Riutilizzare le strutture compatibili e mantenere distinguibili
+fonte, osservazione disponibile all'epoca, recupero retrospettivo e versione
+delle regole. Retention e granularità dipendono da costi e licenze. Le
+strutture concettuali sono preliminari. Tabelle, colonne, chiavi, indici
+e relazioni fisiche richiedono progettazione e approvazione.
+
+Per le vetrine, la ripartizione sperimentale vigente è 60% opportunità
+generali Keepa, 25% prodotti più analizzati dagli utenti e 15% ricerca
+mirata per marchi e sottocategorie. La domanda aggregata orienta la
+frequenza della ricerca. Score e criteri economici restano invariati.
+Priorità operative, budget dinamico, registri, notifiche e sicurezza
+amministrativa sono descritti nel [Piano Vetrine](VETRINE_AFFARIO.md).
+Restano il tetto Keepa del 20% e la verifica di sostenibilità delle 105
+posizioni. Le precedenti ipotesi e simulazioni restano storiche.
+
+L'archivio statistico anonimo, la misurazione retrospettiva e la doppia
+ponderazione sono predisposizioni per sviluppi futuri. Le classi di ribasso
+sono sperimentali e non modificano DD-001–005. Vedere
+[Visione Futura](AFFARIO_VISIONE_FUTURA.md). Conservazione e accessi devono
+rispettare la separazione fra fonti e le licenze già documentate.
+Nuove raccolte e implementazione predittiva richiedono autorizzazione
+separata. Resta **FULL con ALERT OFF**.
+
 # Roadmap
 
 V1
