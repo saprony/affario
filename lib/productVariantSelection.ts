@@ -93,6 +93,25 @@ function getNormalizedAttributeValues(
   );
 }
 
+export function shouldShowIndicativeImageNote(
+  imageUrl: string | null,
+  variants: readonly AffarioProductSearchVariant[]
+): boolean {
+  if (!imageUrl) return false;
+
+  const colors = new Set(
+    variants.map((variant) =>
+      normalizeText(
+        getAttributeValue(variant, "color") ??
+          getAttributeValue(variant, "colour") ??
+          ""
+      )
+    )
+  );
+  colors.delete("");
+  return colors.size > 1;
+}
+
 function isColorDuplicatedByStyle(
   variants: readonly AffarioProductSearchVariant[],
   colorDimension: string,

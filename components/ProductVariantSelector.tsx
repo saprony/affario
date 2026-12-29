@@ -13,6 +13,7 @@ import {
   getVariantDimensionLabel,
   getVariantDimensions,
   getVariantSelectorSteps,
+  shouldShowIndicativeImageNote,
   type VariantSelection,
 } from "@/lib/productVariantSelection";
 import { getProductCardPresentation } from "@/lib/productAnalysis";
@@ -136,22 +137,29 @@ export default function ProductVariantSelector({
   return (
     <article className="rounded-2xl border border-gray-200 bg-white p-5 shadow-md sm:p-6">
       <div className="grid gap-5 sm:grid-cols-[8rem_1fr] sm:items-start">
-        <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-slate-50 p-3">
-          {imageUrl ? (
-            // The public DTO can contain different provider image hosts.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={imageUrl}
-              src={imageUrl}
-              alt={displayTitle}
-              className="h-full w-full object-contain"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <span className="text-center text-sm font-bold text-gray-400">
-              Immagine non disponibile
-            </span>
+        <div>
+          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-slate-50 p-3">
+            {imageUrl ? (
+              // The public DTO can contain different provider image hosts.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={imageUrl}
+                src={imageUrl}
+                alt={displayTitle}
+                className="h-full w-full object-contain"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className="text-center text-sm font-bold text-gray-400">
+                Immagine non disponibile
+              </span>
+            )}
+          </div>
+          {shouldShowIndicativeImageNote(imageUrl, family.variants) && (
+            <p className="mt-2 text-center text-xs text-gray-600">
+              Immagine indicativa. Il colore può variare.
+            </p>
           )}
         </div>
 

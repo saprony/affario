@@ -13,9 +13,24 @@ import {
   getVariantDimensionLabel,
   getVariantDimensions,
   getVariantSelectorSteps,
+  shouldShowIndicativeImageNote,
   SEARCH_CARD_PRODUCT_TITLE_MAX_LENGTH,
 } from "./productVariantSelection";
 import type { AffarioProductSearchVariant } from "../types/productSearch";
+
+test("la nota immagine richiede una foto e colori distinti", () => {
+  const blue = { asin: "BLUE", attributes: { Color: "Blu" }, imageUrl: "/shared.jpg" };
+  const silver = { asin: "SILVER", attributes: { Colour: "Argento" }, imageUrl: "/shared.jpg" };
+  assert.equal(shouldShowIndicativeImageNote("/shared.jpg", [blue, silver]), true);
+  assert.equal(shouldShowIndicativeImageNote("/exact.jpg", [blue, silver]), true);
+  assert.equal(shouldShowIndicativeImageNote(null, [blue, silver]), false);
+  assert.equal(shouldShowIndicativeImageNote("/shared.jpg", [blue]), false);
+  assert.equal(shouldShowIndicativeImageNote("/shared.jpg", [
+    blue,
+    { asin: "BLUE2", attributes: { Colour: " BLU " } },
+    { asin: "UNKNOWN", attributes: {} },
+  ]), false);
+});
 
 const iphoneVariants: readonly AffarioProductSearchVariant[] = [
   {
