@@ -163,6 +163,7 @@ export async function GET(
 
         const fullAnalysis: AffarioFullProductAnalysisApiData = {
           asin: result.asin,
+          isRedirectASIN: result.isRedirectASIN,
           title: result.product.title,
           brand: result.product.brand,
           model: result.product.model,

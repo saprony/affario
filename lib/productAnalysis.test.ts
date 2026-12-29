@@ -11,6 +11,7 @@ import {
   type ProductAnalysisRequester,
 } from "./productAnalysis";
 import { createProductRequests } from "./productRequests";
+import { getSnapshotRedirectFlag } from "../services/affarioProductLookup";
 import {
   createInitialVariantSelection,
   findVariantForSelection,
@@ -423,6 +424,7 @@ test("espone al client soltanto i dati necessari alla presentazione", async () =
     "asin",
     "buyBox",
     "imageUrl",
+    "isRedirectASIN",
     "lastBuyBoxUpdate",
     "priceHistory90Days",
     "publicMode",
@@ -459,6 +461,7 @@ test("espone al client soltanto i dati necessari alla presentazione", async () =
 test("la CTA Amazon resta disponibile per ogni raccomandazione senza mostrare l'ASIN", () => {
   const baseData = {
     publicMode: "full" as const,
+    isRedirectASIN: null,
     imageUrl: null,
     asin: "B0FQGPJCJK",
     buyBox: { status: "AVAILABLE" as const, currentPrice: 1169 },
@@ -586,6 +589,7 @@ test("NOT_APPLICABLE non espone importo o target consumer", () => {
   }).data;
   const presentation = getProductAnalysisPresentation({
     publicMode: "full",
+    isRedirectASIN: null,
     imageUrl: null,
     asin: payload.asin,
     buyBox: payload.buyBox,
@@ -673,6 +677,7 @@ test("formatta lastBuyBoxUpdate nella timezone Europe/Rome", () => {
 test("Buy Box assente non usa price, AMAZON o altri fallback per il prezzo corrente", () => {
   const data = {
     publicMode: "full" as const,
+    isRedirectASIN: null,
     imageUrl: null,
     asin: "B0FQGPJCJK",
     buyBox: { status: "UNAVAILABLE" as const, currentPrice: null },
@@ -745,6 +750,7 @@ function createFullApiData(): AffarioFullProductAnalysisApiData {
 
   return {
     asin: payload.asin,
+    isRedirectASIN: null,
     title: payload.title,
     brand: "AFFARIO Test",
     model: "MODEL-TEST",
@@ -776,6 +782,67 @@ function createFullApiData(): AffarioFullProductAnalysisApiData {
   };
 }
 
+test("il redirect in cache richiede lo stesso ASIN e la stessa acquisizione", () => {
+  const asin = "B0FQG7CLN2";
+  const at = "2026-12-29T15:28:15.243Z";
+  const raw = { asin, requested_at: at, product_object: { asin, isRedirectASIN: true } };
+  assert.equal(getSnapshotRedirectFlag(asin, at, raw), true);
+  assert.equal(getSnapshotRedirectFlag(asin, at, null), null);
+  assert.equal(getSnapshotRedirectFlag(asin, "2026-12-29T15:30:00Z", raw), null);
+  assert.equal(getSnapshotRedirectFlag("B0FQGPJCJK", at, raw), null);
+  for (const product_object of [
+    { asin: "B0FQGPJCJK", isRedirectASIN: true },
+    { asin }, { asin, isRedirectASIN: null }, { asin, isRedirectASIN: "false" },
+  ]) {
+    assert.equal(getSnapshotRedirectFlag(asin, at, { ...raw, product_object }), null);
+  }
+});
+
+test("al cambio variante FULL e REVIEW sospendono solo la CTA dell'ASIN con redirect", async () => {
+  const at = "2026-12-29T15:28:15.243Z";
+  for (const mode of ["full", "review"] as const) {
+    const states: ProductAnalysisState[] = [{ status: "idle" }];
+    const requests = createProductRequests((state) => states.push(state));
+    for (const [asin, flag] of [
+      ["B0FQGPJCJK", false],
+      ["B0FQG7CLN2", true],
+      ["B0FQGDQDBG", false],
+      ["B0FQGPJCJK", null],
+      ["B0FQGPJCJK", undefined],
+    ] as const) {
+      requests.changeVariant(phoneFamily.familyId);
+      assert.equal(states.at(-1)?.status, "idle");
+      const isRedirectASIN = getSnapshotRedirectFlag(asin, at, {
+        asin,
+        requested_at: at,
+        product_object: { asin, isRedirectASIN: flag },
+      });
+      const data = getPublicProductAnalysisData(
+        { ...createFullApiData(), asin, isRedirectASIN }, mode
+      );
+      const payload: Partial<typeof data> = { ...data };
+      if (flag === undefined) delete payload.isRedirectASIN;
+      await requests.analyze(phoneFamily.familyId, asin, async () => ({
+        ok: true,
+        json: async () => ({ data: payload }),
+      }));
+      const state = states.at(-1);
+      assert.ok(state?.status === "success");
+      const result = state.data;
+      assert.equal(result.isRedirectASIN, flag ?? null);
+      assert.deepEqual(result.advice, data.advice);
+      assert.deepEqual(result.savingsPotential, data.savingsPotential);
+      assert.equal("buyBox" in result, mode === "full");
+      const { amazonCta } = getProductAnalysisPresentation(result);
+      if (flag === true) {
+        assert.equal(amazonCta, null);
+      } else {
+        assert.equal(amazonCta?.url, `https://www.amazon.it/dp/${asin}?tag=affario-21`);
+      }
+    }
+  }
+});
+
 test("review redige prezzo, disponibilità e storico ma conserva analisi e target", () => {
   const reviewData = getPublicProductAnalysisData(
     createFullApiData(),
@@ -786,6 +853,7 @@ test("review redige prezzo, disponibilità e storico ma conserva analisi e targe
   assert.deepEqual(Object.keys(reviewData).sort(), [
     "advice",
     "asin",
+    "isRedirectASIN",
     "publicMode",
     "savingsPotential",
   ]);
@@ -869,6 +937,7 @@ test("full conserva i dati raw e la CTA Amazon exact ASIN", () => {
 
   const clientData: AffarioProductAnalysisData = {
     publicMode: "full",
+    isRedirectASIN: fullData.isRedirectASIN,
     imageUrl: fullData.imageUrl,
     asin: fullData.asin,
     buyBox: {

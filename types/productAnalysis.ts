@@ -16,6 +16,7 @@ export type AffarioSavingsPotential =
 
 type AffarioProductAnalysisBaseData = {
   asin: string;
+  isRedirectASIN: boolean | null;
   advice: AffarioAdvice;
   savingsPotential: AffarioSavingsPotential;
 };

@@ -93,6 +93,7 @@ export type AffarioLookupBuyBoxSinceAvailable = {
 
 export type AffarioProductLookupResult = {
   asin: string;
+  isRedirectASIN: boolean | null;
   product: AffarioLookupProduct;
   buyBox: AffarioLookupBuyBox;
   buyBox90Days: AffarioLookupBuyBox90Days;
@@ -516,6 +517,28 @@ async function readInitialStoredLookupData(
   }
 }
 
+export function getSnapshotRedirectFlag(
+  asin: string,
+  snapshotRequestedAt: string,
+  rawLatest: RawLatestRow | null
+): boolean | null {
+  // The raw row can be missing or belong to a different refresh.
+  if (
+    !rawLatest ||
+    rawLatest.asin !== asin ||
+    Date.parse(rawLatest.requested_at) !== Date.parse(snapshotRequestedAt)
+  ) {
+    return null;
+  }
+
+  const raw = rawLatest.product_object;
+  return isJsonObject(raw) &&
+    raw.asin === asin &&
+    typeof raw.isRedirectASIN === "boolean"
+    ? raw.isRedirectASIN
+    : null;
+}
+
 function buildLookupResult(
   storedData: StoredLookupData,
   source: AffarioProductLookupSource,
@@ -598,6 +621,7 @@ function buildLookupResult(
 
   return {
     asin: product.asin,
+    isRedirectASIN: getSnapshotRedirectFlag(product.asin, snapshot.requested_at, rawLatest),
     product: {
       asin: product.asin,
       amazonDomainId: product.amazon_domain,

@@ -248,6 +248,8 @@ function parseProductAnalysisPayload(
   }
 
   const { data } = payload;
+  const isRedirectASIN =
+    typeof data.isRedirectASIN === "boolean" ? data.isRedirectASIN : null;
   const advice = parseAffarioAdvice(data.advice);
   const savingsPotential = parseSavingsPotential(data.savingsPotential);
 
@@ -271,6 +273,7 @@ function parseProductAnalysisPayload(
     return {
       publicMode: data.publicMode,
       asin: data.asin,
+      isRedirectASIN,
       advice,
       savingsPotential,
     };
@@ -304,6 +307,7 @@ function parseProductAnalysisPayload(
   return {
     publicMode: "full",
     asin: data.asin,
+    isRedirectASIN,
     imageUrl: typeof data.imageUrl === "string" ? data.imageUrl.trim() || null : null,
     buyBox: {
       status: data.buyBox.status,
@@ -506,11 +510,9 @@ export function getProductAnalysisPresentation(
   return {
     publicMode: data.publicMode,
     advice: data.advice,
-    amazonCta: getAmazonCta(
-      data.asin,
-      data.advice.recommendation,
-      data.publicMode
-    ),
+    amazonCta: data.isRedirectASIN === true
+      ? null
+      : getAmazonCta(data.asin, data.advice.recommendation, data.publicMode),
     isBuyBoxAvailable,
     currentPrice: isBuyBoxAvailable
       ? formatEuroPrice(data.buyBox.currentPrice)

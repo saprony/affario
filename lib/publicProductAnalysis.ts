@@ -4,6 +4,7 @@ import type { AffarioSavingsPotential } from "../types/productAnalysis";
 
 export type AffarioFullProductAnalysisApiData = {
   asin: string;
+  isRedirectASIN: boolean | null;
   title: string;
   brand: string | null;
   model: string | null;
@@ -37,6 +38,7 @@ export type AffarioFullProductAnalysisApiData = {
 export type AffarioReviewProductAnalysisApiData = {
   publicMode: "review";
   asin: string;
+  isRedirectASIN: boolean | null;
   advice: AffarioAdvice;
   savingsPotential: AffarioSavingsPotential;
 };
@@ -66,6 +68,7 @@ export function getPublicProductAnalysisData(
     return {
       publicMode,
       asin: data.asin,
+      isRedirectASIN: data.isRedirectASIN,
       advice: data.advice,
       savingsPotential: data.savingsPotential,
     };

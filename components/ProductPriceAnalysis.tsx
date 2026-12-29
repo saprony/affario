@@ -120,6 +120,7 @@ export default function ProductPriceAnalysis({
   }
 
   const presentation = getProductAnalysisPresentation(state.data);
+  const isRedirect = state.data.isRedirectASIN === true;
   const recommendationText =
     RECOMMENDATION_TEXT[presentation.advice.recommendation];
   const adviceAmazonCta =
@@ -175,7 +176,16 @@ export default function ProductPriceAnalysis({
         {adviceAmazonCta && <AmazonCtaLink cta={adviceAmazonCta} />}
       </div>
 
-      {presentation.publicMode === "review" ? (
+      {isRedirect && (
+        <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
+          <p className="font-bold">Disponibilità della variante da verificare</p>
+          <p className="mt-1">
+            Amazon potrebbe indirizzarti a una variante diversa da quella analizzata.
+          </p>
+        </div>
+      )}
+
+      {presentation.publicMode === "review" && !isRedirect && (
         <div className="mt-6 rounded-xl bg-slate-50 p-4">
           <p className="font-extrabold text-gray-900">
             Prezzo e disponibilità finali
@@ -184,7 +194,8 @@ export default function ProductPriceAnalysis({
             Verificali direttamente su Amazon.
           </p>
         </div>
-      ) : (
+      )}
+      {presentation.publicMode === "full" && (
         <>
           <p className="mt-6 text-sm font-bold text-gray-500">
             Dati reali del prezzo
