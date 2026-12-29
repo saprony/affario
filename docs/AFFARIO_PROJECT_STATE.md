@@ -2236,18 +2236,33 @@ numeriche seguono DD-002 e conservano le relative diciture pubbliche.
 Le voci future su alert e monitoraggio selettivo dei prodotti non
 costituiscono autorizzazione all'attivazione o alla raccolta.
 
+## Progettazione tecnica database Vetrine — Fase 2C.9
+
+Il [riferimento tecnico](VETRINE_DATABASE_DESIGN.md) consolida le decisioni
+2C.1–2C.8 e registra l'alternativa A come base preliminare del lancio,
+predisposta alle estensioni della B. Delle 13 tabelle pubbliche esistenti,
+10 sono utili (8 direttamente e 2 indirettamente). La proposta comprende
+12 nuove tabelle V1, due estensioni successive e tre strutture statistiche
+future. Lo schema fisico sarà approvato in 2G. Le Vetrine sono da implementare.
+
+Restano aperte completezza degli storici, sostenibilità delle 105 posizioni,
+costi Keepa e Supabase, cancellazione selettiva, RLS e privilegi, atomicità
+delle sostituzioni, identificazione delle famiglie, privacy statistica,
+conservazione e granularità definitive. Vale **FULL con ALERT OFF**, con
+Monitoring e Cron invariati.
+
 ## 17. Prossimo passo
 
 | Fase | Attività prevista |
 | --- | --- |
-| **2C** | Progettazione tecnica dello schema database, compresa la predisposizione predittiva |
-| 2D | Simulazione dei consumi Keepa e dello spazio Supabase |
+| 2C | Proposta tecnica e decisioni 2C.1–2C.8 consolidate in 2C.9 |
+| **2D** | Simulazione quantitativa dei consumi Keepa, crescita Supabase e sostenibilità economica |
 | 2E | Revisione sicurezza e autorizzazioni |
 | 2F | Revisione critica complessiva |
 | 2G | Approvazione definitiva dello schema |
 | 2H | Implementazione progressiva |
 
-La Fase 2C è il prossimo passo e non è ancora avviata.
+La Fase 2D è il prossimo passo e non è ancora avviata.
 L'implementazione includerà motore di selezione delle offerte, gestione
 del budget e degli aggiornamenti, area amministrativa autenticata,
 integrazione della homepage approvata, collaudo e pubblicazione.

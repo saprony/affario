@@ -107,6 +107,10 @@ e uso di informazioni future rispetto alla data del consiglio.
 
 ## Punto di ripresa
 
-Durante la progettazione del database, riesaminare questa nota insieme alla Product Bible e al piano Vetrine V2.2. Valutare quali dati già disponibili si possano riutilizzare, per quanto tempo conservarli e quanto costerebbero eventuali osservazioni aggiuntive.
+Il [disegno tecnico del database](VETRINE_DATABASE_DESIGN.md) predispone
+l'archivio delle presentazioni, gli esiti retrospettivi e i contatori
+aggregati. Nella Fase 2D valutare riuso e conservazione dei dati disponibili
+e dimensionare lo spazio necessario. La quota di domanda AFFARIO resta
+inizialmente a zero in attesa di contatori autorizzati e rappresentativi.
 
 La visione è condivisa. Soglie, schema, raccolta dati, modelli previsionali e pubblicazione delle stime richiedono decisioni successive. Restano invariati FULL con ALERT OFF, budget Keepa e regole economiche vigenti.

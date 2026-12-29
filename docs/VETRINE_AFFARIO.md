@@ -4,7 +4,9 @@
 
 La [Product Bible, DD-005](PRODUCT_BIBLE.md) definisce le regole approvate.
 Lo [stato progetto, §§2 e 10](AFFARIO_PROJECT_STATE.md) registra la baseline
-tecnica. Le vetrine sono ancora da implementare. Resta in vigore la
+tecnica. Il [disegno del database](VETRINE_DATABASE_DESIGN.md) consolida le
+specifiche tecniche e le decisioni 2C.1–2C.8. Le vetrine sono ancora da
+implementare. Resta in vigore la
 modalità **FULL con ALERT OFF**.
 
 ## Selezione approvata
@@ -211,7 +213,8 @@ opportunità non sostituiscono automaticamente pubblicati o riserve approvate.
 | Totale simultaneo | 15 | 105 |
 
 La Top 5 generale riusa esclusivamente i pubblicati e non aggiunge
-posizioni. Le azioni amministrative sono **Verifica offerta**, **Pubblica**,
+posizioni. Ogni ASIN può occupare una sola delle 105 posizioni.
+Le azioni amministrative sono **Verifica offerta**, **Pubblica**,
 **Metti in riserva**, **Sostituisci** ed **Escludi**.
 
 ### 2B.3–2B.4 — Scadenze, tolleranza e ferie
@@ -274,6 +277,10 @@ Il ribasso cumulativo di almeno il 3% rispetto a quel riferimento consente
 un nuovo rinnovo automatico, subordinato a tutti i criteri economici e
 di ammissione. I ribassi inferiori al 3% lasciano invariato il riferimento.
 Il 3% del record si misura separatamente sul precedente minimo della classe.
+L'episodio prosegue con prezzi invariati o in ribasso, se disponibilità e
+continuità sono dimostrabili. Il primo aumento, anche di un centesimo, o
+l'indisponibilità lo chiude e sospende l'offerta. Le lacune impongono
+sospensione prudenziale. Ogni nuovo episodio richiede una nuova ammissione.
 
 ### 2B.7 — Ripresentazione e classi di record
 
@@ -286,8 +293,11 @@ Solo le prime tre classi accedono alla Top 5.
 ### 2B.8 — Gestione notturna
 
 In Europe/Rome, dalle 00:00 alle 06:00 sono sospese tutte le attività
-automatiche delle vetrine. Le offerte restano visibili salvo scadenze
-note o invalidità già accertate. Mostrare un avviso comune alle vetrine.
+automatiche delle vetrine. Controlli ordinari ogni 60 minuti, validità
+economica diurna massima di 90 minuti. La deroga fino alle 07:00 vale
+solo per offerte con esito positivo nell'ultimo ciclo serale (23:00–23:59).
+Scadenze note, indisponibilità, invalidità e problemi di identità prevalgono.
+Mostrare un avviso comune alle vetrine.
 
 > I prezzi potrebbero essere cambiati.
 > Verifica l'offerta su Amazon.
@@ -298,9 +308,10 @@ in fase di visualizzazione, senza chiamate Keepa né attività automatiche
 notturne. L'eventuale sostituzione avviene dalle 06:00, dopo la ripresa e la
 verifica della riserva.
 
-Alle 06:00 ricontrollare prima i pubblicati. Rimuovere l'avviso al
-completamento delle verifiche pertinenti. Ricerca libera e analisi su
-richiesta restano disponibili.
+Tra le 06:00 e le 07:00 ricontrollare con priorità i pubblicati. Alle
+07:00 nascondere le offerte non riconfermate. La Top 5 riusa le verifiche
+dei pubblicati. Rimuovere l'avviso al completamento delle verifiche
+pertinenti. Ricerca libera e analisi su richiesta restano disponibili.
 
 ### 2B.9 — Esclusioni editoriali
 
@@ -347,7 +358,10 @@ Esempi di sottocategorie o soglie restano illustrativi.
 Nelle categorie sufficientemente diversificate, preferire al massimo due
 prodotti per sottocategoria, con deroga editoriale. Smartphone è esclusa
 da questa preferenza. Restano vincolanti il massimo di due prodotti
-dello stesso marchio per categoria e una sola variante per famiglia.
+dello stesso marchio per categoria e una sola variante per famiglia tra i
+pubblicati. In riserve e nuove opportunità sono ammesse più varianti della
+stessa famiglia, senza una quota specifica per marchio. Ogni promozione o
+sostituzione deve rispettare tutti i limiti pubblici.
 La convenienza economica guida la selezione. Nessuna quota va completata
 obbligatoriamente.
 
@@ -365,6 +379,10 @@ Il massimo storico di 70 prodotti è superato dalle 105 posizioni.
 Le stime Keepa precedenti sono riferimenti storici. Rivalutare costi
 e frequenze includendo le nuove opportunità. La sostenibilità economica
 della configurazione a 105 posizioni resta da verificare.
+
+Per decorrenza delle modifiche amministrative, anteprima dell'impatto,
+soglie sperimentali con conferma supplementare e ipotesi di conservazione
+valgono le [decisioni 2C consolidate](VETRINE_DATABASE_DESIGN.md).
 
 ## Gestione editoriale V2.1 — riferimento storico
 
@@ -480,9 +498,11 @@ retrospettivamente.
 
 ### 2B.15.7 — Ricerca orientata alla domanda
 
-Ripartizione iniziale sperimentale: **60%** ricerca generale di opportunità
-Keepa, **25%** prodotti maggiormente analizzati dagli utenti, **15%** ricerca
-mirata per marchi e sottocategorie. Con traffico insufficiente, redistribuire
+Ripartizione sperimentale a regime — **60%** ricerca generale di opportunità
+Keepa, **25%** domanda aggregata dei prodotti maggiormente analizzati dagli
+utenti AFFARIO, **15%** ricerca mirata per marchi e sottocategorie. L'ipotesi
+di partenza è **80% / 0% / 20%**, in attesa di contatori disponibili,
+autorizzati e rappresentativi. Con traffico insufficiente, redistribuire
 la quota inutilizzata sulle altre fonti. La domanda aggregata influenza la
 frequenza di ricerca e lascia invariati Score, convenienza e requisiti
 di ammissione. Una sezione pubblica dei prodotti più cercati resta
@@ -554,8 +574,9 @@ separata dall'archivio statistico anonimo degli utenti.
 
 Anteprime approvate. Il percorso ASIN esatto collaudato è stato verificato
 in Production come riportato nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
-Il prossimo passo è la **Fase 2C — Progettazione tecnica dello schema
-database**, ancora da avviare. La sequenza 2C–2H è nello
+Il prossimo passo è la **Fase 2D — Simulazione quantitativa dei consumi Keepa,
+crescita Supabase e sostenibilità economica**. L'[architettura preliminare](VETRINE_DATABASE_DESIGN.md)
+è il riferimento per la simulazione. La sequenza 2D–2H è nello
 [Stato progetto](AFFARIO_PROJECT_STATE.md).
 La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
 

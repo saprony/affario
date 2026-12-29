@@ -282,6 +282,9 @@ Il placeholder rimane senza nota e l'indicazione del colore scelto resta visibil
 ### Gestione editoriale vigente — decisioni 2B.1–2B.13
 
 Le specifiche operative approvate sono nel [Piano Vetrine](VETRINE_AFFARIO.md).
+Il [disegno tecnico del database](VETRINE_DATABASE_DESIGN.md) consolida le
+decisioni 2C.1–2C.8. L'alternativa A è il riferimento preliminare per il lancio.
+L'approvazione dello schema fisico è riservata alla Fase 2G.
 L'amministratore controlla la selezione in un'area privata e autenticata.
 Per categoria si gestiscono al massimo 5 pubblicati, 5 riserve approvate e
 5 nuove opportunità. Il massimo simultaneo è 105 posizioni, 35 per sezione.
@@ -311,9 +314,11 @@ sostituzioni. La Top 5 riusa esclusivamente i pubblicati delle classi
 assoluto, 365 e 180 giorni, con selezione e sostituzione manuali.
 La sua scadenza editoriale è indipendente dal rinnovo in categoria.
 
-Qualsiasi aumento sospende la pubblicazione e richiede rivalutazione.
-L'indisponibilità del prezzo sospende subito l'offerta. Prezzo invariato
-e ribasso richiedono il rispetto dei criteri economici. Un ribasso cumulativo
+Durante prezzi invariati o in ribasso l'episodio prosegue se continuità e
+disponibilità sono dimostrabili. Il primo aumento, anche di un centesimo,
+o l'indisponibilità chiude l'episodio e sospende l'offerta. Le lacune
+impongono sospensione prudenziale. Ogni nuovo episodio richiede una nuova
+ammissione economica. Un ribasso cumulativo
 di almeno il 3% rispetto al riferimento rinnova automaticamente la durata
 editoriale se tutti i requisiti restano soddisfatti. Il riferimento parte
 dal prezzo di pubblicazione e diventa il prezzo registrato all'ultimo
@@ -321,9 +326,14 @@ rinnovo. I ribassi inferiori al 3% non lo modificano. Il rinnovo è distinto
 dal miglioramento minimo del record. Tornare a un minimo già raggiunto
 non costituisce un nuovo record.
 
-La pausa automatica 00:00–06:00 Europe/Rome lascia visibili le offerte
-salvo scadenze note o invalidità già accertate. La scadenza notturna
-nasconde il prodotto in fase di visualizzazione tramite valutazione
+I controlli ordinari sono previsti ogni 60 minuti, con validità diurna
+massima di 90 minuti. In Europe/Rome la pausa automatica è 00:00–06:00.
+Solo le offerte verificate positivamente tra le 23:00 e le 23:59 possono
+beneficiare della deroga economica fino alle 07:00. Scadenze note,
+indisponibilità, invalidità e problemi di identità prevalgono. Alle 07:00
+nascondere in lettura le offerte non riconfermate. La Top 5 condivide il
+controllo dei pubblicati, prioritario tra le 06:00 e le 07:00.
+La scadenza notturna nasconde il prodotto in lettura tramite valutazione
 temporale, senza chiamate Keepa né attività automatiche. Le sostituzioni
 possono riprendere dalle 06:00 previa verifica della riserva. L'avviso comune invita
 a verificare il prezzo su Amazon e si rimuove al termine delle verifiche
@@ -343,8 +353,11 @@ i valori iniziali della media Buy Box valida a 90 giorni dell'ASIN esatto.
 Le sottocategorie ereditano la soglia della categoria salvo personalizzazione.
 Nelle categorie diversificate si preferiscono al massimo due prodotti
 per sottocategoria, con deroga editoriale e senza applicare la preferenza
-a Smartphone. Restano il limite di due prodotti per marchio e quello di
-una variante per famiglia, con convenienza centrale e posti anche vuoti.
+a Smartphone. Nelle pubblicazioni restano il limite di due prodotti
+per marchio e categoria e quello di una variante per famiglia. Riserve
+e nuove opportunità ammettono più varianti della stessa famiglia senza
+una quota specifica di marchio. Un ASIN occupa al massimo una delle
+105 posizioni. Le promozioni rispettano i limiti pubblici.
 
 Il 3% minimo del record, i 63 giorni di Buy Box valida su 90, le soglie
 Score e Risparmio Potenziale, gli algoritmi economici, l'identità ASIN e
@@ -488,12 +501,14 @@ archiviati. Riutilizzare le strutture compatibili e mantenere distinguibili
 fonte, osservazione disponibile all'epoca, recupero retrospettivo e versione
 delle regole. Retention e granularità dipendono da costi e licenze. Le
 strutture concettuali sono preliminari. Tabelle, colonne, chiavi, indici
-e relazioni fisiche richiedono progettazione e approvazione.
+e relazioni fisiche sono proposti nel [disegno tecnico](VETRINE_DATABASE_DESIGN.md)
+e restano da approvare in 2G.
 
-Per le vetrine, la ripartizione sperimentale vigente è 60% opportunità
-generali Keepa, 25% prodotti più analizzati dagli utenti e 15% ricerca
-mirata per marchi e sottocategorie. La domanda aggregata orienta la
-frequenza della ricerca. Score e criteri economici restano invariati.
+Per le vetrine, a regime la ripartizione sperimentale è 60% ricerca generale
+Keepa, 25% domanda aggregata dagli utenti AFFARIO e 15% ricerca mirata per
+marchi e sottocategorie. Inizialmente è proposto l'80% / 0% / 20%, in attesa
+di contatori autorizzati e rappresentativi. La domanda riguarda gli ASIN
+più analizzati dagli utenti AFFARIO e orienta la frequenza della ricerca. Score e criteri economici restano invariati.
 Priorità operative, budget dinamico, registri, notifiche e sicurezza
 amministrativa sono descritti nel [Piano Vetrine](VETRINE_AFFARIO.md).
 Restano il tetto Keepa del 20% e la verifica di sostenibilità delle 105
