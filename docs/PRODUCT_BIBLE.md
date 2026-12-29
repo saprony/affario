@@ -166,8 +166,8 @@ e a 180 giorni. I record esclusivamente trimestrali restano nelle categorie.
 
 ### Regole di selezione approvate
 
-- Fino a 5 prodotti per ciascuna delle 7 categorie, per un massimo di
-  35 prodotti distinti complessivi, inclusi quelli della sezione principale.
+- Fino a 5 pubblicati per ciascuna delle 7 categorie, per un massimo di
+  35 prodotti pubblicati. La Top 5 riusa questi prodotti.
 - Una sola variante per famiglia e al massimo 2 prodotti dello stesso
   marchio per categoria.
 - In ciascuna categoria dare precedenza ai nuovi minimi assoluti, poi
@@ -197,7 +197,7 @@ giorni della variante esatta**. Il prezzo attuale può scendere sotto la
 soglia. Il prezzo di listino e i prezzi dei negozi fisici non entrano
 nel calcolo. Senza una media valida la candidatura resta esclusa.
 
-| Categoria | Media minima a 90 giorni |
+| Categoria | Media minima iniziale a 90 giorni |
 |---|---:|
 | Smartphone | 300 € |
 | Gaming & Informatica | 50 € |
@@ -279,7 +279,83 @@ previsti dalla modalità pubblica. La nota «Immagine indicativa. Il colore
 può variare.» accompagna le immagini nelle famiglie con colori distinti.
 Il placeholder rimane senza nota e l'indicazione del colore scelto resta visibile.
 
-### V2.1 — Gestione editoriale semiautomatica
+### Gestione editoriale vigente — decisioni 2B.1–2B.13
+
+Le specifiche operative approvate sono nel [Piano Vetrine](VETRINE_AFFARIO.md).
+L'amministratore controlla la selezione in un'area privata e autenticata.
+Per categoria si gestiscono al massimo 5 pubblicati, 5 riserve approvate e
+5 nuove opportunità. Il massimo simultaneo è 105 posizioni, 35 per sezione.
+Il precedente limite di 70 resta storico. Una nuova candidatura migliore
+può sostituirne un'altra soltanto in **Nuove opportunità**.
+
+Le durate iniziali sono 24 ore per Top 5 e Nuove opportunità e 72 ore
+per pubblicati e riserve, con tolleranza di 24 ore solo per questi ultimi.
+La validità economica resta indipendente. **Da riconfermare** consente
+riconferme anche multiple previa verifica aggiornata. In tolleranza i
+pubblicati validi restano visibili e le riserve sono utilizzabili previa
+verifica completa. Al termine decadono. Le riserve scadute non sono
+promuovibili e la Top 5 perde i prodotti decaduti dalla categoria.
+
+La futura modalità ferie sospende scadenze editoriali e tolleranze,
+inclusa la scadenza della Top 5. Alla disattivazione riprendono i tempi
+residui. Proseguono i controlli programmati, le protezioni di identità e
+disponibilità, la rimozione delle offerte invalide e le sostituzioni nelle
+categorie con riserve approvate e verificate. La Top 5 resta manuale e
+si nasconde se vuota di prodotti validi. Pausa notturna e budget Keepa
+restano in vigore.
+
+Per le categorie, dopo la sospensione di un pubblicato possono subentrare
+soltanto riserve approvate e nuovamente verificate. AFFARIO propone la
+priorità economica, modificabile dall'amministratore. Registrare le
+sostituzioni. La Top 5 riusa esclusivamente i pubblicati delle classi
+assoluto, 365 e 180 giorni, con selezione e sostituzione manuali.
+La sua scadenza editoriale è indipendente dal rinnovo in categoria.
+
+Qualsiasi aumento sospende la pubblicazione e richiede rivalutazione.
+L'indisponibilità del prezzo sospende subito l'offerta. Prezzo invariato
+e ribasso richiedono il rispetto dei criteri economici. Un ribasso cumulativo
+di almeno il 3% rispetto al riferimento rinnova automaticamente la durata
+editoriale se tutti i requisiti restano soddisfatti. Il riferimento parte
+dal prezzo di pubblicazione e diventa il prezzo registrato all'ultimo
+rinnovo. I ribassi inferiori al 3% non lo modificano. Il rinnovo è distinto
+dal miglioramento minimo del record. Tornare a un minimo già raggiunto
+non costituisce un nuovo record.
+
+La pausa automatica 00:00–06:00 Europe/Rome lascia visibili le offerte
+salvo scadenze note o invalidità già accertate. La scadenza notturna
+nasconde il prodotto in fase di visualizzazione tramite valutazione
+temporale, senza chiamate Keepa né attività automatiche. Le sostituzioni
+possono riprendere dalle 06:00 previa verifica della riserva. L'avviso comune invita
+a verificare il prezzo su Amazon e si rimuove al termine delle verifiche
+pertinenti. Alle 06:00 la precedenza spetta ai pubblicati. Ricerca libera
+e analisi su richiesta restano disponibili.
+
+Sono previste esclusioni per offerta, prodotto o famiglia certa, che
+valgono soltanto per le vetrine. Riproporre un'offerta esclusa richiede
+un ulteriore ribasso di almeno il 3% e requisiti confermati. Le esclusioni
+per ASIN o famiglia valgono fino alla riabilitazione manuale.
+
+Marchi, priorità di ricerca Alta/Normale/Ridotta, soglie economiche,
+sottocategorie interne, diversificazione, durate, tolleranze, frequenze
+entro il budget e quantità entro i massimi sono configurabili, con
+tracciabilità delle modifiche amministrative. Le soglie in tabella sono
+i valori iniziali della media Buy Box valida a 90 giorni dell'ASIN esatto.
+Le sottocategorie ereditano la soglia della categoria salvo personalizzazione.
+Nelle categorie diversificate si preferiscono al massimo due prodotti
+per sottocategoria, con deroga editoriale e senza applicare la preferenza
+a Smartphone. Restano il limite di due prodotti per marchio e quello di
+una variante per famiglia, con convenienza centrale e posti anche vuoti.
+
+Il 3% minimo del record, i 63 giorni di Buy Box valida su 90, le soglie
+Score e Risparmio Potenziale, gli algoritmi economici, l'identità ASIN e
+il budget Keepa massimo del 20% sono protetti. Per modificarli serve una
+decisione progettuale esplicita. Le stime precedenti non certificano la
+sostenibilità delle 105 posizioni.
+
+### V2.1 — Gestione editoriale semiautomatica, riferimento storico
+
+Le regole qui sotto documentano lo scenario precedente. Per capacità,
+scadenze, notte e sostituzioni valgono le decisioni 2B.1–2B.13 sopra.
 
 L'amministratore selezionerà e ordinerà manualmente le offerte in un'area
 privata e autenticata. I quattro stati editoriali sono **candidato da

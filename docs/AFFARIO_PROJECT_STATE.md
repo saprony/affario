@@ -862,7 +862,9 @@ La selezione riguarda prodotti consumer di fascia medio-alta. Sono esclusi
 hardware enterprise e industriale e workstation prevalentemente B2B. I notebook
 professionali si valutano singolarmente. Al momento non si applica un prezzo massimo.
 
-**Integrazione V2.1 approvata, da implementare.** Area amministrativa privata
+**Integrazione V2.1 — riferimento storico.** Per capacità, programmazione
+e gestione editoriale vigenti fare riferimento al consolidamento 2B.14
+e al piano Vetrine. Area amministrativa privata
 e autenticata con selezione e ordinamento manuali. Massimo 10 candidati per
 categoria e 70 complessivi, fino a 5 pubblicati e 5 riserve approvate per
 categoria. Gli stati editoriali sono candidato da valutare, pubblicato,
@@ -882,7 +884,7 @@ già preparati, senza chiamate Keepa al caricamento. L'eventuale uso futuro dell
 per gli alert richiederà autorizzazione. FULL con ALERT OFF, monitoraggio
 OFF e Cron alert inattivo.
 
-**Ipotesi da validare nel [piano vetrine](VETRINE_AFFARIO.md).** La stima
+**Stime e ipotesi storiche nel [piano vetrine](VETRINE_AFFARIO.md).** La stima
 V2.1 è di 4.492 token al giorno in media, con un picco Best Sellers di
 4.792 sul tetto di 5.760. La precedente stima V2 di 5.327 resta storica.
 Da validare frequenze, costi dello storico completo e dei refresh, scadenza
@@ -2166,11 +2168,49 @@ La progettazione dovrà rendere tracciabili provenienza e versione delle
 regole e consentire conservazione e cancellazione selettive per fonte.
 Restano **FULL con ALERT OFF** e i gate di sicurezza già aperti.
 
+## Consolidamento editoriale Vetrine — Fase 2B.14
+
+Le decisioni approvate 2B.1–2B.13 aggiornano la DD-005 e il
+[Piano Vetrine](VETRINE_AFFARIO.md). La capacità precedente di 70 resta
+storica. Il massimo vigente è di 105 posizioni simultanee, con 35
+pubblicati, 35 riserve approvate e 35 nuove opportunità. La Top 5 riusa
+solo pubblicati e resta manuale. Le nuove candidature competono nella
+propria sezione. Soltanto una riserva approvata, verificata e ancora
+idonea può subentrare automaticamente in categoria.
+
+Sono approvate scadenze editoriali indipendenti dalla validità economica,
+tolleranza per pubblicati e riserve, riconferme, sospensioni e regole
+distinte per prezzo, rinnovo e record. La pausa notturna, le esclusioni
+editoriali e la gestione amministrativa di marchi, soglie e sottocategorie
+sono documentate nel piano. La ricerca libera e l'analisi su richiesta
+restano disponibili. La modalità ferie è una predisposizione futura.
+
+Parametri operativi modificabili e tracciabili restano distinti dai
+parametri metodologici protetti. La sostenibilità economica delle 105
+posizioni, con tetto Keepa del 20%, va rivalutata. Le simulazioni
+precedenti rimangono riferimenti storici.
+
+La Fase 2B.14-BIS completa le tre decisioni editoriali residue.
+Il riferimento del rinnovo parte dal prezzo di pubblicazione e viene
+aggiornato al prezzo dell'ultimo rinnovo. I ribassi sotto il 3% lasciano
+invariato il riferimento e il rinnovo non sostituisce i criteri di record.
+La Top 5 ha una scadenza indipendente dalla categoria. In modalità ferie
+scadenze e tolleranze, inclusa la scadenza della Top 5, sono sospese e
+riprendono dai tempi residui. I controlli programmati e le sostituzioni
+da riserva nelle categorie proseguono nel rispetto della pausa notturna
+e del budget. La Top 5 resta manuale e si nasconde se priva di prodotti validi.
+Durante la tolleranza restano visibili i pubblicati validi e utilizzabili
+le riserve verificate. Alla decadenza, i pubblicati escono anche dalla
+Top 5 e le riserve scadute non sono promuovibili. Di notte la visibilità
+rispetta la scadenza tramite valutazione temporale, senza chiamate Keepa
+o sostituzioni prima delle 06:00 Europe/Rome.
+
 ## 17. Prossimo passo
 
-**FASE 2B — Progettazione concettuale del database Vetrine AFFARIO**
-con predisposizione multifornitore e futura evoluzione predittiva.
-È il prossimo passo e non è ancora avviato.
+**FASE 2B.15 — Progettazione concettuale delle entità, delle relazioni e
+dei flussi dati.** È il prossimo passo e non è ancora avviato. La
+predisposizione multifornitore e la futura evoluzione predittiva restano
+direzioni di progetto.
 La progettazione dovrà considerare le [Vetrine V2.2 approvate](VETRINE_AFFARIO.md),
 la gestione editoriale semiautomatica, l'identità ASIN esatta, la sicurezza
 e la protezione dei dati, il budget Keepa e gli aggiornamenti. Valutare

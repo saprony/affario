@@ -103,7 +103,8 @@ non supera il controllo editoriale.
 | Identità della scheda | Legare modello, colore, capacità, taglia, immagine, storico e prezzo allo stesso ASIN. Il codice della famiglia serve solo a raggruppare. |
 | Link pubblico e amministrativo | Generare entrambi dallo stesso ASIN con lo stesso costruttore. Confrontare gli URL completi con `https://www.amazon.it/dp/{ASIN}?tag=affario-21`, anche dopo un riordino. |
 | ASIN mancante, fittizio, non valido o discordante | Bloccare link, pubblicazione e promozione da riserva. Se già visibile, ritirare anche dalla Top 5. |
-| Offerta scaduta, indisponibile o record perso | Togliere l’offerta dalle due viste pubbliche. Applicare le regole sulle riserve e sulla pausa notturna. |
+| Offerta economicamente invalida, indisponibile o record perso | Sospendere la pubblicazione e ritirare l’offerta anche dalla Top 5. Applicare le regole sulle riserve e sulla pausa notturna. |
+| Scadenza editoriale | Applicare durata, tolleranza e procedura di riconferma della sezione secondo le decisioni 2B.3–2B.4. |
 
 L’identità del prodotto va ricontrollata anche dopo un aggiornamento.
 Il prezzo Amazon può cambiare dopo la rilevazione. Un’offerta diversa
@@ -189,7 +190,186 @@ e Buy Box comprensiva di spedizione. Riutilizzare cache e analisi della
 variante esatta. Sospendere la scheda se l'offerta scade, manca il prezzo
 o l'analisi perde validità, anche quando la riserva impedisce un ricontrollo.
 
-## Gestione editoriale V2.1 approvata
+## Gestione editoriale vigente — decisioni 2B.1–2B.13
+
+Specifiche approvate per la futura implementazione. L'area amministrativa
+è privata e autenticata. Le protezioni sull'ASIN esatto, sui redirect e
+sull'identità della variante si applicano anche nella gestione editoriale.
+
+### 2B.1–2B.2 — Selezione, capacità e azioni
+
+La sezione amministrativa **Nuove opportunità** raccoglie le candidature.
+Una candidatura migliore può sostituirne automaticamente un'altra nella
+stessa sezione. La selezione editoriale resta all'amministratore. Le nuove
+opportunità non sostituiscono automaticamente pubblicati o riserve approvate.
+
+| Sezione | Massimo per categoria | Massimo su sette categorie |
+| --- | ---: | ---: |
+| Pubblicati | 5 | 35 |
+| Riserve approvate | 5 | 35 |
+| Nuove opportunità | 5 | 35 |
+| Totale simultaneo | 15 | 105 |
+
+La Top 5 generale riusa esclusivamente i pubblicati e non aggiunge
+posizioni. Le azioni amministrative sono **Verifica offerta**, **Pubblica**,
+**Metti in riserva**, **Sostituisci** ed **Escludi**.
+
+### 2B.3–2B.4 — Scadenze, tolleranza e ferie
+
+| Sezione | Durata editoriale iniziale | Tolleranza |
+| --- | ---: | ---: |
+| Top 5 generale | 24 ore | Nessuna |
+| Pubblicati nelle categorie | 72 ore | 24 ore |
+| Riserve approvate | 72 ore | 24 ore |
+| Nuove opportunità | 24 ore | Nessuna |
+
+La scadenza editoriale e la validità economica sono indipendenti.
+La tolleranza è editoriale e non prolunga la validità dell'offerta.
+La sezione **Da riconfermare** consente la riconferma anche multipla,
+previa verifica aggiornata dei requisiti.
+
+Durante le 24 ore di tolleranza, i pubblicati restano visibili se
+economicamente validi e le riserve restano utilizzabili previa verifica
+completa dei requisiti. Al termine decade la pubblicazione o la riserva.
+Le riserve scadute non possono essere promosse. Se decade la pubblicazione
+nella categoria, il prodotto esce anche dalla Top 5.
+
+La scadenza editoriale della Top 5 è indipendente da quella della
+categoria. Il rinnovo in categoria lascia invariata la scadenza della Top 5.
+
+La futura modalità ferie sospende le scadenze editoriali e le tolleranze,
+compresa la scadenza della Top 5. Alla disattivazione riprende il conteggio
+dei tempi residui. Proseguono i controlli economici programmati e le
+protezioni di disponibilità e identità. Le offerte non più valide sono
+rimosse e nelle categorie restano attive le sostituzioni automatiche
+tramite riserve approvate e verificate. La Top 5 resta manuale e la
+sezione è nascosta quando è priva di prodotti validi. Restano in vigore
+la pausa notturna e il budget Keepa.
+
+### 2B.5 — Sostituzioni
+
+Alla perdita dei requisiti, sospendere la pubblicazione, verificare
+le riserve approvate in ordine di priorità e promuovere soltanto riserve
+ancora idonee. Registrare le sostituzioni e lasciare posti vuoti se
+necessario. AFFARIO propone la priorità economica delle riserve e
+l'amministratore può modificarne liberamente l'ordine.
+
+La composizione e le sostituzioni della Top 5 generale sono esclusivamente
+manuali. La rimozione di un'offerta invalida non comporta un rimpiazzo
+automatico nella Top 5.
+
+### 2B.6 — Variazioni di prezzo e rinnovo
+
+| Variazione | Esito |
+| --- | --- |
+| Prezzo invariato | Mantenere l'offerta se idonea |
+| Ribasso | Aggiornare e rivalutare |
+| Ribasso di almeno il 3% rispetto al prezzo di riferimento | Rinnovo editoriale automatico se tutti i requisiti restano soddisfatti |
+| Qualsiasi aumento, anche di un centesimo | Sospendere e rivalutare |
+| Prezzo indisponibile | Sospendere immediatamente |
+
+Il riferimento iniziale è il prezzo di pubblicazione. Dopo ogni rinnovo
+editoriale diventa il prezzo registrato al momento dell'ultimo rinnovo.
+Il ribasso cumulativo di almeno il 3% rispetto a quel riferimento consente
+un nuovo rinnovo automatico, subordinato a tutti i criteri economici e
+di ammissione. I ribassi inferiori al 3% lasciano invariato il riferimento.
+Il 3% del record si misura separatamente sul precedente minimo della classe.
+
+### 2B.7 — Ripresentazione e classi di record
+
+Tornare a un minimo già raggiunto non costituisce un nuovo record.
+Confermare il miglioramento di almeno il 3% rispetto al precedente minimo
+della classe, prima degli arrotondamenti ed escludendo l'intero periodo
+continuo dell'offerta corrente. La cascata è assoluto, 365, 180 e 90 giorni.
+Solo le prime tre classi accedono alla Top 5.
+
+### 2B.8 — Gestione notturna
+
+In Europe/Rome, dalle 00:00 alle 06:00 sono sospese tutte le attività
+automatiche delle vetrine. Le offerte restano visibili salvo scadenze
+note o invalidità già accertate. Mostrare un avviso comune alle vetrine.
+
+> I prezzi potrebbero essere cambiati.
+> Verifica l'offerta su Amazon.
+
+Una scadenza effettiva nella fascia notturna, compresa la fine della
+tolleranza se prevista, nasconde il prodotto tramite valutazione temporale
+in fase di visualizzazione, senza chiamate Keepa né attività automatiche
+notturne. L'eventuale sostituzione avviene dalle 06:00, dopo la ripresa e la
+verifica della riserva.
+
+Alle 06:00 ricontrollare prima i pubblicati. Rimuovere l'avviso al
+completamento delle verifiche pertinenti. Ricerca libera e analisi su
+richiesta restano disponibili.
+
+### 2B.9 — Esclusioni editoriali
+
+- **Escludi offerta** permette una nuova proposta soltanto dopo un ulteriore
+  ribasso di almeno il 3% rispetto al prezzo escluso e la conferma dei requisiti.
+- **Escludi prodotto** esclude l'ASIN fino a riabilitazione manuale.
+- **Escludi famiglia** esclude tutte le varianti attuali e future della famiglia
+  identificata con certezza, fino a riabilitazione manuale.
+
+L'amministratore gestisce le esclusioni in **Prodotti esclusi**. Le
+esclusioni riguardano le vetrine e lasciano disponibile la ricerca libera.
+
+### 2B.10 — Marchi e priorità
+
+L'amministratore può inserire, disattivare e riattivare i marchi,
+associarli a più categorie e assegnare priorità **Alta**, **Normale**
+o **Ridotta**. I pesi indicativi 3/2/1 sono da simulare. La priorità
+influenza la frequenza della ricerca. Score e convenienza restano invariati.
+
+### 2B.11–2B.12 — Categorie, soglie e sottocategorie
+
+Le soglie inclusive iniziali si applicano alla media Buy Box valida a
+90 giorni dell'ASIN esatto e sono modificabili dall'amministratore.
+
+| Categoria | Soglia iniziale |
+| --- | ---: |
+| Smartphone | 300 € |
+| Gaming & Informatica | 50 € |
+| Audio & Wearable | 50 € |
+| Beauty & Cura persona | 50 € |
+| Pet & Cura animale | 50 € |
+| Casa & Elettrodomestici | 300 € |
+| Smart TV & Home Cinema | 300 € |
+
+Prevedere gestione delle categorie, attivazione, disattivazione,
+statistiche, ripristino delle impostazioni iniziali e registro modifiche.
+Le sottocategorie sono interne e restano invisibili nella navigazione
+pubblica iniziale. L'amministratore le gestisce autonomamente. Ereditano
+la soglia della categoria principale salvo personalizzazione esplicita.
+Esempi di sottocategorie o soglie restano illustrativi.
+
+### 2B.13 — Diversificazione flessibile
+
+Nelle categorie sufficientemente diversificate, preferire al massimo due
+prodotti per sottocategoria, con deroga editoriale. Smartphone è esclusa
+da questa preferenza. Restano vincolanti il massimo di due prodotti
+dello stesso marchio per categoria e una sola variante per famiglia.
+La convenienza economica guida la selezione. Nessuna quota va completata
+obbligatoriamente.
+
+### Configurabilità e verifiche aperte
+
+Sono configurabili marchi e priorità, soglie economiche, sottocategorie,
+diversificazione, durate editoriali, tolleranze, frequenze entro il
+budget e quantità entro i massimi approvati. Tracciare le modifiche
+amministrative. Richiedono una decisione progettuale esplicita le
+modifiche ai parametri protetti: miglioramento del record del 3%,
+copertura Buy Box di 63 giorni su 90, soglie Score e Risparmio Potenziale,
+algoritmi economici, identità ASIN e budget massimo Keepa del 20%.
+
+Il massimo storico di 70 prodotti è superato dalle 105 posizioni.
+Le stime Keepa precedenti sono riferimenti storici. Rivalutare costi
+e frequenze includendo le nuove opportunità. La sostenibilità economica
+della configurazione a 105 posizioni resta da verificare.
+
+## Gestione editoriale V2.1 — riferimento storico
+
+La capacità di 70 prodotti appartiene alla V2.1. Per la configurazione
+vigente valgono le 105 posizioni e le regole 2B.1–2B.13 sopra riportate.
 
 L'area amministrativa privata e autenticata consentirà selezione e
 ordinamento manuali. Per le 7 categorie si gestiranno fino a 10 candidati
@@ -211,7 +391,7 @@ Potrà subentrare solo una riserva approvata, previa nuova verifica di
 prezzo, disponibilità, record e requisiti di ammissione, inclusi i limiti
 di famiglia e marchio. Senza una riserva idonea il posto resterà libero.
 
-## Programmazione V2.1
+## Programmazione V2.1 — riferimento storico
 
 Gli orari seguono Europe/Rome anche nei cambi di ora legale. Le frequenze
 sono obiettivi operativi da validare.
@@ -234,7 +414,7 @@ L'attivazione richiede una decisione separata. La modalità operativa è
 **FULL con ALERT OFF**, con monitoring OFF e Cron alert inattivo. Le richieste
 interattive hanno priorità e la riserva Keepa va preservata.
 
-## Simulazione operativa V2.1 da validare
+## Simulazione operativa V2.1 — riferimento storico
 
 | Voce | Calcolo giornaliero | Token |
 |---|---:|---:|
@@ -271,16 +451,17 @@ vetrine i prodotti con identità incerta.
 
 ## Roadmap post-lancio
 
-Anteprime approvate. La protezione dell’ASIN esatto nella ricerca libera
-è implementata e collaudata localmente. Dopo la verifica Production,
-seguire la sequenza nello [Stato progetto](AFFARIO_PROJECT_STATE.md) per
-database, selezione, budget, area amministrativa e integrazione homepage.
+Anteprime approvate. Il percorso ASIN esatto collaudato è stato verificato
+in Production come riportato nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
+Il prossimo passo è la **Fase 2B.15 — Progettazione concettuale delle
+entità, delle relazioni e dei flussi dati**, ancora da avviare.
 La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
 
 ## Simulazione V2 precedente — riferimento storico
 
 La tabella e la ripartizione delle 800 analisi qui sotto documentano lo
-scenario precedente. Per la pianificazione corrente vale la simulazione V2.1.
+scenario precedente. Anche la simulazione V2.1 è storica. La configurazione
+vigente richiede una nuova valutazione dei consumi.
 
 Il tetto approvato è il **20% della capacità giornaliera Keepa** per tutte
 le vetrine insieme. Le richieste degli utenti hanno la precedenza.
