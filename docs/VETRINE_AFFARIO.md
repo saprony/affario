@@ -434,6 +434,9 @@ interattive hanno priorità e la riserva Keepa va preservata.
 
 ## Simulazione operativa V2.1 — riferimento storico
 
+Stima V2.1, mantenuta come riferimento storico. La simulazione 2D.1
+è nel [dimensionamento economico](VETRINE_DIMENSIONAMENTO.md).
+
 | Voce | Calcolo giornaliero | Token |
 |---|---:|---:|
 | Deals | 7 × 2 × 3 × 5 | 210 |
@@ -574,17 +577,17 @@ separata dall'archivio statistico anonimo degli utenti.
 
 Anteprime approvate. Il percorso ASIN esatto collaudato è stato verificato
 in Production come riportato nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
-Il prossimo passo è la **Fase 2D — Simulazione quantitativa dei consumi Keepa,
-crescita Supabase e sostenibilità economica**. L'[architettura preliminare](VETRINE_DATABASE_DESIGN.md)
-è il riferimento per la simulazione. La sequenza 2D–2H è nello
-[Stato progetto](AFFARIO_PROJECT_STATE.md).
+La Fase 2D.1 ha consolidato il [dimensionamento economico](VETRINE_DIMENSIONAMENTO.md)
+con esito favorevole in simulazione e mantenimento degli abbonamenti attuali.
+Il prossimo passo è la **Fase 2E — Sicurezza e autorizzazioni**.
+La sequenza delle fasi è nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
 La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
 
 ## Simulazione V2 precedente — riferimento storico
 
 La tabella e la ripartizione delle 800 analisi qui sotto documentano lo
-scenario precedente. Anche la simulazione V2.1 è storica. La configurazione
-vigente richiede una nuova valutazione dei consumi.
+scenario precedente. Anche la simulazione V2.1 è storica. I consumi della
+fase 2D.1 sono stimati nel [dimensionamento economico](VETRINE_DIMENSIONAMENTO.md).
 
 Il tetto approvato è il **20% della capacità giornaliera Keepa** per tutte
 le vetrine insieme. Le richieste degli utenti hanno la precedenza.

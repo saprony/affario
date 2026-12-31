@@ -2251,18 +2251,27 @@ delle sostituzioni, identificazione delle famiglie, privacy statistica,
 conservazione e granularità definitive. Vale **FULL con ALERT OFF**, con
 Monitoring e Cron invariati.
 
+## Dimensionamento economico Vetrine — Fase 2D.1
+
+Il [dimensionamento](VETRINE_DIMENSIONAMENTO.md) consolida la simulazione
+Keepa, la crescita delle analisi utente e le proiezioni Supabase. A piena
+capacità, lo scenario Keepa a 4 token per ricontrollo impegna 5.197
+token/giorno, con picco Best Sellers di 5.497 sul tetto di 5.760.
+L'avvio proposto è di 150 nuovi candidati/giorno, incrementabili fino a
+350 entro budget. Esito favorevole in simulazione e abbonamenti attuali
+mantenuti. Restano da validare operativamente costi, picchi e conservazione.
+
 ## 17. Prossimo passo
 
 | Fase | Attività prevista |
 | --- | --- |
 | 2C | Proposta tecnica e decisioni 2C.1–2C.8 consolidate in 2C.9 |
-| **2D** | Simulazione quantitativa dei consumi Keepa, crescita Supabase e sostenibilità economica |
-| 2E | Revisione sicurezza e autorizzazioni |
+| 2D.1 | Consolidamento documentale del dimensionamento economico |
+| **2E — Prossima** | Sicurezza e autorizzazioni |
 | 2F | Revisione critica complessiva |
 | 2G | Approvazione definitiva dello schema |
 | 2H | Implementazione progressiva |
 
-La Fase 2D è il prossimo passo e non è ancora avviata.
 L'implementazione includerà motore di selezione delle offerte, gestione
 del budget e degli aggiornamenti, area amministrativa autenticata,
 integrazione della homepage approvata, collaudo e pubblicazione.

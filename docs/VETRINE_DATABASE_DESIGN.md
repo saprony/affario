@@ -425,8 +425,8 @@ algoritmi pubblici.
 
 | Fase | Contenuto e dipendenze |
 | --- | --- |
-| **2D — Prossima, da avviare** | Simulazione quantitativa dei consumi Keepa, crescita Supabase e sostenibilità delle 105 posizioni. Confrontare cadenze, riserva, operazioni manuali, conservazione e costi delle alternative. |
-| 2E | Revisione di privilegi, RLS, autenticazione, privacy, cancellazione selettiva e ripristino. |
+| 2D.1 | [Dimensionamento economico consolidato](VETRINE_DIMENSIONAMENTO.md), con esito favorevole in simulazione e abbonamenti attuali mantenuti. Costi e conservazione da validare operativamente. |
+| **2E — Prossima** | Sicurezza e autorizzazioni. Revisione di privilegi, RLS, autenticazione, privacy, cancellazione selettiva e ripristino. |
 | 2F | Revisione di economia, identità, vincoli, concorrenza, costi e condizioni delle fonti. |
 | 2G | Approvazione definitiva dello schema fisico. |
 | 2H | Implementazione incrementale autorizzata, collaudo e pubblicazione separata. |
