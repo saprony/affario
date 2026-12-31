@@ -379,6 +379,12 @@ categoria e costo medio per opportunità idonea.
 
 ## Sicurezza e privacy
 
+Il [consolidamento 2E.1](VETRINE_SICUREZZA.md) definisce i requisiti e
+la matrice per tutte le dodici tabelle V1. La separazione delle identità
+database per amministrazione, worker e lettura pubblica è approvata.
+La fattibilità va verificata in 2F. Owner, grant, RPC e proiezione
+saranno approvati con lo schema fisico in 2G.
+
 Schema amministrativo privato, RLS e concessioni esplicite a ruoli e
 funzioni, sequenze comprese. Funzioni privilegiate con contesto di
 risoluzione controllato e autorizzazione lato server. `service_role`
@@ -426,8 +432,8 @@ algoritmi pubblici.
 | Fase | Contenuto e dipendenze |
 | --- | --- |
 | 2D.1 | [Dimensionamento economico consolidato](VETRINE_DIMENSIONAMENTO.md), con esito favorevole in simulazione e abbonamenti attuali mantenuti. Costi e conservazione da validare operativamente. |
-| **2E — Prossima** | Sicurezza e autorizzazioni. Revisione di privilegi, RLS, autenticazione, privacy, cancellazione selettiva e ripristino. |
-| 2F | Revisione di economia, identità, vincoli, concorrenza, costi e condizioni delle fonti. |
+| 2E.1 | [Sicurezza e autorizzazioni consolidate](VETRINE_SICUREZZA.md). Chiusura dei gate ACL legacy e `supabase_admin` prima delle nuove strutture. |
+| **2F — Prossima** | Revisione critica complessiva dell'architettura Vetrine, inclusi fattibilità tecnica, economia, identità, vincoli, concorrenza e condizioni delle fonti. |
 | 2G | Approvazione definitiva dello schema fisico. |
 | 2H | Implementazione incrementale autorizzata, collaudo e pubblicazione separata. |
 

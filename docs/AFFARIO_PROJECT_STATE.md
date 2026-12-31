@@ -2261,14 +2261,24 @@ L'avvio proposto è di 150 nuovi candidati/giorno, incrementabili fino a
 350 entro budget. Esito favorevole in simulazione e abbonamenti attuali
 mantenuti. Restano da validare operativamente costi, picchi e conservazione.
 
+## Sicurezza e autorizzazioni Vetrine — Fase 2E.1
+
+Il [consolidamento 2E.1](VETRINE_SICUREZZA.md) registra l'amministratore
+unico con MFA TOTP, le regole di sessione e revoca, lo schema privato,
+i gate ACL pre-implementazione e la strategia di backup e ripristino.
+La fattibilità delle identità database separate e dei controlli sul
+piano Free sarà verificata in 2F. Lo schema fisico resta da approvare
+in 2G. Gli abbonamenti attuali sono confermati. Vale **FULL con ALERT
+OFF**, con Monitoring e Cron inattivi.
+
 ## 17. Prossimo passo
 
 | Fase | Attività prevista |
 | --- | --- |
 | 2C | Proposta tecnica e decisioni 2C.1–2C.8 consolidate in 2C.9 |
 | 2D.1 | Consolidamento documentale del dimensionamento economico |
-| **2E — Prossima** | Sicurezza e autorizzazioni |
-| 2F | Revisione critica complessiva |
+| 2E.1 | Consolidamento documentale di sicurezza e autorizzazioni |
+| **2F — Prossima** | Revisione critica complessiva dell'architettura Vetrine |
 | 2G | Approvazione definitiva dello schema |
 | 2H | Implementazione progressiva |
 

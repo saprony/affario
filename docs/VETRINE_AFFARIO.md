@@ -569,7 +569,10 @@ L'accesso amministrativo è privo di registrazione pubblica.
 | Redattore | Gestione editoriale, pubblicazioni, Top 5, riserve ed esclusioni di singoli prodotti. Configurazioni, autorizzazioni, esclusioni di famiglie e ferie restano riservate all'amministratore |
 | Osservatore | Consultazione autorizzata in sola lettura di statistiche e candidature, senza modifiche o verifiche operative |
 
-Redattore e Osservatore sono predisposizioni per versioni successive.
+Redattore e Osservatore sono disabilitati nella V1 e mantengono le
+autorizzazioni future indicate sopra, senza accesso implicito ai consumi.
+Le regole di autenticazione, sessione e revoca dell'unico amministratore
+attivo sono nel [consolidamento 2E.1](VETRINE_SICUREZZA.md).
 La tracciabilità delle operazioni degli amministratori autenticati è
 separata dall'archivio statistico anonimo degli utenti.
 
@@ -579,7 +582,9 @@ Anteprime approvate. Il percorso ASIN esatto collaudato è stato verificato
 in Production come riportato nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
 La Fase 2D.1 ha consolidato il [dimensionamento economico](VETRINE_DIMENSIONAMENTO.md)
 con esito favorevole in simulazione e mantenimento degli abbonamenti attuali.
-Il prossimo passo è la **Fase 2E — Sicurezza e autorizzazioni**.
+La Fase 2E.1 ha consolidato [sicurezza e autorizzazioni](VETRINE_SICUREZZA.md).
+Il prossimo passo è la **Fase 2F — Revisione critica complessiva
+dell'architettura Vetrine**.
 La sequenza delle fasi è nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
 La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
 
