@@ -857,6 +857,12 @@ export async function getAffarioProductCandidateByAsin(
 ): Promise<AffarioProductCandidateResult> {
   const keepaResult = await getKeepaProductByAsin(asin, options);
 
+  return adaptKeepaProductCandidate(keepaResult);
+}
+
+export function adaptKeepaProductCandidate(
+  keepaResult: Awaited<ReturnType<typeof getKeepaProductByAsin>>
+): AffarioProductCandidateResult {
   return {
     product: mapKeepaProductToAffarioCandidate(keepaResult.product),
     internalKeepaData: getInternalKeepaData(
