@@ -1150,6 +1150,14 @@ export async function getKeepaProductByAsin(
     estimatedTokenCost: KEEPA_PRODUCT_REQUEST_ESTIMATED_TOKENS,
   });
 
+  return decodeKeepaProductResponse(payload, normalizedAsin, tokenBudgetStatus);
+}
+
+export function decodeKeepaProductResponse(
+  payload: Record<string, unknown>,
+  normalizedAsin: string,
+  tokenBudgetStatus: KeepaTokenBudgetStatus,
+): KeepaProductResult {
   const mappedProduct = mapProduct(payload, normalizedAsin);
 
   return {

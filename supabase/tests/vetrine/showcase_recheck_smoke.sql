@@ -1,0 +1,134 @@
+-- AFFARIO-TEST only. All synthetic editorial and ledger changes are rolled back.
+begin;
+set local search_path = showcase_private, pg_catalog;
+do $$
+declare
+  t timestamptz:=date_trunc('second',statement_timestamp())-interval '2 seconds';
+  base_obs timestamptz:=t-interval '1 minute';
+  actor uuid:=gen_random_uuid(); b bigint; cat bigint; i bigint; e bigint; o bigint;
+  root_slot_num smallint; n integer; asin_value text; family uuid; stamp bigint;
+  published jsonb; reserve jsonb; outcome jsonb; proof jsonb; evaluation jsonb;
+  op bigint; dispatch uuid:=gen_random_uuid(); denied boolean; today date;
+begin
+  if showcase_private.simulation_target() is distinct from 'lwaehxhjrdvpqousunnf' then
+    raise exception 'AFFARIO-TEST required';
+  end if;
+  if (statement_timestamp() at time zone 'Europe/Rome')::time<time '06:00' then
+    raise exception 'Run the editorial smoke outside the Rome automatic pause';
+  end if;
+  if exists(select from showcase_settings where worker_state<>'off' or publication_state<>'off') then
+    raise exception 'Expected both switches off';
+  end if;
+  insert into auth.users(id,email) values(actor,'recheck-fixture-'||actor||'@example.invalid');
+  insert into showcase_members(user_id,role,enabled) values(actor,'admin',true);
+  insert into showcase_brands(code,name,normalized_name) values ('3b-fixture','Synthetic','synthetic') returning id into b;
+  select id,root_slot into strict cat,root_slot_num from showcase_categories where code='smartphone';
+  stamp:=extract(epoch from statement_timestamp())::bigint;
+  for n in 1..2 loop
+    asin_value:='B0RCHK000'||n;
+    family:=gen_random_uuid();
+    insert into public.products(asin,amazon_domain,title) values(asin_value,8,'Synthetic recheck fixture');
+    insert into showcase_identities(asin,category_id,brand_id,family_key,family_status,redirect_status,identity_payload,
+      source_provider,acquisition_key,source_observed_at)
+      values(asin_value,cat,b,family,'verified','clear','{"title":"Synthetic recheck fixture"}','keepa','3b-before-'||n,base_obs)
+      returning id into i;
+    insert into showcase_evaluations(identity_id,commercial_rev,acquisition_key,provider,license_version,evaluation_key,origin,
+      observed_at,acquired_at,knowledge_cutoff_at,evaluated_at,valid_until,price_cents,shipping_cents,total_cents,avg90_cents,
+      previous_min_cents,minimum_avg90_cents,result,record_class,valid90_seconds,algorithm_version,rules_version,config_version,manifest)
+    values(i,1,'3b-before-'||n,'keepa','synthetic-v1','3b-before-'||n,'fixture',
+      base_obs,base_obs,base_obs,base_obs,base_obs+interval '90 minutes',30000,0,30000,39888,
+      40000,30000,'eligible','absolute',7689600,'fixture','fixture',1,jsonb_build_object('episode_start',t-interval '24 hours'))
+      returning id into e;
+    insert into showcase_offers(identity_id,opening_evaluation_id,latest_evaluation_id,started_at,last_checked_at,status)
+      values(i,e,e,t-interval '24 hours',base_obs,'open') returning id into o;
+    insert into showcase_positions(offer_id,identity_id,root_category_id,root_slot,brand_id,family_key,section,slot,assigned_at,
+      editorial_deadline,approval_evaluation_id,approved_commercial_rev,approved_by,publication_price_cents,top_rank,top_deadline)
+    values(o,i,cat,root_slot_num,b,family,case when n=1 then 'published' else 'reserve' end,1,base_obs,
+      stamp+18000,e,1,actor,case when n=1 then 30000 end,case when n=1 then 1 end,case when n=1 then stamp+1200 end);
+  end loop;
+  select s into strict published from recheck_snapshot() s where s->>'section'='published';
+  select s into strict reserve from recheck_snapshot() s where s->>'section'='reserve';
+  if promote_simulated_reserve(reserve,published,'3b-unverified') then raise exception 'Unverified reserve promoted'; end if;
+  update showcase_positions set rev=rev+1 where id=(published->>'id')::bigint;
+  outcome:=apply_simulated_recheck(published,'3b-race',jsonb_build_object('kind','withdraw','reason','redirect','checkedAt',t));
+  if outcome->>'state'<>'late' or not exists(select from showcase_positions where top_rank=1) then
+    raise exception 'Old worker response overwrote administrative revision';
+  end if;
+  select s into strict published from recheck_snapshot() s where s->>'section'='published';
+  outcome:=apply_simulated_recheck(published,'3b-retire',jsonb_build_object('kind','withdraw','reason','price_increased','checkedAt',t));
+  if outcome->>'state'<>'withdrawn' or exists(select from showcase_positions where top_rank=1 or section='published')
+     or not exists(select from showcase_offers where id=(published->>'offerId')::bigint and status='closed') then
+    raise exception 'Withdrawal not atomic with Top 5';
+  end if;
+
+  proof:=jsonb_build_array(jsonb_build_object('segment_start',t-interval '9600 hours','segment_end',t,
+    'clip_start',t-interval '9600 hours','clip_end',t,'use_code','history','intervals',jsonb_build_array(
+      jsonb_build_object('starts_at',t-interval '9600 hours','ends_at',t-interval '48 hours','state','valid','cents',40000),
+      jsonb_build_object('starts_at',t-interval '48 hours','ends_at',t-interval '24 hours','state','unavailable','cents',null),
+      jsonb_build_object('starts_at',t-interval '24 hours','ends_at',t,'state','valid','cents',30000))));
+  evaluation:=jsonb_build_object('price_cents',30000,'shipping_cents',0,'total_cents',30000,'avg90_cents',39888,
+    'min90_cents',30000,'minimum_avg90_cents',30000,'previous_min_cents',40000,'result','eligible',
+    'record_class','absolute','valid90_seconds',7689600,'manifest',jsonb_build_object(
+      'episode_start',t-interval '24 hours','source_start',t-interval '9600 hours','qualified_start',true));
+  outcome:=apply_simulated_recheck(reserve,'3b-verify-reserve',jsonb_build_object('kind','verified','data',evaluation,
+    'chunks',proof,'acquisitionKey','3b-reserve-fresh','observedAt',t,'acquiredAt',t));
+  if outcome->>'state'<>'verified' then raise exception 'Valid reserve not rechecked: %',outcome; end if;
+  if not promote_simulated_reserve(outcome->'position',published,'3b-replace') then raise exception 'Verified reserve not promoted'; end if;
+  if promote_simulated_reserve(outcome->'position',published,'3b-replace') or exists(select from showcase_positions where top_rank is not null)
+     or (select count(*) from showcase_positions where section='published')<>1 then raise exception 'Invalid replacement or Top 5 inheritance'; end if;
+  if exists(select from read_showcase()) then raise exception 'Simulated offer escaped disabled projection'; end if;
+  set constraints all immediate;
+
+  today:=(statement_timestamp() at time zone 'Europe/Rome')::date;
+  insert into public.keepa_runtime_state(singleton,observed_at,tokens_left,refill_rate) values(true,clock_timestamp(),122,20)
+    on conflict(singleton) do update set observed_at=excluded.observed_at,tokens_left=excluded.tokens_left,refill_rate=excluded.refill_rate;
+  denied:=false;
+  begin
+    perform reserve_keepa('3b-below-reserve',1::smallint,1,'simulated_recheck',false,1::smallint,3,null,null);
+  exception when raise_exception then
+    if sqlerrm<>'Budget o riserva Keepa insufficiente' then raise; end if;
+    denied:=true;
+  end;
+  if not denied then raise exception '120 token reserve breached'; end if;
+  update public.keepa_runtime_state set tokens_left=125;
+  op:=reserve_simulated_recheck('3b-dispatch',1::smallint,3,i,cat);
+  denied:=false;
+  begin
+    perform dispatch_keepa(op,1,1,dispatch,true);
+  exception when raise_exception then
+    if sqlerrm<>'Invio non autorizzato' then raise; end if;
+    denied:=true;
+  end;
+  if not denied or not dispatch_keepa(op,1,1,dispatch,false) then raise exception 'Priority or first dispatch failed'; end if;
+  if dispatch_keepa(op,1,1,dispatch,false) then raise exception 'Duplicate dispatch accepted'; end if;
+  perform settle_keepa(dispatch,null,true,null);
+  if not exists(select from showcase_operations where id=op and status='uncertain' and actual_tokens is null) then
+    raise exception 'Ambiguous cost was released';
+  end if;
+  denied:=false;
+  begin
+    perform reserve_simulated_recheck('3b-next-hour',1::smallint,3,i,cat);
+  exception when raise_exception then
+    if sqlerrm<>'Ricontrollo precedente non riconciliato' then raise; end if;
+    denied:=true;
+  end;
+  if not denied then raise exception 'New cycle bypassed ambiguous dispatch'; end if;
+  perform settle_keepa(dispatch,2,false,'synthetic-3b-reply');
+  if not exists(select from showcase_operations where id=op and status='settled' and accounted_tokens=2 and budget_day=today) then
+    raise exception 'Late cost reconciliation mismatch';
+  end if;
+  insert into showcase_operations(kind,logical_key,operation_type,trigger_type,provider,status,cost_status,
+    priority,budget_day,accounted_tokens,lease_generation,rollup_counts)
+    values('rollup','3b-budget','fixture','manual','keepa','settled','certain',1,today,5760,1,'{}');
+  denied:=false;
+  begin
+    perform reserve_keepa('3b-exhausted',1::smallint,1,'simulated_recheck',false,1::smallint,1,null,null);
+  exception when raise_exception then
+    if sqlerrm<>'Budget o riserva Keepa insufficiente' then raise; end if;
+    denied:=true;
+  end;
+  if not denied then raise exception 'Daily budget breached'; end if;
+end
+$$;
+select 'PASS TEST: version conflict, withdrawal/Top 5, evidence, approved reserve promotion, no public exposure, priority, reserve, uncertain cost, late reconciliation and daily budget' result;
+rollback;
