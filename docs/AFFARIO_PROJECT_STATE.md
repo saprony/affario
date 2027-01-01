@@ -1,6 +1,6 @@
 # AFFARIO — Stato canonico del progetto
 
-Ultimo aggiornamento: 29 dicembre 2026.
+Ultimo aggiornamento: 1 gennaio 2027.
 
 ## 1. Scopo e autorità
 
@@ -2271,6 +2271,27 @@ piano Free sarà verificata in 2F. Lo schema fisico resta da approvare
 in 2G. Gli abbonamenti attuali sono confermati. Vale **FULL con ALERT
 OFF**, con Monitoring e Cron inattivi.
 
+## Chiusura della progettazione Vetrine — Fase 2G.2
+
+Baseline `master` `b24a7017dee1721b69f1d57237a10c40ca1f780b`.
+Approvato lo [schema fisico V1](VETRINE_DATABASE_DESIGN.md) con
+`showcase_identities`, `showcase_evidence_chunks`,
+`showcase_evaluation_evidence` e `showcase_admin_sessions` in aggiunta alle
+dodici tabelle A. La prova economica conserva gli input riusabili e
+immutabili delle decisioni. Restano distinti dati per fonte e algoritmi
+AFFARIO. La visione predittiva è futura e non autorizza raccolte.
+
+Priorità assoluta al lancio delle Vetrine con ASIN e variante esatti,
+Buy Box coerente, disponibilità verificata, convenienza dimostrabile e
+controllo editoriale del link Amazon. Discrepanza Amazon–Keepa comporta
+sospensione fino a verifica positiva. Ritirare offerte non più valide
+e lasciare liberi i posti senza offerte idonee.
+
+Restano aperti `price_history`, `price_history_id_seq` e
+`supabase_admin`. Connettività e permessi effettivi, acquisizione,
+replay, concorrenza, capacità minima e ripristino conservano i rispettivi
+gate. **FULL con ALERT OFF**, Monitoring e Cron inattivi.
+
 ## 17. Prossimo passo
 
 | Fase | Attività prevista |
@@ -2278,9 +2299,9 @@ OFF**, con Monitoring e Cron inattivi.
 | 2C | Proposta tecnica e decisioni 2C.1–2C.8 consolidate in 2C.9 |
 | 2D.1 | Consolidamento documentale del dimensionamento economico |
 | 2E.1 | Consolidamento documentale di sicurezza e autorizzazioni |
-| **2F — Prossima** | Revisione critica complessiva dell'architettura Vetrine |
-| 2G | Approvazione definitiva dello schema |
-| 2H | Implementazione progressiva |
+| 2F — Conclusa | Revisione critica complessiva con GO CON CONDIZIONI |
+| 2G — Conclusa a livello progettuale | Alternativa A approvata con 16 nuove tabelle, incluse identità, porzioni di prova, relazioni di prova e sessioni admin |
+| **2H.1 — Prossima** | **Verifiche tecniche pre-implementazione e chiusura dei gate di sicurezza** |
 
 L'implementazione includerà motore di selezione delle offerte, gestione
 del budget e degli aggiornamenti, area amministrativa autenticata,

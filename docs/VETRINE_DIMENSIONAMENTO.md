@@ -116,13 +116,42 @@ indici e crescita complessiva con la conservazione approvata.
 | 80% | 400 MB | Decidere come contenere la crescita e riesaminare la capacità |
 | 90% | 450 MB | Dare priorità alla capacità residua e valutare una pausa delle acquisizioni differibili |
 
-## Esito e prossimo passo
+## Parametri iniziali approvati in 2G
 
-Esito favorevole a livello di simulazione per l'avvio proposto.
-Si mantengono gli abbonamenti attuali. Restano aperte la validazione
-operativa dei costi Keepa e Supabase, la sostenibilità dei picchi e la
-validazione delle regole di conservazione. Il prossimo passo è la
-**Fase 2E — Sicurezza e autorizzazioni**.
+Sono requisiti definitivi il tetto Keepa del **20%**, la riserva minima
+di **120 token**, la priorità utente, la pausa automatica **00:00–06:00**
+Europe/Rome e la protezione del database. Il disegno approvato attribuisce
+una sola spesa per invio, sul giorno di dispatch, con prenotazione e
+riconciliazione degli incerti. I 150 candidati nuovi al giorno, discovery
+80/0/20, tranche fino a 5 ASIN e 20 token prudenziali, verifiche dei
+pubblicati distribuite nell’ora e finestre 06/12/18 sono parametri di avvio.
+La validità diurna massima di 90 minuti e la deroga serale fino alle 07:00
+restano regole editoriali.
 
-Resta vigente **FULL con ALERT OFF**, con Monitoring e Cron inattivi.
-Il consolidamento ha valore documentale.
+La simulazione 2G.1 assume circa **249,5 MB** totali, inclusi 39,4 MB
+storici, 84,9 MB per 450 ASIN aggiuntivi con storico e indici, 17,1 MB
+di valutazioni recenti, 60 MB di prove e audit, 18,6 MB di operazioni,
+21,5 MB di riepiloghi e 8 MB di margine operativo. È una stima,
+da verificare anche con heap, indici, TOAST e spazio di manutenzione.
+Le durate iniziali sono 7 giorni per scarti, 30 per idonei non usati e
+verifiche di sola freschezza superate, 36 mesi per decisioni editoriali
+e prove, 30 giorni per log ordinari, 90 per anomalie e 24 mesi per
+riepiloghi contabili. Proteggere le evidenze referenziate. Riesaminare
+le serie inattive dopo 24 mesi per il patrimonio di valore e 90 giorni
+per candidati senza riferimenti o interesse persistente. Le licenze
+prevalgono. Backup cifrato giornaliero, sette copie, RPO 24 ore come
+obiettivo e RTO da misurare.
+
+A 250 MB misurare crescita e limitare l’ammissione di nuove serie.
+A 350 MB ridurre persistenza differibile e applicare le rotazioni
+approvate. A 400 MB fermare nuove serie e attività Vetrine differibili.
+A 450 MB consentire solo scritture Vetrine essenziali, preservando
+ritiri, ledger e tracce attive. Il lancio privilegia offerte vere e
+dimostrabili, anche a capienza parziale. Le ottimizzazioni avanzate di
+token, frequenze, spazio e statistiche sono post-lancio e basate su
+misure operative. Ogni nuova raccolta statistica richiede autorizzazione
+separata.
+
+Fase 2G conclusa a livello progettuale. Prossimo passo **2H.1 — Verifiche
+tecniche pre-implementazione e chiusura dei gate di sicurezza**.
+**FULL con ALERT OFF**, Monitoring e Cron inattivi.

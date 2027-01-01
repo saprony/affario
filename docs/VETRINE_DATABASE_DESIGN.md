@@ -1,140 +1,110 @@
-# Vetrine AFFARIO — Progettazione tecnica del database
+# Vetrine AFFARIO — Schema fisico definitivo V1
 
-## Stato e riferimenti
+## Approvazione 2G.2
 
-La Fase 2C.9 consolida la proposta tecnica 2C e le decisioni 2C.1–2C.8.
-L'alternativa A è il riferimento approvato in via preliminare. Tabelle,
-colonne, vincoli e procedure qui descritti costituiscono una proposta. La Fase
-2G è riservata all'approvazione dello schema fisico. Le Vetrine sono da
-implementare. Il perimetro operativo resta **FULL con ALERT OFF**, con
-Monitoring e Cron invariati.
+Fase 2G conclusa a livello progettuale sulla baseline `master`
+`b24a7017dee1721b69f1d57237a10c40ca1f780b`. Il GO CON CONDIZIONI della 2F
+e il disegno 2G.1 confluiscono nell’alternativa A approvata con **16 nuove
+tabelle**. Alle dodici strutture A, incluso il centro notifiche, si
+aggiungono `showcase_identities`, `showcase_evidence_chunks`,
+`showcase_evaluation_evidence` e `showcase_admin_sessions`.
 
-- [Product Bible e DD-005](PRODUCT_BIBLE.md) — regole di prodotto ed economiche.
-- [Piano Vetrine V2.2](VETRINE_AFFARIO.md) — regole editoriali e operative, incluse le decisioni 2B.
-- [Visione Futura](AFFARIO_VISIONE_FUTURA.md) — misurazione e prospettiva predittiva.
-- [Stato progetto](AFFARIO_PROJECT_STATE.md) — evidenze, gate e roadmap.
+La priorità è lanciare Vetrine affidabili, anche con posti vuoti. Valgono
+[DD-001–005 e A8](PRODUCT_BIBLE.md), le [regole editoriali](VETRINE_AFFARIO.md)
+e **FULL con ALERT OFF**. Il prossimo passo è **2H.1 — Verifiche tecniche
+pre-implementazione e chiusura dei gate di sicurezza**.
 
-## Alternative e riuso
+### Veridicità dell’offerta
 
-| Aspetto | A — Lancio | B — Estensione |
-| --- | --- | --- |
-| Strutture nuove | 12 | 14 con provenienza avanzata e versioni delle osservazioni |
-| Integrità editoriale | Vincoli e transazioni sulle posizioni | Stessi invarianti |
-| Provenienza | Snapshot Keepa e valutazioni immutabili | Riferimenti per acquisizione e ricostruzione delle revisioni |
-| Costo e complessità | Minori scritture, meno operazioni e privilegi da gestire | Più scritture, spazio e manutenzione, minore lavoro di migrazione per una seconda fonte |
-| Uso consigliato | V1 con Keepa | Quando fonti, licenze o necessità di ricostruzione lo giustificano |
+Pubblicazione, promozione e riconferma richiedono ASIN e variante esatti,
+disponibilità verificata, Buy Box coerente con il prezzo mostrato,
+convenienza storica dimostrabile e controllo editoriale del collegamento
+Amazon. Il confronto verifica stessa variante, marketplace e base di
+prezzo, con spedizione considerata. Una discrepanza tra Amazon e Keepa
+sospende card, CTA e Top 5. Si registra l’esito datato negli eventi e si
+apre una segnalazione. Solo una nuova verifica positiva consente la
+ripubblicazione. Il prezzo in vetrina deriva dalla Buy Box verificata.
+Ogni offerta non più valida viene ritirata. La homepage legge la sola
+proiezione server-side.
 
-Il perimetro conta **13 tabelle pubbliche esistenti, 10 strutture utili di
-cui 8 dirette e 2 indirette, 12 nuove tabelle V1 proposte, 2 estensioni
-consigliate e 3 strutture statistiche future**. Le ultime tre sono comuni
-alla roadmap delle due alternative. Lo schema remoto non è stato nuovamente
-verificato. I conteggi della Fase 2A.1 sono evidenze storiche.
+## 1. Prova economica
 
-| Esistente | Uso e limite |
+**Acquisizione coerente.** Il lookup ordinario legge separatamente catalogo, ultimo snapshot, raw e storico. Lo storico può essere sovrascritto per `(asin, keepa_time)`. Per le Vetrine, ogni acquisizione ammissibile deve identificare ASIN richiesto e restituito, dominio richiesto e restituito, metrica, valuta, intervallo coperto, tempi di osservazione e acquisizione, eventuali limiti della fonte e revisione del normalizzatore. Le scritture che alimentano la prova devono rendere visibili insieme dati e revisione di acquisizione, con aggiornamento atomico per ASIN e protezione contro scritture fuori ordine. Questo contratto si applica anche ai refresh interattivi riusati dalle Vetrine. Fino alla verifica del contratto, un dato legacy può servire alla discovery. Per diventare prova deve essere riconciliato con un’acquisizione coerente che ne attesti anche il marketplace e la copertura. [Lookup corrente](../services/affarioProductLookup.ts) · [Persistenza Keepa](../services/keepaPersistence.ts)
+
+**Lettura completa.** Una lettura DB server-side in snapshot transazionale coerente acquisisce il punto immediatamente precedente al cutoff e percorre la finestra con cursore stretto su `keepa_time`, PK esistente per ASIN. Legge pagine limitate, verifica ordine e unicità, confronta il totale con un conteggio nello stesso snapshot e termina solo dopo una pagina vuota. Una pagina corta, il limite 5.001 del lookup o un minimo aggregato del fornitore non attestano completezza. Se il runtime non consente di mantenere lo stesso snapshot tra pagine, il collaudo deve validare un percorso equivalente prima del riuso. Prima dell’applicazione si confronta anche la revisione di acquisizione. Se è cambiata, si rilegge senza riusare pagine di revisioni diverse.
+
+**Copertura ed episodio.** La prova usa intervalli semichiusi fino all’istante di riferimento della valutazione. Lo stato precedente al cutoff vale quando appartiene a un tratto di copertura attestato. Prezzo valido, indisponibilità esplicita e tratto sconosciuto sono tre stati distinti. Silenzio della serie, dati parziali, valori discordanti o perdita del contesto di un punto non diventano continuità per interpolazione. L’inizio dell’episodio si ricostruisce a ritroso lungo la sequenza continua, disponibile e a prezzo invariato o in discesa, anche oltre il cutoff della classe quando serve a chiarirne il confine. Aumento di un centesimo o indisponibilità chiudono l’episodio. Una lacuna sospende l’offerta fino a quando il confine e la continuità siano dimostrabili. Il primo rilevamento editoriale non può diventare arbitrariamente l’inizio dell’episodio.
+
+| Classe | Confronto richiesto |
 | --- | --- |
-| `products`, `product_variants` | Identità ASIN e attributi. Metadati aggiornabili. Il parent ASIN aiuta a raggruppare e la famiglia commerciale va verificata. |
-| `buybox_price_history` | Prezzi Buy Box e spedizione nel tempo. Paginazione e controllo di completezza indispensabili. Un aggiornamento dello stesso punto può sostituire il valore precedente. |
-| `keepa_snapshots`, `keepa_raw_latest` | Prezzo, statistiche e dati originali. Il raw disponibile è l'ultima versione. La valutazione conserva i flag utilizzati all'epoca. |
-| `keepa_runtime_state`, `distributed_leases`, `abuse_rate_limits` | Telemetria, coordinamento e limiti. Servono un registro dei costi, un controllo della generazione del lease e ambiti amministrativi distinti. |
-| `product_search_query_cache`, `affario_pilot_metrics_daily` | Riuso indiretto di candidature e indicatori aggregati generali. Nessuna misura affidabile della domanda per ASIN. |
-| `keepa_history_points`, `price_alerts`, `price_history` | Fuori dal perimetro Vetrine. Dati personali degli alert separati. |
+| Assoluto | Dall’inizio dello storico qualificato dalla fonte. Serve evidenza che l’acquisizione includa l’inizio pertinente. La prima riga conservata nel DB da sola non basta. |
+| 365 giorni | Dai 365 giorni effettivi precedenti l’istante della valutazione. |
+| 180 giorni | Stesso contratto, su 180 giorni effettivi. |
+| 90 giorni | Stesso contratto, su 90 giorni effettivi. |
 
-La V1 riusa i servizi di persistenza, normalizzazione e lookup come punti
-d'integrazione, senza richiedere nuove colonne obbligatorie nel flusso
-ordinario. La persistenza Keepa esegue più scritture successive. Prima
-di applicare una valutazione verificare coerenza tra snapshot, raw e storico,
-anche dopo un'interruzione a metà acquisizione.
+Per ogni classe il minimo si calcola sul tratto comparabile **prima dell’intero episodio corrente**. Il tratto deve essere coperto, senza lacune che possano nascondere un minimo, e contenere almeno un prezzo precedente valido. I periodi di indisponibilità dimostrata non entrano nel minimo. L’intero episodio escluso deve essere identificabile. Una classe priva di prova o che non supera `100 × corrente ≤ 97 × minimo_precedente` lascia il posto alla successiva. Se nessuna supera, il prodotto esce dalla selezione Vetrine. Il filtro separato dei **63 giorni cumulativi validi su 90** non dimostra il record. Restano invariate le soglie inclusive 7/45/63, la media valida a 90 giorni con soglie iniziali 300/50 €, il Q25 ponderato e l’arrotondamento a 5 € successivo al calcolo, le fasce Score e le regole del risparmio. [DD-001–005](PRODUCT_BIBLE.md) · [Episodio e record](VETRINE_DATABASE_DESIGN.md)
 
-## Modello relazionale proposto
+**Evidenza conservata.** La valutazione conserva un manifesto con cutoff di conoscenza, acquisizione, revisione, prezzi e flag correnti, versione eseguibile degli algoritmi, parametri effettivi, esito di ciascuna classe esaminata, intervallo escluso e riferimenti alle porzioni immutabili. Ogni porzione contiene punti normalizzati e confini necessari a ricostruire gli intervalli, compresi stati di indisponibilità e lacune, prezzi e spedizione quando utilizzati, e prova di copertura della fonte. Si conservano i testimoni del confine dell’episodio, le porzioni usate per il minimo precedente e gli input dei 90 giorni usati per media, copertura, Score e Q25. Classi respinte per insufficienza conservano il motivo e il confine o la lacuna che lo dimostra. Per un confronto effettivamente calcolato si conserva il suo input riproducibile, anche quando il 3% non è raggiunto.
 
-Nelle specifiche `id` è un `bigint` generato salvo diversa indicazione,
-`T` è `timestamptz`, `?` indica nullabilità, `rev` è `bigint` iniziale 1.
-Gli altri campi sono obbligatori e forniti esplicitamente salvo default
-indicato. Importi in `integer` centesimi EUR e durate in secondi. I codici
-di stato sono `text` con valori ammessi versionati. `created_at` e
-`updated_at` sono `T` inizializzati al tempo DB. Gli indici elencati
-oltre a PK e unicità coprono letture operative, relazioni o pulizia. Le
-chiavi dell'archivio impediscono per default eliminazioni implicite.
-La sezione [Conservazione](#conservazione-2c4) specifica le durate da simulare.
+Le porzioni hanno confini stabili, con ritagli espliciti nel manifesto, e si riusano tra classi e valutazioni equivalenti. Un digest accelera deduplica e controllo d’integrità. I dati immutabili rimangono leggibili dopo correzioni dello storico. L’acquisizione successiva può produrre una nuova prova, senza modificare quella precedente. Il replay parte dal manifesto e dalle porzioni, indipendentemente da raw e storico correnti. Per uno scarto preliminare si conserva il fatto determinante, per esempio mercato discordante o media sotto soglia, senza calcolare né archiviare confronti di record inutilizzati. Questa è la porzione indispensabile di B. Il versionamento generalizzato di ogni punto dello storico e il registro multifornitore delle acquisizioni restano differiti.
 
-### Tabelle V1 — classe A
+## 2. Identità e atomicità editoriale
 
-| Tabella e finalità | Colonne proposte | Chiavi, vincoli e indici | Origine, accesso e cancellazione |
+**Identità.** La chiave commerciale è `(amazon-it, asin)`, indipendente dal fornitore. In V1 l’acquisizione Keepa deve attestare dominio Italia `8`, corrispondenza esatta dell’ASIN e valuta EUR per i prezzi. Una FK composta verso `products(asin, amazon_domain)`, con unicità di supporto e vincolo di dominio nella struttura Vetrine, protegge il collegamento al catalogo attuale. Le letture a supporto della prova verificano anche dominio del payload e appartenenza di snapshot e storico all’acquisizione. `provider`, versione di licenza e riferimenti di acquisizione restano distinti dalla chiave commerciale. Un futuro fornitore potrà descrivere la stessa identità con provenienza e condizioni proprie. La fusione delle osservazioni richiederà verifica di equivalenza di metrica, spedizione, disponibilità e copertura. [Client Keepa](../services/keepaClient.ts) · [Catalogo esistente](../supabase/migrations/20260820000000_create_keepa_storage.sql)
+
+L’approvazione registra attore, valutazione verificata e **revisione commerciale**. La revisione identifica titolo/modello e variante, marchio canonico, famiglia e categoria, immagine approvata e relativa dicitura, stato del redirect e destinazione Amazon. Se la fonte può sostituire l’immagine mantenendo lo stesso URL, la verifica deve identificare una versione stabile dell’asset oppure sospenderne l’uso in pubblicazione. Il link è generato server-side da marketplace e ASIN approvati con `affario-21`. Redirect segnalato o destinazione discordante sospendono posizione e Top 5. Con flag sconosciuto serve una verifica editoriale esplicita di quell’identità e destinazione. L’ASIN di arrivo di un redirect può seguire il proprio flusso di candidatura.
+
+`parent_asin` è un indizio per l’assegnazione della famiglia. Fusioni e scissioni richiedono un’anteprima di posizioni, duplicati ed esclusioni coinvolte. Al commit si invalidano le approvazioni interessate e si sospendono le pubblicazioni finché le nuove identità siano verificate. In fusione si propagano le esclusioni attive alla famiglia risultante. In scissione si mantengono sulle famiglie discendenti interessate finché un amministratore le riesamina. Un cambio di catalogo su attributi commerciali o un redirect rilevato da un refresh condiviso deve essere rilevabile dalla proiezione anche prima del successivo ciclo editoriale.
+
+**Transazioni.** Per il volume V1 si serializzano le mutazioni editoriali sul singleton `showcase_settings`. L’ordine è membership e sessione se pertinenti, singleton, identità commerciali ordinate, offerte ordinate, posizioni ordinate, quindi audit e notifiche. Le routine che cambiano identità, configurazione, esclusioni o posizioni rispettano lo stesso ordine. Il ledger Keepa ha una transazione propria. Né la lettura lunga né la rete avvengono sotto il blocco editoriale.
+
+- **Capienza.** Le posizioni appartengono a sette radici identificate, tre sezioni e slot `1–5`. Unicità di slot, ASIN/marketplace e offerta. La RPC ricontrolla quote configurate e capienze effettive. Una riduzione incompatibile richiede anteprima e rientro atomico approvato. Le sottocategorie classificano e possono limitare, senza aggiungere posti.
+- **Marchio e famiglia.** Si verifica sotto il blocco comune il massimo di due pubblicati per marchio/categoria. Un indice univoco parziale globale sulla famiglia dei pubblicati copre anche categorie diverse. La preferenza di massimo due per sottocategoria nelle categorie diversificate ammette deroga motivata, esclusa Smartphone.
+- **Validità e Top 5.** Vincoli di forma, FK composte e controllo differito al commit impediscono posizioni su episodi chiusi o appartenenti a identità incoerenti. Il rango Top 5 è unico `1–5`, riservato a pubblicati con record assoluto/365/180 e scadenza propria. Ritiro e rimozione Top 5 sono atomici. Una sostituzione promuove esclusivamente una riserva approvata e verificata di nuovo con tutti i requisiti. Se la verifica manca, il ritiro avviene subito e il posto resta libero in attesa di una promozione valida. Le nuove candidature possono scalzare soltanto altre opportunità.
+- **Risposte tardive.** La RPC confronta generazione della lease, revisione della sorgente, versioni di configurazione, identità, episodio e posizione attese, e ordine delle osservazioni. Una risposta superata può chiudere contabilmente il proprio tentativo. Per applicare una valutazione serve una nuova decisione sullo stato corrente. L’idempotenza vale anche per riconferma multipla, rinnovo e retry del commit. Il 3% per rinnovo usa l’ultimo riferimento editoriale e quello per ripresentazione il prezzo escluso, separatamente dal 3% del record. [Ciclo editoriale](VETRINE_AFFARIO.md)
+
+## 3. Budget Keepa
+
+**150 candidati nuovi distinti per giorno Europe/Rome**, inizialmente con discovery 80% generale, 0% domanda AFFARIO, 20% mirata. Il tetto Vetrine comprende verifiche manuali, discovery e invii automatici. Si applica `min(5.760, 20% del refill teorico del giorno civile)` arrotondato per difetto, con 5.520 token nel giorno di 23 ore al refill documentato e limite di 5.760 nel giorno di 25 ore. Il saldo deve lasciare almeno **120 token** dopo il costo prudenziale e gli impegni compatibili con quella rilevazione di saldo. La pausa automatica **00:00–06:00** vale anche per sostituzioni. Un esito tardivo può essere contabilizzato durante la pausa.
+
+I 35 pubblicati vengono distribuiti lungo ogni ora, a partire dalla fascia 06:00–07:00. Alle 06:00 hanno precedenza sulla discovery. I cicli di riserve e discovery delle 06/12/18 alimentano code distribuite, con Best Sellers separato dai picchi e nessuna chiamata aggiuntiva per Top 5. Si adottano inizialmente tranche automatiche fino a **5 ASIN e 20 token prudenziali**, controllate prima dell’invio. Il dispatcher usa il coordinamento condiviso con i refresh interattivi, riusa risultati sufficientemente freschi e completi e cede capacità alle richieste utente. Poi seguono pubblicati, riserve per sostituzioni, altre riserve, discovery e prodotti interessanti, con gli alert fuori esecuzione. Saldo inattendibile, pressione interattiva o budget insufficiente differiscono il lavoro. Le offerte scadono secondo le regole ordinarie.
+
+| Momento | Regola contabile |
+| --- | --- |
+| Prenotazione | Sotto blocco comune Keepa, creare un tentativo con ID locale e costo massimo stimato. Sottrarre spesa certa, prenotazioni aperte e accantonamenti pertinenti. Una prenotazione scaduta può essere liberata solo se il tentativo non è stato autorizzato all’invio. |
+| Autorizzazione all’invio | Rivalutare priorità, saldo, pausa, lease e budget. Registrare prima della rete il passaggio irrevocabile a `sending`, l’ID di invio e il giorno Europe/Rome di dispatch. Una prenotazione presa il giorno prima viene riammessa sul nuovo giorno. Un invio automatico a cavallo della mezzanotte è prevenuto anche al confine del dispatcher. |
+| Risposta certa | Aggiornare una sola riga per invio, sostituendo l’accantonamento con il costo attribuibile. Una richiesta batch conta una volta. Eventuali righe figlie, azioni editoriali e valutazioni non aggiungono costi. |
+| Timeout o crash ambiguo | Conservare il costo prudenziale. Il recupero legge prima l’invio e i risultati persistiti. Un segnale di saldo aggregato non attribuisce da solo un costo al singolo tentativo. Vietare retry automatici dello stesso invio e disabilitare retry HTTP impliciti. Un nuovo invio distinto richiede esito chiarito oppure autorizzazione esplicita dopo verifica operativa, con nuova prenotazione. |
+| Cambio giorno | La spesa rimane sul giorno di dispatch. L’incerto dei giorni precedenti pesa sul saldo finché può influenzarlo e sulla nuova capacità di ammissione finché non viene riconciliato o chiuso prudenzialmente al massimo, una volta sola. Conservare il blocco di replay indipendentemente dalla chiusura contabile. Una risposta tardiva aggiorna il giorno originario con una rettifica idempotente. |
+
+La simulazione 2F dà **4.597 token** all’avvio a 4 token per ricontrollo e **4.897** nel picco Best Sellers. A pieno regime, stress a 5 e Best Sellers concentrato danno **6.337**. Il picco simultaneo di **1.220 token** supera già il saldo teorico utilizzabile di 1.080 al netto della riserva. Prima di aumentare verso 350 candidati servono prove su costi di storico e refresh, capacità serale e delle 06:00, contesa interattiva e riconciliazione. [Dimensionamento 2D](VETRINE_DIMENSIONAMENTO.md)
+
+## 4. Schema fisico approvato
+
+Tutte le nuove tabelle sono in `showcase_private`. Convenzioni della tabella seguente: `id` è `bigint` identity, `T` è `timestamptz`, `rev` è `bigint` monotono, `?` indica campo opzionale. Importi in `integer` centesimi, somme ponderate e confronto del 3% in tipi a capacità adeguata. Stati testuali con valori ammessi. FK `RESTRICT` sulle evidenze e sugli oggetti di dominio, salvo le eccezioni esplicite sotto. Indicizzare le FK usate in join o cancellazioni se la PK o un altro indice non le copre.
+
+**Accessi nella tabella.** `A` amministrazione, `W` worker, `P` proiezione pubblica server-side, `M` manutenzione controllata. Le lettere indicano capacità tramite RPC, anche quando una funzione produce solo una parte delle colonne. I login applicativi hanno `EXECUTE` sulle firme assegnate e zero DML diretto.
+
+| Tabella e finalità | Campi e tipi principali | PK, FK, vincoli e indici | Accesso, retention e dimensione indicativa |
 | --- | --- | --- | --- |
-| `showcase_categories` — tassonomia | `id`, `code text`, `name text`, `parent_id bigint?`, `enabled bool=true`, `display_order smallint=0`, `min_avg90_cents integer?`, `initial_min_avg90_cents integer?`, `prefer_diversification bool?`, `published_limit, reserve_limit, opportunity_limit smallint?`, `rev`, `created_at, updated_at` | PK id, codice unico, padre FK e indicizzato. Due livelli senza cicli, sette radici previste, soglia obbligatoria alla radice. Null in sottocategoria abilita ereditarietà. Quote effettive 0–5, iniziali 5 per sezione. | Configurazione amministrativa, letture frequenti e scritture rare. Disattivare le voci referenziate. |
-| `showcase_brands` — marchi editoriali | `id`, `code, name, normalized_name text`, `aliases text[]=[]`, `enabled bool=true`, `rev`, `created_at, updated_at` | PK id, codice e nome normalizzato unici. Alias ambigui e affiliazioni commerciali da verificare. | Configurazione amministrativa, letture frequenti. Disattivazione prima dell'eventuale cancellazione esplicita. |
-| `showcase_category_brands` — associazioni e priorità | `category_id, brand_id bigint`, `priority text=NORMAL`, `enabled bool=true`, `rev`, `created_at, updated_at` | PK categoria/marchio, FK alle due anagrafiche, indice inverso per marchio. Priorità alta, normale o ridotta. | Lettura a ogni pianificazione, modifica occasionale. Disattivare le associazioni e conservare l'audit. |
-| `showcase_settings` — parametri condivisi | `id smallint=1`, `config_version bigint=1`, `published_duration_sec, reserve_duration_sec integer=259200`, `opportunity_duration_sec, top_duration_sec, grace_duration_sec integer=86400`, `published_refresh_sec integer=3600`, `day_validity_sec integer=5400`, `review_times time[]=[06:00,12:00,18:00]`, `timezone text=Europe/Rome`, `vacation_started_at T?`, `paused_total_sec bigint=0`, `operational_parameters jsonb={}`, `updated_at` | PK singleton. Durate e frequenze validate, proprietà JSONB ammesse esplicitamente. | Configurazione iniziale e modifiche amministrative, letture frequenti. Un record corrente, versioni nell'audit. |
-| `showcase_evaluations` — valutazioni anche scartate | Dettaglio sotto | PK id, chiave idempotente unica, FK ad ASIN, snapshot, categoria, sottocategoria e marchio. Indici ASIN/tempo, categoria/tempo e snapshot. Indice parziale per esiti idonei se richiesto dalle query. | Elaborazioni AFFARIO, scritture a valutazione, letture operative e analitiche. Append-only salvo cancellazione autorizzata. |
-| `showcase_offers` — episodi commerciali | `id`, `asin text`, `category_id, brand_id bigint`, `subcategory_id bigint?`, `family_key text`, `opening_evaluation_id, latest_evaluation_id bigint`, `started_at, last_checked_at T`, `last_checked_cents integer?`, `economic_status text`, `valid_until, closed_at T?`, `close_reason text?`, `rev`, `created_at, updated_at` | PK id, FK al prodotto, classificazione e valutazioni coerenti per ASIN. Un solo episodio aperto per ASIN. Indici categoria/stato e scadenze attive. | Motore, scrittura a controllo pertinente. Archivio degli episodi chiusi. |
-| `showcase_positions` — collocazione corrente | `id`, `offer_id, category_id bigint`, `section text`, `position smallint`, `assigned_at T`, `editorial_deadline_sec bigint`, `grace_deadline_sec bigint?`, `publication_price_cents, last_renewal_price_cents integer?`, `last_renewed_at T?`, `approval_evaluation_id bigint?`, `reviewed_identity_at T?`, `editorial_override_reason text?`, `top_rank smallint?`, `top_assigned_at T?`, `top_deadline_sec bigint?`, `rev`, `created_at, updated_at` | PK id, FK offerta unica, categoria coerente, FK valutazione. Unicità categoria/sezione/posizione, posizioni 1–5. Rango Top 5 unico 1–5, solo pubblicati idonei; altri vincoli transazionali sotto. | Letture pubbliche e amministrative, scritture a movimento. Rimozione della posizione con evento contestuale. |
-| `showcase_exclusions` — esclusioni e riabilitazioni | `id`, `scope text`, `asin, family_key text?`, `offer_id bigint?`, `excluded_price_cents integer?`, `reason_code text`, `created_by uuid?`, `effective_at T`, `ended_at T?`, `end_reason text?`, `rev` | PK id, FK prodotto, offerta e membro ove presenti. Chiave e prezzo obbligatori secondo ambito. Unicità parziali e indici per esclusioni attive di offerta, ASIN o famiglia. | Scrittura editoriale, lettura a candidatura. Conservazione delle esclusioni attive e audit delle concluse. |
-| `showcase_events` — audit e versioni | `id`, `event_key, event_type, actor_type, entity_type, entity_key text`, `actor_id uuid?`, `offer_id, evaluation_id, category_id, operation_id bigint?`, `previous_state, new_state jsonb?`, `reason_code text?`, `config_version bigint?`, `occurred_at T=now` | PK id, chiave evento unica, FK contestuali. Indici tempo, offerta/tempo e categoria/tempo. | Scrittura nella transazione editoriale o amministrativa. Payload minimo con differenze approvate, senza copie sorgente. |
-| `showcase_operations` — pianificazione, tentativi e contabilità | Dettaglio sotto | PK id, FK autocorrelata, prodotto, categoria e offerta ove presenti. Unicità operazione logica/tentativo, una esecuzione attiva per operazione, identificativo richiesta univoco per fonte ove disponibile. | Scritture frequenti dal pianificatore e dalle verifiche. Pulizia dei log separata dalla durata dei movimenti contabili. |
-| `showcase_notifications` — centro notifiche | `id`, `deduplication_key, notification_type, severity text`, `category_id, offer_id, operation_id bigint?`, `asin text?`, `details jsonb={}`, `first_seen_at, last_seen_at T`, `occurrences integer=1`, `acknowledged_at, resolved_at T?`, `updated_at` | PK id, FK contestuali, unicità parziale della chiave aperta e indice gravità/data per notifiche aperte. Gravità Informativo, Attenzione, Critico. | Scrittura sulle anomalie con accorpamento delle ricorrenze, lettura amministrativa. Nessuna email prevista. |
-| `showcase_members` — elenco amministrativo | `user_id uuid`, `role text`, `enabled bool=false`, `rev`, `created_at, updated_at` | PK e FK a `auth.users`. Un solo amministratore attivo in V1 con gli altri profili inattivi. | Lettura a ogni azione protetta, modifiche eccezionali. Disattivare prima di eliminare un account e trattare separatamente i riferimenti di audit. |
+| `showcase_categories` · tassonomia e quote | `id, code/name text, root_slot smallint?, parent_id bigint?, enabled bool, display_order smallint, min_avg90_cents/initial_min_avg90_cents integer?, published_limit/reserve_limit/opportunity_limit smallint?, prefer_diversification bool?, rev` | PK `id`, `code` unico, FK `parent_id` indicizzata. Radici uniche `1–7`, due livelli, soglia alla radice, ereditarietà e quote effettive `0–5`. | A gestisce, W legge, P nome/ordine pubblici. Vita della configurazione, disattivazione se referenziata. Decine di righe, <0,2 MB. |
+| `showcase_brands` · marchio canonico | `id, code/name/normalized_name text, aliases text[], enabled bool, rev` | PK `id`, codice e nome normalizzato unici. Alias normalizzati e senza collisioni, validati nella transazione di configurazione. | A gestisce, W legge, P solo eventuale nome approvato. Vita della configurazione. Centinaia di righe, <0,5 MB. |
+| `showcase_category_brands` · priorità discovery | `category_id/brand_id bigint, priority text, enabled bool, rev` | PK composta, FK alle anagrafiche, indice inverso per marchio, priorità alta/normale/ridotta. | A gestisce, W legge. Vita della configurazione. Centinaia di righe, <0,5 MB. |
+| `showcase_settings` · configurazione globale e orologi | `id smallint, config_version rev, publication_state/worker_state text, editorial_durations_sec integer`, colonne tipizzate per sezione, `grace_sec/refresh_sec/day_validity_sec integer, review_times time[], timezone text, vacation_started_at T?, paused_total_sec bigint` | PK singleton `1`, timezone `Europe/Rome`, intervalli e orari ammessi. Parametri economici protetti e limite budget definiti una sola volta nella regola eseguibile. | A legge/modifica campi ammessi, W legge, P esiti derivati. Una riga, versioni storiche negli eventi. |
+| **`showcase_identities`** · identità e revisione corrente | `id, marketplace/asin text, amazon_domain smallint, family_key uuid?, family_status/redirect_status text, brand_id/category_id/subcategory_id bigint?, commercial_rev rev, identity_payload jsonb, source_provider/acquisition_key text, source_observed_at T, updated_at T` | PK `id`, unico marketplace/ASIN, FK composta al catalogo, FK classificazioni. Indici famiglia e fonte; famiglia certa obbligatoria per approvare. Payload tipizzato e limitato a variante, modello, immagine, dicitura e destinazione. Chiave famiglia assegnata editorialmente e tracciata negli eventi. | A verifica/riclassifica, W aggiorna con controlli, P legge campi approvati. Vita commerciale e dipendenze; circa 0,7–2 KiB/identità. |
+| `showcase_evaluations` · calcolo e manifesto | `id, identity_id bigint, commercial_rev rev, acquisition_key/provider/license_version text, snapshot_id bigint?, origin/evaluation_key text, observed_at/acquired_at/knowledge_cutoff_at/evaluated_at/valid_until T`, centesimi per componenti e totale, media/minimo/target/risparmio e soglia, `score smallint?, advice_code/result/record_class text?, reason_codes/anomalies text[], coverage_seconds bigint[]`, `rules_version/algorithm_version text, config_version bigint, manifest jsonb` | PK `id`, chiave valutazione unica, FK identità, classificazioni storiche e snapshot diagnostico opzionale con `SET NULL`. Corrispondenza identità/acquisizione con evidenze. Manifesto contiene ordinamento, copertura, identità effettiva e valori applicati. Indici identità/tempo, esito/scadenza, snapshot. | W inserisce, A legge, P soli valori validati, M scadenze. Append-only. Scarti 7 giorni, idonei non usati 30 giorni entro cap, decisioni editoriali 36 mesi e riferimenti attivi protetti. Circa 2 KiB/riga come ipotesi da misurare, porzioni escluse. |
+| **`showcase_evidence_chunks`** · input economici riutilizzabili | `id, identity_id bigint, provider/metric/license_version/encoding_version text, segment_start/segment_end T, digest bytea, point_count integer, evidence bytea, created_at T` | PK `id`, FK identità, unicità di deduplica per identità/fonte/metrica/intervallo/versione/digest con verifica dei byte. Payload decodificabile e validato. Indici fonte e identità/intervallo. | W inserisce via validazione, A può leggere per replay, M purge. Immutabile mentre referenziata. Stima iniziale 10–30 byte compressi per punto più overhead, da misurare anche per serie dense. |
+| **`showcase_evaluation_evidence`** · manifesto con integrità referenziale | `evaluation_id/chunk_id bigint, ordinal integer, use_code text, clip_start/clip_end T` | PK `(evaluation_id, ordinal)`, FK a valutazione e porzione, indice inverso su `chunk_id`. Identità e fonte coerenti, ritagli e completezza del manifesto validati al commit. Cancellazione dei link con la valutazione, mai a cascata verso la porzione. | W inserisce atomicamente con la valutazione, A legge per replay, M purge. Retention della valutazione. Circa 0,1–0,2 KiB/link con indici. |
+| `showcase_offers` · episodio | `id, identity_id bigint, opening_evaluation_id/latest_evaluation_id bigint, started_at/last_checked_at T, status text, closed_at T?, close_reason text?, rev` | PK `id`, FK identità e valutazioni coerenti, unico episodio aperto per identità, indici identità/tempo e stato. Prezzo e validità derivati dall’ultima valutazione applicata. Chiusura e ritiro nello stesso commit. | A/W transizioni permesse, P solo pubblicati idonei. 36 mesi per episodi con decisione editoriale, altrimenti fino a 30 giorni. Circa 0,5–1 KiB/episodio. |
+| `showcase_positions` · slot e Top 5 | `id, offer_id/identity_id/root_category_id/brand_id bigint, family_key uuid?, section text, slot smallint, assigned_at T, editorial_deadline/grace_deadline bigint?, approval_evaluation_id bigint?, approved_commercial_rev rev?, approved_by uuid?, publication_price_cents/renewal_price_cents integer?, renewed_at T?, override_reason text?, top_rank smallint?, top_deadline bigint?, rev` | PK `id`, FK composte coerenti e FK approvazione/membro; unici offerta, identità, radice/sezione/slot, rango Top e famiglia dei pubblicati. Indici categoria/marchio/sezione e scadenze. Scadenze editoriali in secondi sull’orologio al netto delle ferie. | A e W con transizioni distinte, P proiezione. Solo stato corrente, max 105 righe, <0,3 MB. Archivio nei relativi eventi. |
+| `showcase_exclusions` · esclusioni e riabilitazioni | `id, scope text, identity_id/offer_id bigint?, family_key uuid?, excluded_price_cents integer?, reason_code text, actor_id uuid, effective_at T, ended_at T?, rev` | PK `id`, FK a identità/offerta/membro ove applicabili, chiavi e prezzo obbligatori secondo ambito, unici parziali per esclusioni aperte. Chiave famiglia stabile verificata dalla RPC di riclassificazione. | A gestisce, W legge, P solo effetto derivato. Attive fino a riesame secondo l’ambito, concluse 36 mesi. Circa 0,5–1 KiB/riga. |
+| `showcase_events` · audit e configurazione storica | `id, event_key/event_type/actor_type/entity_type/entity_key text, actor_id uuid?, evaluation_id/offer_id/category_id bigint?, previous_state/new_state jsonb?, reason_code text?, config_version bigint?, occurred_at T` | PK `id`, chiave evento unica, FK contestuali, indici tempo, contesto/tempo e valutazione. Audit append-only, payload ammesso per evento, riferimento stabile minimalista per entità eliminabili. Redazione per fonte tramite manutenzione supervisionata. | A legge, A/W generano eventi soltanto nelle RPC relative. 36 mesi per decisioni e audit amministrativo, 90 giorni per anomalie tecniche, log ordinari 30. Circa 0,5–1,5 KiB/evento. |
+| `showcase_operations` · coda, invii e costi | `id, kind/logical_key/operation_type/trigger_type/status/cost_status/provider text, attempt_no smallint?, provider_request_key text?, dispatch_id uuid?, identity_id/offer_id/category_id bigint?, priority smallint, scheduled_at/reservation_until/dispatched_at/completed_at/telemetry_at T?, budget_day date?, reserved_tokens/actual_tokens/accounted_tokens integer?, lease_generation bigint, rev, error_code text?, rollup_counts jsonb?` | PK `id`, chiavi parziali per operazione tentativo e invio, un solo tentativo aperto per operazione, identificativo provider unico se realmente disponibile. Indici coda, giorno/fonte, riconciliazione, ASIN. Tipi riga per lavoro, tentativo e riepilogo, con vincoli condizionali. Primitiva di dispatch e rettifica idempotenti. | W accoda/contabilizza, A consulta e richiede verifiche vincolate. Dettaglio ordinario 30 giorni, anomalie 90, riepiloghi contabili 24 mesi. Incerti e chiavi anti-replay protetti fino alla chiusura e alla scadenza del relativo orizzonte di retry. Circa 0,55 KiB/invio ordinario come obiettivo, da misurare. |
+| `showcase_notifications` · stato del centro notifiche | `id, deduplication_key/type/severity text, category_id/identity_id/offer_id/operation_id bigint?, first_seen_at/last_seen_at T, occurrences integer, acknowledged_at/resolved_at T?, acknowledged_by/resolved_by uuid?, rev` | PK `id`, FK contestuali indicizzate; per operazione temporanea `SET NULL` e contesto minimo persistito. Una chiave aperta per anomalia, indice gravità e data sulle aperte. | A presa in carico/risoluzione, W rileva e deduplica. Aperte finché pertinenti, risolte 90 giorni. Circa 0,5–1 KiB/segnalazione. |
+| `showcase_members` · autorizzazione amministrativa | `user_id uuid, role text, enabled bool, rev, created_at/updated_at T` | PK `user_id`, FK `auth.users`, unico admin attivo per indice parziale. Redattore e Osservatore inattivi in V1. | A tramite procedura vincolata; verifica server nelle mutazioni. Vita account, disattivazione prima di rimozione. Poche righe. |
+| **`showcase_admin_sessions`** · sessioni e conferme monouso | `id uuid, kind text, auth_session_id uuid, user_id uuid, parent_session_id uuid?, member_rev bigint, issued_at/last_seen_at/expires_at T, revoked_at/consumed_at T?, action_code/resource_key text?, expected_rev bigint?, mfa_verified_at T?` | PK `id`, FK membro e sessione padre, unicità sessione applicativa per `auth_session_id`, indici membro/scadenza. Conferma legata a sessione, azione, risorsa e versione, consumata nella stessa transazione dell’azione. | Solo flusso A autenticato. Sessioni e conferme fino a 7 giorni dopo chiusura/scadenza, audit essenziale separato. Poche righe per sessione e azione sensibile. |
 
-#### Colonne di valutazioni e operazioni
-
-| Gruppo | Colonne proposte |
-| --- | --- |
-| Valutazione — identificazione e provenienza | `id`, `asin text`, `category_id, subcategory_id, brand_id, snapshot_id bigint?`, `family_key text?`, `provider, origin, evaluation_key text`, `observed_at T?`, `acquired_at, evaluated_at, knowledge_cutoff_at T`, `source_revision text?` |
-| Valutazione — importi e storico | `price_cents, shipping_cents, total_cents, avg90_cents, min90_cents, required_avg90_cents, previous_min_cents integer?`, `availability, history_quality text`, `previous_min_at, continuous_period_start, history_start_at, history_end_at T?`, `record_class text?`, `record_improvement_pct numeric(12,6)?`, `record_evidence jsonb={}`, `valid_buybox_seconds_90, unavailable_seconds_90, unknown_seconds_90 bigint?`, `history_truncated bool?` |
-| Valutazione — esito | `score smallint?`, `advice_code text?`, `target_cents, potential_savings_cents integer?`, `savings_status, identity_status, image_status, result text`, `is_redirect_asin bool?`, `anomaly_codes, reason_codes text[]=[]`, `algorithm_version, rules_version text`, `config_version bigint`, `valid_until T?`, `created_at` |
-| Operazione — identità e pianificazione | `id`, `logical_key, operation_type, trigger_type, status text`, `attempt_no smallint=1`, `parent_operation_id, category_id, offer_id bigint?`, `provider, asin text?`, `priority smallint`, `scheduled_at T`, `started_at, completed_at, retry_after T?`, `lease_generation bigint=0`, `rev`, `created_at, updated_at` |
-| Operazione — costo | `budget_day date`, `reserved_tokens integer=0`, `actual_tokens, tokens_before, tokens_after integer?`, `cost_status text`, `provider_request_key, error_code text?`, `telemetry_at T?` |
-
-Qualità e integrità delle valutazioni richiedono importi non negativi,
-Score 0–100, importi assenti distinti da zero, durate coerenti con la
-finestra ed evidenze anteriori o pari al limite di conoscenza. Il JSONB
-delle evidenze registra per ciascuna classe minimo, periodo escluso,
-copertura, lacune ed esito. Gli indici delle operazioni servono la coda
-per priorità e data, il budget per fonte/giorno/stato, la riconciliazione
-e le consultazioni per ASIN. I costi sono non negativi.
-
-### Estensioni successive e future
-
-| Classe e tabella | Colonne proposte | Integrità, indici e uso |
-| --- | --- | --- |
-| B — `provider_acquisitions` | `id`, `provider, provider_object_key, acquisition_key, data_class, license_policy_version, usage_status text`, `operation_id bigint?`, `asin text?`, `source_observed_at, retention_until, deleted_at T?`, `acquired_at T`, `source_reference, content_hash text?` | PK id, chiave acquisizione unica, FK operazione e prodotto. Indici fonte/tempo, ASIN/tempo e scadenze. Una scrittura per acquisizione pertinente, cancellazione e uso per fonte. |
-| B — `market_observation_versions` | `id`, `asin, provider, metric, availability, quality text`, `acquisition_id bigint`, `observed_at, known_from T`, `known_until T?`, `price_cents, shipping_cents, total_cents integer?`, `revision_no integer=1` | PK id, FK acquisizione e prodotto. Unicità fonte/ASIN/metrica/osservazione/revisione, intervalli di conoscenza senza sovrapposizioni. Indici ASIN/tempo, acquisizione e revisione corrente. Scritture selettive per revisioni, conservazione per fonte. |
-| C — `analysis_presentations` | `id`, `evaluation_id bigint`, `presentation_key, origin, public_mode, presentation_version text`, `shown_at T`, `advice_shown, target_shown, savings_shown bool` | PK id, FK valutazione e chiave evento unica. Indici valutazione/tempo e tempo. Scrittura per effettiva presentazione autorizzata. |
-| C — `analysis_outcomes` | `id`, `evaluation_id bigint`, `presentation_id bigint?`, `anchor_at, computed_at T`, `observation_end_at, first_target_at T?`, `horizon_days smallint`, `assessment_version, outcome_status, evidence_quality, source_mode text`, `minimum_after_cents, additional_saving_cents integer?`, `drop_pct numeric(12,6)?`, `longest_opportunity_sec, total_opportunity_sec, valid_observation_sec, unavailable_sec, unknown_sec bigint?` | PK id, FK valutazione e presentazione coerenti. Un esito per unità osservata, orizzonte e versione, anche per valutazioni senza presentazione. Indici esito/orizzonte e valutazione/data. Scritture dopo maturazione delle finestre. |
-| C — `product_statistics_daily` | `day date`, `asin, origin, metric_code, metric_version text`, `category_id, brand_id bigint?`, `count_value bigint=0`, `sum_value numeric?`, `updated_at` | PK giorno/ASIN/origine/metrica/versione. FK prodotto e classificazione. Indice ASIN/giorno e categoria/giorno se necessario. Scritture aggregate. |
-
-La classe C richiede approvazione separata per raccolta e conservazione.
-Sono accorpabili Top 5, riserve, pubblicati e nuove opportunità nelle
-posizioni, rinnovi e versioni negli eventi, scartati nelle valutazioni.
-Evitare copie sistematiche di JSON e dello storico Buy Box.
-
-### Relazioni principali
-
-```mermaid
-erDiagram
-    E_PRODUCTS ||--o{ E_VARIANTS : raggruppa
-    E_PRODUCTS ||--o{ E_BUYBOX : storico
-    E_PRODUCTS ||--o{ E_SNAPSHOTS : acquisizioni
-    E_PRODUCTS ||--o| E_RAW_LATEST : originale
-    E_PRODUCTS ||--o{ A_EVALUATIONS : valuta
-    E_SNAPSHOTS o|--o{ A_EVALUATIONS : evidenza
-    A_CATEGORIES o|--o{ A_CATEGORIES : eredita
-    A_CATEGORIES ||--o{ A_CATEGORY_BRANDS : associa
-    A_BRANDS ||--o{ A_CATEGORY_BRANDS : priorita
-    A_EVALUATIONS ||--o{ A_OFFERS : apre
-    A_OFFERS ||--o| A_POSITIONS : occupa
-    A_CATEGORIES ||--o{ A_POSITIONS : contiene
-    A_OFFERS o|--o{ A_EXCLUSIONS : esclude
-    A_OFFERS o|--o{ A_EVENTS : registra
-    A_SETTINGS ||--o{ A_EVENTS : versiona
-    A_MEMBERS o|--o{ A_EVENTS : esegue
-    A_OPERATIONS o|--o{ A_OPERATIONS : tentativo
-    A_OPERATIONS o|--o{ A_NOTIFICATIONS : segnala
-    A_OPERATIONS o|--o{ B_ACQUISITIONS : acquisisce
-    B_ACQUISITIONS ||--o{ B_OBSERVATION_VERSIONS : origina
-    A_EVALUATIONS ||--o{ C_PRESENTATIONS : mostra
-    A_EVALUATIONS ||--o{ C_OUTCOMES : misura
-    E_PRODUCTS ||--o{ C_DAILY_STATS : aggrega
-```
+**Riuso fisico.** `products`, `product_variants`, `buybox_price_history`, `keepa_snapshots` e `keepa_raw_latest` mantengono le proprie finalità e chiavi. Gli adeguamenti mirati da approvare sono l’unicità di supporto sul catalogo e il confine transazionale con revisione dell’acquisizione. `keepa_runtime_state`, `distributed_leases` e `abuse_rate_limits` restano le primitive operative, con grant limitati alle funzioni necessarie. La cache query è un ingresso per candidati. Le metriche pilot restano aggregate. `keepa_history_points`, `price_history` e le tabelle alert restano fuori dalle relazioni Vetrine. Differiti cache condivisa, tabelle statistiche, versionamento generalizzato multifornitore e servizi ulteriori di coda, autenticazione e logging. [Modello 2C](VETRINE_DATABASE_DESIGN.md)
 
 ## Ciclo e decisioni 2C.1–2C.3
 
@@ -242,7 +212,10 @@ ogni promozione o sostituzione. La Top 5 riusa solo pubblicati con record
 assoluto, 365 o 180 giorni, ha composizione manuale ed esce con la
 pubblicazione. Se priva di offerte valide, la sezione è nascosta.
 
-## Conservazione (2C.4)
+## Conservazione — ipotesi storiche 2C.4
+
+Per le durate operative approvate in 2G e le soglie di spazio vale il
+[dimensionamento consolidato](VETRINE_DIMENSIONAMENTO.md#parametri-iniziali-approvati-in-2g).
 
 | Dato | Ipotesi da simulare |
 | --- | --- |
@@ -276,7 +249,7 @@ o usarli per analisi storiche o predittive.
 
 ## Ricerca, amministrazione e anomalie (2C.5–2C.7)
 
-| Ricerca | Iniziale proposta | A regime sperimentale |
+| Ricerca | Avvio 2G | Ipotesi post-lancio |
 | --- | --- | --- |
 | Generale Keepa | 80% | 60% |
 | Domanda aggregata degli utenti AFFARIO | 0% | 25% |
@@ -382,8 +355,7 @@ categoria e costo medio per opportunità idonea.
 Il [consolidamento 2E.1](VETRINE_SICUREZZA.md) definisce i requisiti e
 la matrice per tutte le dodici tabelle V1. La separazione delle identità
 database per amministrazione, worker e lettura pubblica è approvata.
-La fattibilità va verificata in 2F. Owner, grant, RPC e proiezione
-saranno approvati con lo schema fisico in 2G.
+La fattibilità delle identità distinte e del pooling è un gate 2H.1.
 
 Schema amministrativo privato, RLS e concessioni esplicite a ruoli e
 funzioni, sequenze comprese. Funzioni privilegiate con contesto di
@@ -427,27 +399,14 @@ sessione nell'archivio statistico. Conservazione e granularità restano
 da autorizzare. Le misurazioni future non cambiano automaticamente gli
 algoritmi pubblici.
 
-## Roadmap e decisione 2C.8
+## Roadmap e gate
 
-| Fase | Contenuto e dipendenze |
-| --- | --- |
-| 2D.1 | [Dimensionamento economico consolidato](VETRINE_DIMENSIONAMENTO.md), con esito favorevole in simulazione e abbonamenti attuali mantenuti. Costi e conservazione da validare operativamente. |
-| 2E.1 | [Sicurezza e autorizzazioni consolidate](VETRINE_SICUREZZA.md). Chiusura dei gate ACL legacy e `supabase_admin` prima delle nuove strutture. |
-| **2F — Prossima** | Revisione critica complessiva dell'architettura Vetrine, inclusi fattibilità tecnica, economia, identità, vincoli, concorrenza e condizioni delle fonti. |
-| 2G | Approvazione definitiva dello schema fisico. |
-| 2H | Implementazione incrementale autorizzata, collaudo e pubblicazione separata. |
-
-Restano aperte la dimostrazione di completezza degli storici, la
-sostenibilità delle 105 posizioni e i costi Keepa e Supabase, la
-cancellazione selettiva, RLS e privilegi, l'atomicità delle sostituzioni,
-l'identificazione affidabile delle famiglie, la privacy statistica,
-le durate e le granularità definitive.
-
-Sequenza tecnica proposta dopo approvazione. Prima configurazioni, accessi
-e valutazioni su dati archiviati. Poi episodi, posizioni e verifiche
-transazionali. Quindi budget, motore e area amministrativa. Infine
-pianificatore, proiezione pubblica e collaudo su più cicli. A ogni passo
-verificare invarianti e isolamento dalla ricerca ordinaria. Prevedere
-disattivazione separata di scritture, pianificatore e visualizzazione,
-con ripristino della homepage precedente senza perdita automatica
-delle evidenze autorizzate.
+La 2F ha dato GO CON CONDIZIONI. La 2G ha chiuso le decisioni progettuali.
+La **2H.1 — Verifiche tecniche pre-implementazione e chiusura dei gate di
+sicurezza** deve chiudere realmente i gate legacy e `supabase_admin`,
+provare isolamento, pooling, ACL effettive e fattibilità Auth sul piano
+in uso. Prima delle migration sono richieste prove in ambiente separato
+di acquisizione coerente, replay, concorrenza, dimensione della prova
+e cancellazione selettiva. Seguono implementazione autorizzata, collaudo
+e decisione separata di pubblicazione. Vedere [Sicurezza](VETRINE_SICUREZZA.md)
+e [Dimensionamento](VETRINE_DIMENSIONAMENTO.md).

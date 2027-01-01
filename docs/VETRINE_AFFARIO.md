@@ -583,11 +583,18 @@ in Production come riportato nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
 La Fase 2D.1 ha consolidato il [dimensionamento economico](VETRINE_DIMENSIONAMENTO.md)
 con esito favorevole in simulazione e mantenimento degli abbonamenti attuali.
 La Fase 2E.1 ha consolidato [sicurezza e autorizzazioni](VETRINE_SICUREZZA.md).
-Il prossimo passo è la **Fase 2F — Revisione critica complessiva
-dell'architettura Vetrine**.
-La sequenza delle fasi è nello [Stato progetto](AFFARIO_PROJECT_STATE.md).
-La validazione operativa seguirà su più cicli e in diversi periodi dell’anno.
+La Fase 2G è conclusa a livello progettuale. La priorità assoluta è il
+lancio delle Vetrine con offerte verificabili. Ogni offerta richiede ASIN
+e variante esatti, Buy Box coerente con il prezzo mostrato, disponibilità,
+convenienza storica dimostrabile e controllo editoriale del collegamento
+Amazon. Una discrepanza tra prezzo Amazon e Keepa sospende anche CTA e
+Top 5 fino a nuova verifica positiva. Le offerte non più valide vengono
+ritirate. Le Vetrine possono restare parzialmente o interamente vuote.
 
+Il prossimo passo è **2H.1 — Verifiche tecniche pre-implementazione e
+chiusura dei gate di sicurezza**. Le ottimizzazioni avanzate seguono il
+lancio e si basano sui dati operativi reali. Vedere lo
+[schema approvato](VETRINE_DATABASE_DESIGN.md).
 ## Simulazione V2 precedente — riferimento storico
 
 La tabella e la ripartizione delle 800 analisi qui sotto documentano lo

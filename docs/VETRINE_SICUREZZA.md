@@ -78,11 +78,11 @@ Valida i campi ammessi e ricontrolla permessi, stato e versioni nelle
 transazioni sensibili. Ruoli, prezzi e approvazioni inviati dal browser
 non costituiscono autorizzazione.
 
-## Protezione delle dodici tabelle
+## Protezione delle sedici tabelle
 
-**Requisiti approvati:** schema privato per tutte le dodici tabelle V1
+**Requisiti approvati:** schema privato per tutte le sedici tabelle V1
 e identità database separate per amministrazione, worker e lettura
-pubblica. Fattibilità tecnica delle identità distinte da verificare in 2F.
+pubblica. Fattibilità tecnica delle identità distinte da verificare in 2H.1.
 
 Il disegno prevede schema escluso dalla Data API, RLS attiva, nessuna
 policy client e nessun grant diretto a `PUBLIC`, `anon` e
@@ -92,7 +92,7 @@ bypassare RLS, verificare anche ACL effettive e appartenenze ai ruoli.
 Amministrazione e worker accedono tramite API server-side e funzioni
 vincolate. Per le funzioni privilegiate prevedere owner dedicato,
 riferimenti qualificati, `search_path` controllato ed `EXECUTE` per
-firma. La matrice descrive capacità applicative da tradurre in grant in 2G.
+firma. La matrice descrive capacità applicative applicate tramite RPC a firma specifica.
 
 `S` = SELECT, `I` = INSERT, `U` = UPDATE, `D` = DELETE. Un trattino
 indica assenza di accesso. La colonna pubblica riguarda solo la proiezione
@@ -112,6 +112,10 @@ server-side. Le cancellazioni autorizzate per manutenzione sono separate.
 | `showcase_operations` | — | S, accodamento manuale tramite comando dedicato | S I U per tentativi, budget e riconciliazione |
 | `showcase_notifications` | — | S U per presa in carico e risoluzione | S I U per anomalie e deduplicazione |
 | `showcase_members` | — | S I U tramite gestione vincolata | — |
+| `showcase_identities` | Campi commerciali approvati | S U per verifica e riclassificazione | S I U per acquisizione coerente |
+| `showcase_evidence_chunks` | — | S per replay | S I immutabile |
+| `showcase_evaluation_evidence` | — | S per replay | S I atomico con la valutazione |
+| `showcase_admin_sessions` | — | S I U tramite sessioni e conferme vincolate | — |
 
 ## Automazioni, budget e homepage
 
@@ -210,19 +214,25 @@ autorizzata, in ambiente separato con risposte provider simulate.
 | Crescita Free superiore alla stima | Alta / media | Spazio insufficiente | Applicare le soglie documentate e misurare la crescita effettiva | Piano minimo pre-lancio, affinamento successivo |
 | Reidentificazione statistica | Alta / da stimare | Collegamento di eventi a persone | Revisione privacy di granularità e aggregati | Backlog, prima della raccolta statistica |
 
-## Passaggio a 2F e approvazione 2G
+## Approvazione 2G e gate 2H.1
 
-Il prossimo passo è la **Fase 2F — Revisione critica complessiva
-dell'architettura Vetrine**. Verificare fattibilità delle identità
-database separate, provisioning e limiti Auth su Free, gestione
-applicativa delle sessioni, ripristino in isolamento, conservazione,
-costi effettivi e vincoli delle fonti. Confermare il percorso di chiusura
-dei gate ACL. Riutilizzare Postgres per quote e lease, il registro
-operazioni per la contabilità e gli eventi per l'audit.
+Le [sedici tabelle e le relazioni](VETRINE_DATABASE_DESIGN.md) sono
+approvate in progettazione. Lo schema fisico è `showcase_private`.
+I login distinti `showcase_admin`, `showcase_worker` e
+`showcase_reader` hanno solo accesso alle firme RPC necessarie.
+Owner di schema e funzioni sono NOLOGIN. Gli owner delle funzioni
+ricevono solo i privilegi richiesti per dominio. Le funzioni privilegiate
+usano riferimenti qualificati, search path fissato e revoca preventiva
+di EXECUTE a PUBLIC. Manutenzione e purge hanno accesso controllato.
+La proiezione pubblica è a sola lettura, con scadenza server e client,
+rilettura nei ritorni di navigazione e rilettura aggregata DB ogni
+60 secondi su pagina visibile come parametro iniziale. La homepage non
+chiama Keepa.
 
-In **2G** approvare schema fisico, owner, grant e RPC per operazione,
-forma della proiezione, FK e strategia fisica di cancellazione, sulla
-base delle verifiche 2F. La futura **2H**, dopo autorizzazione, procede
-da remediation ACL e isolamento a login e revoca, transazioni editoriali,
-contabilità e worker, poi proiezione, collaudo e ripristino. L'eventuale
-pubblicazione resta una decisione separata.
+**2H.1 — Verifiche tecniche pre-implementazione e chiusura dei gate di
+sicurezza**. Restano aperti legacy `price_history` /
+`price_history_id_seq` e default ACL di `supabase_admin`.
+Accertare con i ruoli effettivi ACL, ownership, schema esposto, sequenze,
+RPC, RLS e pooling sul piano in uso. Verificare anche provisioning,
+revoca e recupero MFA. Prima della pubblicazione resta richiesto il
+collaudo di isolamento, scadenze, dispatch e ripristino controllato.
