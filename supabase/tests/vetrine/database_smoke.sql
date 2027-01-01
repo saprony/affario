@@ -7,10 +7,13 @@ declare
   uid uuid:=gen_random_uuid(); auth_id uuid:=gen_random_uuid(); session_id uuid;
   b bigint; cat bigint; i bigint; e bigint; o bigint; p bigint; a bigint; a2 bigint;
   proof jsonb; sample jsonb; check_row record; r bigint; dispatch uuid:=gen_random_uuid();
-  tested_count int; failure boolean; renewed_evaluation bigint; original_top_deadline bigint; confirmation uuid;
+  tested_count int; failure boolean; renewed_evaluation bigint; confirmation uuid;
 begin
-  select count(*) into tested_count from pg_tables where schemaname='showcase_private' and tablename like 'showcase_%';
-  if tested_count<>16 then raise exception 'Expected 16 tables, got %',tested_count; end if;
+  select count(*) into tested_count from pg_tables where schemaname='showcase_private'
+    and tablename like 'showcase_%' and tablename<>'showcase_auth_limits';
+  if tested_count<>16 or to_regclass('showcase_private.showcase_auth_limits') is null then
+    raise exception 'Expected 16 editorial tables and the private auth limiter';
+  end if;
   if (select count(*) from showcase_categories where root_slot is not null)<>7 then raise exception 'Missing seven roots'; end if;
   if (select (publication_state,worker_state) from showcase_settings where id=1) is distinct from row('off'::text,'off'::text)
     or exists(select from read_showcase()) then raise exception 'Unsafe default activation'; end if;
@@ -54,7 +57,7 @@ begin
     'knowledge_cutoff_at',t,'evaluated_at',t,'valid_until',t+interval '30 minutes','price_cents',30000,
     'shipping_cents',0,'total_cents',30000,'avg90_cents',39888,'min90_cents',30000,'previous_min_cents',40000,
     'minimum_avg90_cents',30000,'result','eligible','record_class','absolute','valid90_seconds',7689600,
-    'rules_version','fixture','algorithm_version','fixture','config_version',1,
+    'rules_version','fixture','algorithm_version','fixture','config_version',(select config_version from showcase_settings where id=1),
     'manifest',jsonb_build_object('episode_start',t-interval '24 hours','qualified_start',true,'source_start',t-interval '9600 hours'));
   failure:=false;
   begin
@@ -83,9 +86,8 @@ begin
   perform set_top(session_id,'fixture-top',p,1,1::smallint);
   set constraints all immediate;
   set constraints all deferred;
-  update showcase_settings set publication_state='on';
-  if not exists(select from read_showcase() where asin='B0SYNTH001' and top_rank=1 and total_cents=30000) then raise exception 'Projection mismatch'; end if;
-  select top_deadline into original_top_deadline from showcase_positions where id=p;
+  if commercial_verification_deadline(o,e) is distinct from t+interval '30 minutes'
+    or exists(select from read_showcase()) then raise exception 'Commercial deadline or disabled projection mismatch'; end if;
   perform record_identity('B0SYNTH001','B0SYNTH001',8::smallint,8::smallint,'EUR','fixture-2',t+interval '1 second',
     jsonb_build_object('title','Fixture'),'clear');
   proof:=jsonb_set(jsonb_set(proof,'{0,segment_end}',to_jsonb(t+interval '1 second')),
@@ -96,9 +98,9 @@ begin
     'observed_at',t+interval '1 second','acquired_at',t+interval '1 second','knowledge_cutoff_at',t+interval '1 second',
     'evaluated_at',t+interval '1 second','price_cents',28000,'total_cents',28000,'min90_cents',28000),proof);
   if apply_evaluation('fixture-renew',renewed_evaluation,1)<>o then raise exception 'Renewal replaced episode'; end if;
-  if not exists(select from showcase_positions where id=p and publication_price_cents=30000 and
-    renewal_price_cents=28000 and top_deadline=original_top_deadline and top_rank=1) then
-    raise exception 'Renewal reference or Top 5 deadline changed incorrectly';
+  if exists(select from showcase_positions where id=p)
+    or commercial_verification_deadline(o,renewed_evaluation) is not null then
+    raise exception 'Price changed without invalidating the publication and Top 5';
   end if;
   perform exclude_offers(session_id,'identity',i,null,null,'fixture exclude',null);
   if exists(select from read_showcase()) then raise exception 'Exclusion still public'; end if;

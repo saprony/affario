@@ -13,7 +13,8 @@ function position(overrides: Partial<RecheckPosition> = {}): RecheckPosition {
       model: "Versione sintetica", image_url: "https://m.media-amazon.com/images/I/fixture-vetrine.jpg" },
     offerId: "1", offerRev: "1", categoryId: "1", configVersion: "1", minimumCents: 30_000, totalCents: 30_000,
     lastCheckedAt: "2026-10-20T10:50:00Z", economicObservedAt: "2026-10-20T10:50:00Z",
-    validUntil: "2026-10-20T12:20:00Z", editorialDeadline: now.getTime() / 1000 + 5000,
+    validUntil: "2026-10-20T12:20:00Z", commercialUntil: "2026-10-20T12:20:00Z",
+    editorialDeadline: now.getTime() / 1000 + 5000,
     graceDeadline: null, topDeadline: now.getTime() / 1000 + 3600, refreshSeconds: 3600, validitySeconds: 5400,
     vacationStartedAt: null, pausedSeconds: 0, ...overrides,
   };
@@ -48,6 +49,33 @@ test("visibility expires without the scheduler; vacation only freezes editorial 
   assert.equal(showcaseVisibility({ ...base, vacationStartedAt: "2026-10-20T12:00:00Z",
     validUntil: "2026-10-20T12:04:59Z" }, now).visible, false);
   assert.equal(showcaseVisibility({ ...base, editorialDeadline: now.getTime() / 1000 + 20 }, now).topVisible, false);
+});
+
+test("a current economic evaluation never extends the original manual verification", () => {
+  const unchanged = { validUntil: "2026-10-20T13:20:00Z", commercialUntil: now.toISOString() };
+  const state = showcaseVisibility(position(unchanged), now);
+  assert.equal(state.economicallyValid, true);
+  assert.equal(state.visible, false);
+  assert.equal(state.topVisible, false);
+});
+
+test("the recheck leaves a vacancy when the fresh reserve evaluation is commercially unverified", async () => {
+  const reserve = position({ id: "2", offerId: "2", section: "reserve" });
+  const store: RecheckStore = {
+    loadPositions: async () => [position(), reserve],
+    apply: async (p, _key, decision) => decision.kind === "withdraw" ? { state: "withdrawn" } :
+      { state: "verified", position: { ...p, commercialUntil: null } },
+    promote: async () => assert.fail("Unverified reserve promoted"),
+  };
+  const result = await runShowcaseRecheck(store, {
+    cached: async () => null,
+    acquire: async ({ asin, key }) => {
+      assert.equal(asin, SYNTHETIC_ASIN);
+      return { kind: "acquired", acquisition: showcaseFixture({ quote: key.includes("recheck:1:") ? 30_001 : 30_000 }).acquisition };
+    },
+  }, () => now);
+  assert.equal(result.withdrawn, 1);
+  assert.equal(result.promoted, 0);
 });
 
 test("Rome evening extension ends at 07:00 even across DST; evening and reopening checks are due", () => {

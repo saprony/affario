@@ -22,6 +22,7 @@ export type RecheckPosition = {
   lastCheckedAt: string;
   economicObservedAt: string;
   validUntil: string;
+  commercialUntil: string | null;
   editorialDeadline: number;
   graceDeadline: number | null;
   topDeadline: number | null;
@@ -32,7 +33,7 @@ export type RecheckPosition = {
 };
 
 type RecheckReason = "identity_mismatch" | "redirect" | "identity_changed" | "amazon_discrepancy" |
-  "price_increased" | "unavailable" | "evidence_insufficient" | "editorial_expired" | "economic_expired";
+  "price_increased" | "unavailable" | "evidence_insufficient" | "editorial_expired" | "economic_expired" | "commercial_expired";
 
 export type RecheckDecision =
   | { kind: "withdraw"; reason: RecheckReason; checkedAt?: string }
@@ -57,9 +58,10 @@ type Acquisition = {
 export function showcaseVisibility(position: RecheckPosition, now: Date) {
   const editorial = showcaseEditorialTime(now, position.vacationStartedAt, position.pausedSeconds);
   const economicallyValid = now.getTime() < showcaseEconomicDeadline(position.economicObservedAt, position.validUntil);
+  const commerciallyValid = !!position.commercialUntil && now.getTime() < Date.parse(position.commercialUntil);
   const editoriallyValid = editorial < (position.graceDeadline ?? position.editorialDeadline);
-  const visible = position.section === "published" && economicallyValid && editoriallyValid;
-  return { economicallyValid, editoriallyValid,
+  const visible = position.section === "published" && economicallyValid && commerciallyValid && editoriallyValid;
+  return { economicallyValid, commerciallyValid, editoriallyValid,
     visible, topVisible: visible && position.topDeadline !== null && editorial < position.topDeadline };
 }
 
@@ -115,7 +117,9 @@ export async function runShowcaseRecheck(store: RecheckStore, source: Acquisitio
     let decision: RecheckDecision | null = null;
     if (!visibility.editoriallyValid) {
       decision = { kind: "withdraw", reason: "editorial_expired" };
-    } else if (urgent || !visibility.economicallyValid || showcaseRecheckDue(clock(), p.lastCheckedAt, p.refreshSeconds)) {
+    } else if (urgent || !visibility.economicallyValid ||
+      (p.section === "published" && !visibility.commerciallyValid) ||
+      showcaseRecheckDue(clock(), p.lastCheckedAt, p.refreshSeconds)) {
       const cached = await source.cached(p);
       if (cached) {
         const result = evaluateShowcaseRecheck(p, cached, clock());
@@ -131,6 +135,9 @@ export async function runShowcaseRecheck(store: RecheckStore, source: Acquisitio
       }
       if (!decision && !showcaseVisibility(p, clock()).economicallyValid) {
         decision = { kind: "withdraw", reason: "economic_expired" };
+      }
+      if (!decision && p.section === "published" && !showcaseVisibility(p, clock()).commerciallyValid) {
+        decision = { kind: "withdraw", reason: "commercial_expired" };
       }
     }
     if (showcaseNightPause(clock())) return null;
@@ -149,7 +156,8 @@ export async function runShowcaseRecheck(store: RecheckStore, source: Acquisitio
     for (const reserve of reserves) {
       if (reserve.categoryId !== vacancy.categoryId || promoted.has(reserve.id)) continue;
       const result = await check(reserve, true);
-      if (result?.state === "verified" && !showcaseNightPause(clock()) &&
+      if (result?.state === "verified" && showcaseVisibility(result.position, clock()).commerciallyValid &&
+          !showcaseNightPause(clock()) &&
           await store.promote(result.position, vacancy, `replacement:${vacancy.id}:${result.position.offerRev}`)) {
         totals.promoted += 1;
         promoted.add(reserve.id);

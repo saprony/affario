@@ -5,7 +5,7 @@ do $$
 declare
   t timestamptz:=date_trunc('second',statement_timestamp())-interval '2 seconds';
   base_obs timestamptz:=t-interval '1 minute';
-  actor uuid:=gen_random_uuid(); b bigint; cat bigint; i bigint; e bigint; o bigint;
+  actor uuid:=gen_random_uuid(); auth_id uuid:=gen_random_uuid(); admin_session uuid; b bigint; cat bigint; i bigint; e bigint; o bigint;
   root_slot_num smallint; n integer; asin_value text; family uuid; stamp bigint;
   published jsonb; reserve jsonb; outcome jsonb; proof jsonb; evaluation jsonb;
   op bigint; dispatch uuid:=gen_random_uuid(); denied boolean; today date;
@@ -20,7 +20,9 @@ begin
     raise exception 'Expected both switches off';
   end if;
   insert into auth.users(id,email) values(actor,'recheck-fixture-'||actor||'@example.invalid');
+  insert into auth.sessions(id,user_id) values(auth_id,actor);
   insert into showcase_members(user_id,role,enabled) values(actor,'admin',true);
+  admin_session:=open_admin_session(actor,auth_id,'aal2',base_obs);
   insert into showcase_brands(code,name,normalized_name) values ('3b-fixture','Synthetic','synthetic') returning id into b;
   select id,root_slot into strict cat,root_slot_num from showcase_categories where code='smartphone';
   stamp:=extract(epoch from statement_timestamp())::bigint;
@@ -37,10 +39,14 @@ begin
       previous_min_cents,minimum_avg90_cents,result,record_class,valid90_seconds,algorithm_version,rules_version,config_version,manifest)
     values(i,1,'3b-before-'||n,'keepa','synthetic-v1','3b-before-'||n,'fixture',
       base_obs,base_obs,base_obs,base_obs,base_obs+interval '90 minutes',30000,0,30000,39888,
-      40000,30000,'eligible','absolute',7689600,'fixture','fixture',1,jsonb_build_object('episode_start',t-interval '24 hours'))
+      40000,30000,'eligible','absolute',7689600,'fixture','fixture',
+      (select config_version from showcase_settings where id=1),jsonb_build_object('episode_start',t-interval '24 hours'))
       returning id into e;
     insert into showcase_offers(identity_id,opening_evaluation_id,latest_evaluation_id,started_at,last_checked_at,status)
       values(i,e,e,t-interval '24 hours',base_obs,'open') returning id into o;
+    if not review_amazon_offer(admin_session,'3b-amazon-'||n,o,1,asin_value,'amazon-it',30000,true) then
+      raise exception 'Synthetic Amazon check rejected';
+    end if;
     insert into showcase_positions(offer_id,identity_id,root_category_id,root_slot,brand_id,family_key,section,slot,assigned_at,
       editorial_deadline,approval_evaluation_id,approved_commercial_rev,approved_by,publication_price_cents,top_rank,top_deadline)
     values(o,i,cat,root_slot_num,b,family,case when n=1 then 'published' else 'reserve' end,1,base_obs,
