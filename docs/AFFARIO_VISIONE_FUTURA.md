@@ -105,6 +105,35 @@ per attribuire gli esiti. Controllare le distorsioni da popolarità,
 finestre sovrapposte, acquisizioni automatiche, campioni preselezionati
 e uso di informazioni future rispetto alla data del consiglio.
 
+## Evoluzioni Vetrine approvate dal titolare
+
+Queste decisioni orientano le fasi future. Implementazione e nuove raccolte
+dati richiederanno autorizzazione separata.
+
+### Apprendimento editoriale progressivo
+
+AFFARIO dovrà apprendere i criteri del titolare dalle decisioni editoriali
+quotidiane. Prevedere la conservazione del contesto, delle approvazioni,
+delle esclusioni, delle alternative disponibili e delle eventuali motivazioni.
+L'obiettivo è passare dalla selezione manuale a quella assistita e poi a quella
+autonoma, mantenendo il controllo generale del titolare.
+
+### Continuità operativa autonoma
+
+AFFARIO dovrà poter alimentare le Vetrine durante le assenze del titolare,
+comprese le ferie, con una modalità controllabile, reversibile e completamente
+tracciabile. L'automazione commerciale dipenderà da fonti affidabili, comprese
+le future API Amazon, e richiederà le verifiche di prezzo, disponibilità,
+ASIN esatto e convenienza. La modalità ferie V1 resta invariata.
+
+### Alert V2 per categoria
+
+Estendere gli alert per prodotto alle nuove offerte pubblicate nelle categorie
+Vetrine selezionate dall'utente. Prevedere notifiche immediate o riepilogative,
+preferenze gestibili, deduplicazione e controllo della validità prima
+dell'invio. Riutilizzare gli eventi di pubblicazione delle Vetrine ed evitare
+richieste Keepa supplementari per iscritto. La V1 resta FULL con ALERT OFF.
+
 ## Punto di ripresa
 
 Il [disegno tecnico del database](VETRINE_DATABASE_DESIGN.md) predispone

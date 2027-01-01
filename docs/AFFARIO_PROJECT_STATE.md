@@ -21,6 +21,32 @@ Prima di iniziare qualsiasi nuova funzione:
 - lavorare su una sola funzione delimitata;
 - non reinterpretare come mancanti funzioni già implementate.
 
+## Checkpoint Vetrine — Fasi 3E.1 e 3E.1-BIS
+
+Implementazione validata con dati controllati in AFFARIO-TEST e consolidata
+nel commit `dfd84cfb6e198383da30a4d2b187bf2556e05149`. Le quattro migration
+runtime sono registrate in TEST. Il collaudo ha coperto il ledger discovery,
+la precedenza interattiva tra due processi, la copertura storica attestata e
+il percorso da valutazione e persistenza fino ad approvazione, homepage
+isolata, CTA verificata, ricontrollo e ritiro dalla Top 5.
+
+Restano da collaudare la Preview Vercel protetta, collegata esclusivamente
+ad AFFARIO-TEST, e le acquisizioni Keepa reali. La prova reale, soggetta ad
+autorizzazione separata, mantiene la stima iniziale di 112 token e serve a
+verificare le sette categorie e la disponibilità delle attestazioni storiche.
+Worker, scheduler, Cron e proiezione reale restano OFF. La V1 rimane FULL
+con ALERT OFF. I prerequisiti sono nel [piano operativo 3E.1](VETRINE_RUNTIME_3E.md).
+
+Il titolare ha approvato tre evoluzioni future, da sviluppare in fasi
+dedicate. L'apprendimento editoriale userà il contesto delle decisioni per
+passare dalla selezione manuale a quella assistita e poi autonoma, sotto
+il controllo del titolare. La continuità autonoma durante le assenze sarà
+reversibile, tracciabile e subordinata a fonti commerciali affidabili e
+alle verifiche dell'offerta. La modalità ferie V1 resta invariata.
+Gli alert V2 per categoria riuseranno gli eventi di pubblicazione, con
+preferenze gestibili, deduplicazione e controllo della validità prima
+dell'invio. I dettagli sono nella [Visione futura](AFFARIO_VISIONE_FUTURA.md).
+
 ## Checkpoint conclusivo Fase 1 — 29 dicembre 2026
 
 **Fase 1 conclusa.** Secondo le evidenze fornite da ChatGPT, gli otto
