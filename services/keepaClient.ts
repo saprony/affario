@@ -906,6 +906,7 @@ export type KeepaHttpRequesterDependencies = {
   ) => Promise<void>;
   releaseBackgroundRequest: (leaseStartedAt: string) => Promise<void>;
   clock: () => Date;
+  withInteractiveLease?: <T>(work: () => Promise<T>) => Promise<T>;
 };
 
 export function parseKeepaRuntimeObservation(
@@ -974,7 +975,7 @@ export function createKeepaHttpRequester(
     }
   }
 
-  return async function requestKeepa(
+  async function requestKeepa(
     requestUrl: URL,
     options: KeepaHttpRequestOptions
   ): Promise<KeepaHttpRequestResult> {
@@ -1089,11 +1090,25 @@ export function createKeepaHttpRequester(
       payload,
       tokenBudgetStatus: acquisition.budgetStatus,
     };
-  };
+  }
+  return (url: URL, options: KeepaHttpRequestOptions) =>
+    options.context === "interactive" && dependencies.withInteractiveLease
+      ? dependencies.withInteractiveLease(() => requestKeepa(url, options))
+      : requestKeepa(url, options);
 }
 
 const requestKeepa = createKeepaHttpRequester({
-  request: (input, init) => fetch(input, init),
+  request: (input, init) => {
+    if (!process.env.VERCEL && process.env.AFFARIO_TEST_SHOWCASE_PRIORITY === "1") {
+      throw new Error("Il trasporto Keepa reale è disabilitato durante il collaudo della precedenza.");
+    }
+    return fetch(input, init);
+  },
+  async withInteractiveLease(work) {
+    if (process.env.VERCEL || process.env.AFFARIO_TEST_SHOWCASE_PRIORITY !== "1") return work();
+    const { withConfiguredShowcaseTrialInteractiveLease } = await import("./showcaseRuntime");
+    return withConfiguredShowcaseTrialInteractiveLease(work);
+  },
   acquireBackgroundRequest: tryAcquireKeepaBackgroundRequest,
   recordObservation: recordKeepaRuntimeObservation,
   releaseBackgroundRequest: releaseKeepaBackgroundRequest,
@@ -1137,20 +1152,24 @@ export async function getKeepaProductByAsin(
   options: { context?: KeepaRequestContext } = {}
 ): Promise<KeepaProductResult> {
   const normalizedAsin = normalizeKeepaAsin(asin);
-  const apiKey = getApiKey();
-  const requestUrl = new URL(KEEPA_PRODUCT_ENDPOINT, KEEPA_BASE_URL);
-  requestUrl.searchParams.set("key", apiKey);
-  requestUrl.searchParams.set("domain", String(AMAZON_ITALY_DOMAIN_ID));
-  requestUrl.searchParams.set("asin", normalizedAsin);
-  requestUrl.searchParams.set("stats", "90");
-  requestUrl.searchParams.set("buybox", "1");
-
+  const requestUrl = buildKeepaProductRequest(normalizedAsin, getApiKey());
   const { payload, tokenBudgetStatus } = await requestKeepa(requestUrl, {
     context: options.context ?? "interactive",
     estimatedTokenCost: KEEPA_PRODUCT_REQUEST_ESTIMATED_TOKENS,
   });
 
   return decodeKeepaProductResponse(payload, normalizedAsin, tokenBudgetStatus);
+}
+
+export function buildKeepaProductRequest(asin: string, apiKey: string): URL {
+  const requestUrl = new URL(KEEPA_PRODUCT_ENDPOINT, KEEPA_BASE_URL);
+  requestUrl.searchParams.set("key", apiKey);
+  requestUrl.searchParams.set("domain", String(AMAZON_ITALY_DOMAIN_ID));
+  requestUrl.searchParams.set("asin", normalizeKeepaAsin(asin));
+  requestUrl.searchParams.set("stats", "90");
+  requestUrl.searchParams.set("buybox", "1");
+
+  return requestUrl;
 }
 
 export function decodeKeepaProductResponse(

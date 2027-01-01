@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { showcaseFixture, SYNTHETIC_ASIN } from "../test-support/showcaseFixtures";
-import { createShowcaseKeepaTransport, type RecheckAcquisition, type RecheckLedger } from "./showcaseKeepaTransport";
+import { createKeepaHttpRequester } from "./keepaClient";
+import { createShowcaseHttpWire, createShowcaseKeepaTransport, type RecheckAcquisition, type RecheckLedger } from "./showcaseKeepaTransport";
 import { evaluateShowcaseRecheck, runShowcaseRecheck, showcaseVisibility, type RecheckPosition, type RecheckStore } from "./showcaseRecheck";
 import { showcaseEconomicDeadline, showcaseRecheckDue } from "./showcaseRecheckClock";
 
@@ -167,6 +168,46 @@ test("an interactive request arriving after reservation blocks dispatch", async 
   const transport = transportFixture({ latePriority: true });
   assert.equal((await transport.acquire()).kind, "deferred");
   assert.deepEqual(transport.calls, ["reserve:3", "dispatch:true"]);
+});
+
+test("the operational HTTP wire cannot read credentials or dispatch in 3E.1", async () => {
+  const wire = createShowcaseHttpWire(() => assert.fail("key read"), () => assert.fail("evidence read"),
+    async () => assert.fail("network call"));
+  await assert.rejects(wire.send({ endpoint: "product", domain: 8, asin: SYNTHETIC_ASIN, stats: 90, buybox: 1 },
+    new AbortController().signal), /disattivato/);
+});
+
+test("the interactive requester takes precedence when it starts during a showcase reservation", async () => {
+  let releaseInteractive!: () => void;
+  const pendingResponse = new Promise<void>((resolve) => { releaseInteractive = resolve; });
+  let active = false;
+  let interactive!: Promise<unknown>;
+  const request = createKeepaHttpRequester({
+    request: async () => {
+      active = true;
+      try {
+        await pendingResponse;
+        return Response.json({ products: [] });
+      } finally { active = false; }
+    },
+    acquireBackgroundRequest: async () => assert.fail("ordinary search took a background lease"),
+    releaseBackgroundRequest: async () => assert.fail("ordinary search released a background lease"),
+    recordObservation: async () => {},
+    clock: () => now,
+  });
+  const acquire = createShowcaseKeepaTransport({
+    reserve: async () => {
+      interactive = request(new URL("https://example.invalid/search"), { context: "interactive", estimatedTokenCost: 10 });
+      return "1";
+    },
+    dispatch: async (_, __, pending) => { assert.equal(pending, true); return false; },
+    settle: async () => assert.fail("undispatched request was accounted"),
+  }, async () => active, { mode: "simulated", send: async () => assert.fail("showcase send during interactive search") });
+  try {
+    assert.deepEqual(await acquire({ key: "race", asin: SYNTHETIC_ASIN, identityId: "1", categoryId: "1", priority: 1 }),
+      { kind: "deferred" });
+  } finally { releaseInteractive(); }
+  await interactive;
 });
 
 for (const budget of ["reserve", "exhausted"] as const) {

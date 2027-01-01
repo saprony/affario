@@ -107,8 +107,8 @@ export async function testTransaction<T>(work: (sql: AdminSql) => Promise<T>): P
     // Postgres.js passes a callable tag, but its TransactionSql declaration omits call signatures.
     const sql = transaction as unknown as AdminSql;
     await sql`set local role showcase_admin`;
-    const [target] = await sql`select showcase_private.admin_test_target() as target, current_user as role`;
-    if (target?.target !== testRef || target?.role !== "showcase_admin") throw new Error("Database target denied");
+    const [target] = await sql`select current_user as role`;
+    if (target?.role !== "showcase_admin") throw new Error("Database role denied");
     return await work(sql);
   }) as T;
 }

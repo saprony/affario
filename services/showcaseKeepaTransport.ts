@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  buildKeepaProductRequest,
   decodeKeepaProductResponse,
   KEEPA_HTTP_TIMEOUT_MS,
   KEEPA_PRODUCT_REQUEST_ESTIMATED_TOKENS,
@@ -35,19 +36,44 @@ export type SimulatedKeepaWire = {
   }>;
 };
 
+// 3E.1 has no activation path for a physical send, including through configuration.
+const REAL_KEEPA_ENABLED = false;
+type RealKeepaWire = Omit<SimulatedKeepaWire, "mode"> & { mode: "http" };
+type KeepaWire = SimulatedKeepaWire | RealKeepaWire;
+
+export function createShowcaseHttpWire(
+  apiKey: () => string,
+  evidence: (body: Record<string, unknown>, acquiredAt: string) =>
+    Pick<Awaited<ReturnType<SimulatedKeepaWire["send"]>>, "coverage" | "observedAt">,
+  request: typeof fetch = fetch,
+): RealKeepaWire {
+  return {
+    mode: "http",
+    async send(input, signal) {
+      if (!REAL_KEEPA_ENABLED) throw new Error("Trasporto Keepa reale disattivato.");
+      const response = await request(buildKeepaProductRequest(input.asin, apiKey()), {
+        method: "GET", headers: { Accept: "application/json" }, cache: "no-store", redirect: "error", signal,
+      });
+      const acquiredAt = new Date().toISOString();
+      const body: unknown = await response.json();
+      if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Risposta Keepa non valida.");
+      const payload = body as Record<string, unknown>;
+      return { body: payload, acquiredAt, ...evidence(payload, acquiredAt) };
+    },
+  };
+}
+
 export type RecheckReceipt =
   | { kind: "acquired"; acquisition: RecheckAcquisition }
   | { kind: "deferred" }
   | { kind: "uncertain" | "invalid_response" | "identity_mismatch"; dispatchId: string };
 
-// No network implementation is installed in 3B. The wire takes the same
-// product parameters as the existing Keepa client, without a key or URL.
 export function createShowcaseKeepaTransport(
   ledger: RecheckLedger,
   interactivePending: () => Promise<boolean>,
-  wire: SimulatedKeepaWire,
+  wire: KeepaWire,
 ) {
-  if (wire.mode !== "simulated") throw new Error("Trasporto Keepa reale disattivato.");
+  if (wire.mode !== "simulated" && !REAL_KEEPA_ENABLED) throw new Error("Trasporto Keepa reale disattivato.");
   return async function acquire(input: {
     key: string; asin: string; identityId: string; categoryId: string; priority: number;
   }): Promise<RecheckReceipt> {
