@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Hero from "@/components/Hero";
+import PublicShowcase from "@/components/PublicShowcase";
 import ProductList from "@/components/ProductList";
 import {
   AffarioProductSearchInputError,
@@ -99,7 +100,7 @@ async function loadSearchResults(normalizedQuery: string) {
   return result;
 }
 
-export default function DemoHome() {
+export default function DemoHome({ showcaseEnabled = false }: { showcaseEnabled?: boolean }) {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [status, setStatus] = useState<SearchStatus>("initial");
@@ -207,6 +208,8 @@ export default function DemoHome() {
           onAnalyzeVariant={requests.analyze}
         />
       ) : null}
+
+      {showcaseEnabled && (status === "initial" || !query.trim()) && <PublicShowcase />}
 
       <section
         aria-labelledby="come-valutare-il-prezzo"

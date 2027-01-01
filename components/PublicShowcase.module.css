@@ -1,0 +1,46 @@
+.showcase { width: min(1190px,93%); margin: auto; color: #112e24; font: 16px Arial,sans-serif; }
+.showcase h2 { font-size: clamp(22px,2.4vw,30px); letter-spacing: -.04em; font-weight: bold; margin: 35px 0 18px; }
+.cards { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; }
+.card,.filters button,.close {
+  cursor: pointer; background: white; border: 1px solid #d6e2db; color: inherit;
+}
+.card { display: flex; flex-direction: column; text-align: left; padding: 16px; border-radius: 18px; min-width: 0; }
+.card:hover { border-color: #088540; box-shadow: 0 8px 25px #003d2112; }
+.card img,.card .imagePlaceholder { width: 100%; height: 145px; object-fit: contain; margin: 14px 0; }
+.imagePlaceholder { display: block; background: #f7faf8; border-radius: 8px; }
+.tag,.gold { display: inline-block; background: #e5f7ea; color: #086837; padding: 6px 9px; border-radius: 7px; font-size: 12px; font-weight: bold; }
+.gold { color: #795000; background: #fff2cf; }
+.card strong { line-height: 1.28; min-height: 44px; font-size: 16px; letter-spacing: -.3px; overflow-wrap: anywhere; }
+.amount { font-weight: bold; font-size: 25px; letter-spacing: -.7px; margin: 12px 0 6px; }
+.showcase small { font-size: 13px; color: #53675d; line-height: 1.5; }
+.gain { color: #00753b; font-size: 14px; font-weight: bold; margin: 5px 0 15px; }
+.cta { width: 100%; padding-top: 13px; border-top: 1px solid #e6eee8; margin-top: auto; display: flex; justify-content: space-between; color: #00733b; font-size: 14px; font-weight: bold; }
+.filters { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+.filters button { font-size: 14px; font-weight: bold; padding: 10px 13px; border-radius: 22px; }
+.filters button[aria-pressed=true],.close { background: #007c3e; color: white; }
+.showcase button:focus-visible,.showcase a:focus-visible { outline: 3px solid #41bd77; outline-offset: 2px; }
+.modal { border: none; border-radius: 22px; width: min(450px,94%); max-height: 92dvh; padding: 26px; margin: auto; color: inherit; background: white; }
+.modal::backdrop { background: #06251991; }
+.modal img,.modal .imagePlaceholder { width: 100%; height: 165px; object-fit: contain; margin: 10px 0; }
+.modal h2 { margin: 12px 0; overflow-wrap: anywhere; }
+.modal p { line-height: 1.5; margin: 12px 0; }
+.row { display: flex; justify-content: space-between; border-top: 1px solid #dce5df; padding: 12px 0; font-size: 15px; gap: 12px; }
+.amazon { display: block; text-align: center; padding: 15px 8px; background: #ffca44; color: #24200f; font-weight: bold; border-radius: 12px; margin: 17px 0 6px; }
+.amazon:hover { background: #ffbb22; }
+.affiliate { display: block; text-align: center; }
+.close { width: 100%; margin-top: 12px; padding: 15px 24px; border-radius: 12px; font-weight: bold; }
+@media (max-width: 1020px) { .cards { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 680px) {
+  .showcase h2 { margin: 25px 0 14px; }
+  .cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .top .cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 8px; }
+  .top .card { flex: 0 0 47%; scroll-snap-align: start; }
+  .card { padding: 11px; }
+  .card img,.card .imagePlaceholder { height: 110px; }
+  .card strong { font-size: 14px; min-height: 54px; }
+  .amount { font-size: 21px; }
+  .card small,.gain,.cta { font-size: 12px; }
+  .tag,.gold { font-size: 11px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; padding: 4px 4px 8px; }
+  .filters button { white-space: nowrap; }
+}
